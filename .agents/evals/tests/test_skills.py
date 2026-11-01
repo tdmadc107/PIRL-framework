@@ -162,6 +162,16 @@ class SkillScriptTests(unittest.TestCase):
     def new_plan(self, *args):
         return self.run_script(SKILLS / "pirl-plan/scripts/new_plan.py", *args)
 
+    def test_new_plan_creates_several_tasks_in_one_call(self):
+        code, result = self.new_plan("--request-slug", "bulk", "--todo-slug", "first-part", "--todo-slug", "second-part")
+        self.assertEqual(code, 0, result)
+        self.assertEqual([task["task_id"] for task in result["tasks"]], ["T01", "T02"])
+        self.assertEqual({task["plan_set"] for task in result["tasks"]}, {result["plan_set"]})
+        self.assertTrue(all((self.root / task["path"]).is_file() for task in result["tasks"]))
+        # A bad slug anywhere in the list creates nothing.
+        self.assertNotEqual(self.new_plan("--request-slug", "other", "--todo-slug", "fine", "--todo-slug", "Bad Slug")[0], 0)
+        self.assertEqual(list(self.root.glob("other_*")), [])
+
     def fill_plan(self, path):
         text = path.read_text(encoding="utf-8")
         for placeholder, value in (("[<planning-role>]", "[code-analyst]"), ("[<implementation-role>]", "[backend-developer]"),

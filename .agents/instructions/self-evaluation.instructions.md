@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*,.agents/roles/process-auditor.r
 metadata:
   id: ".agents/instructions/self-evaluation"
   kind: "instruction"
-  version: "1.1.0"
+  version: "1.2.0"
   status: "active"
 ---
 
@@ -20,7 +20,7 @@ Standalone tasks and framework maintenance do not apply it.
 An issue is a decision or output that is wrong against the request, the source, a contract or a rule, with evidence, and that meets the [improvement threshold](#improvement-threshold).
 Each issue records the role (or `coordinator`), the wrong decision, the related rule as `file#section`, the evidence and an `issue_key`: a kebab-case key describing the issue; an issue already present in an earlier record keeps its existing key.
 
-Before classifying, look up earlier records with `layer_record.py query --issue-key <key>` and `layer_record.py query --rule <file#section>`.
+Before classifying, look up earlier records in one call, `layer_record.py query --issue-key <key> --rule <file#section>`, repeating both flags for every issue of the run: an issue in an earlier record matches when it has one of the keys or one of the rules.
 Classify by evidence, not by how many times it repeated:
 
 | Cause | When | Required improvement |
@@ -75,6 +75,7 @@ The run that carries out that choice writes a new record whose `supersedes` poin
 Each run writes exactly one record with `python -B .agents/evals/layer_record.py append --input <JSON file>` (or by passing JSON on stdin).
 On Windows, use `--input` with a UTF-8 file so non-ASCII text is not corrupted.
 The tool adds `schema`, `record_id`, `recorded_at` and rejects malformed records; if the record is rejected, the run is not complete.
+After writing, `append` checks every stored record as `check` does; when that check fails, the new record is already written (its `record_id` is in the output), and the run corrects the stored records the errors name before it is complete.
 Do not edit the JSONL files by hand; correct a record with a new record that has `supersedes`.
 Records are handoff output, stored at `.agents/evals/records/<layer>/<YYYY-MM-DD>.jsonl`.
 That directory is ignored by Git because records describe the user's projects: they stay on the local machine and are never committed, and the tool still reads them for `query` and `check`.

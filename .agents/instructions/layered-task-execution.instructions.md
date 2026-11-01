@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*"
 metadata:
   id: ".agents/instructions/layered-task-execution"
   kind: "instruction"
-  version: "2.7.0"
+  version: "2.7.1"
   status: "active"
 ---
 
@@ -46,13 +46,16 @@ For all three layers, together with the delegation rules in AGENTS.md:
   The coordinator reads only what it needs to choose the team and assign the parts (the request, the target repository's context documentation, the Plan's REQs, QGs and Implementation Record); the sources a part needs are read by the role that examines it, which for a role the coordinator performs means the coordinator reads them while it works as that role.
   Each role reads only the sources that bear on its part: a part about which content a page shows does not need the page's styles, images or tests.
 - When delegating, pass the role file, the role's row in the layer file's table (plus every row that row refers to for its completion condition), constraints, the settled direction and the part to examine; do not hide the solution and do not impose the conclusion.
-  An agent that performs several roles in turn (the verification agent at Implement, the review agent at Review) receives, for each role, the path of its role file and its row with the part that role owns, and reads them when it reaches that part, per the loading rule below.
+  An agent that performs several roles in turn (the verification agent at Implement, the review agent at Review) receives, for each role, the path of its role file and its row with the part that role owns, and its assignment tells it to read them only when it reaches that part, per the loading rule below, so it does not read this router for that rule.
   Copy into the assignment, verbatim, the REQs and QGs of the part and the excerpt of the Implementation Record or report that concerns them, with the source paths; do not pass the whole Plan file, and the role reads the Plan file only for a section the assignment names as missing.
   The coordinator identifies the snapshot once (the revision under review or the base revision, the command that shows the diff, and the changed paths) and copies it into every assignment; a role does not derive the snapshot again unless its part is the snapshot itself.
 - Reading, for the coordinator and every role: each framework file and each fixed input (role file, layer contract section, Plan section) is read once per run and not again while it is unchanged; a link inside a file is followed only when the current step needs the section it points to, and then only that section, never recursively.
-  A source is read in whole line ranges with one read per range the part needs; a search is used to locate a range, not to collect values one search at a time.
+  A source is read in whole line ranges: the ranges of one file that a step needs are read in one call when the host's tools can read several ranges at once (for example one command that prints each range), otherwise as parallel calls in one step; when those ranges together cover more than half of the file, the whole file is read in one call instead.
+  A search is used to locate a range, not to collect values one search at a time.
   Reads and searches that do not depend on each other's result are issued together in one step, as parallel tool calls when the host offers them, not one per step.
   Data files (measurements, logs, generated output) are read the same way: the ranges that hold the part's instances, read once.
+- Commands, for the coordinator and every role: consecutive commands whose inputs are already known (helper scripts, validators, `layer_record.py`) run in one shell call, joined with an operator that stops at the first failure (for example `&&`), so a failing command never lets the next one run on a bad state.
+  A command that needs an earlier command's output, as a value to fill in or to decide what to do next, runs only after that output has been read.
 - A role performed by the coordinator, or by an agent that holds several roles, is loaded when the step that needs it begins: that agent then reads that role's file and its row in the layer file's table (plus every row that row refers to), works within that role's questions, and moves to the next role only when the step needs it.
   It does not load roles ahead of their step, and a role that no part of the work needs is not loaded at all.
   The record lists a role the coordinator performs with `mode: self`, and no reason is needed when the delegation rules place that role with the coordinator.

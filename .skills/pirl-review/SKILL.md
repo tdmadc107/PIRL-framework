@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-review
   kind: skill
   layer: review
-  version: 1.4.0
+  version: 1.4.1
 ---
 
 # Review
@@ -61,11 +61,10 @@ Run the commands from the Hub root.
    python -B .agents/evals/validate_layer_artifact.py --kind review --path <report file>
    ```
 
-8. **Write the record** of the round, with `evaluates` and `task.report_file` set:
+8. **Write the record** of the round, with `evaluates` and `task.report_file` set; `append` also checks every stored record:
 
    ```powershell
    python -B .agents/evals/layer_record.py append --input <JSON file>
-   python -B .agents/evals/layer_record.py check
    ```
 
 9. **Clean up** temporary resources ([router](../../.agents/instructions/layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff)).

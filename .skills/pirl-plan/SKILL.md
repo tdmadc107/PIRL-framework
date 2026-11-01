@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-plan
   kind: skill
   layer: plan
-  version: 1.3.1
+  version: 1.3.2
 ---
 
 # Plan
@@ -26,7 +26,7 @@ Where a step names a section, that section decides.
 | --- | --- |
 | [`assets/plan-template.md`](assets/plan-template.md) | Template of one Plan task file |
 | [`references/plan-format.md`](references/plan-format.md) | Frontmatter fields, sections, file naming and output location |
-| [`scripts/new_plan.py`](scripts/new_plan.py) | Creates the package directory and one task file from the template, with the package name, task ID, file name and timestamp filled in |
+| [`scripts/new_plan.py`](scripts/new_plan.py) | Creates the package directory and the task files from the template, with the package name, task ID, file name and timestamp filled in |
 | [`validate_layer_artifact.py`](../../.agents/evals/validate_layer_artifact.py) | Checks the Plan structure before handoff |
 | [`layer_record.py`](../../.agents/evals/layer_record.py) | Pins the framework version at the start and writes the run's record |
 
@@ -48,10 +48,10 @@ Run the commands from the Hub root.
 5. **Split the work into tasks** ([contract](../../.agents/instructions/plan.instructions.md#splitting-tasks-for-separate-implementation-and-acceptance)), within the [scope of work](../../.agents/instructions/plan.instructions.md#scope-of-work-source-code-documentation-and-functional-tests) and with [separate implementation and verification roles](../../.agents/instructions/plan.instructions.md#separating-implementation-roles-from-verification-roles).
 6. **Write the task files** in the directory the user named, or by default under the Hub root ([format](references/plan-format.md#location-and-naming)).
    When the user asks to adjust an existing Plan, edit its task file per [Saving and handoff](../../.agents/instructions/plan.instructions.md#saving-and-handoff) instead of running the script.
-   The first task starts the package; each next task joins it:
+   One call creates every task of the package in order, one `--todo-slug` per task; a task added later joins the package with `--plan-set`:
 
    ```powershell
-   python -B .skills/pirl-plan/scripts/new_plan.py --request-slug <request-slug> --todo-slug <todo-slug> [--out-dir <dir>]
+   python -B .skills/pirl-plan/scripts/new_plan.py --request-slug <request-slug> --todo-slug <todo-slug> [--todo-slug <todo-slug> ...] [--out-dir <dir>]
    python -B .skills/pirl-plan/scripts/new_plan.py --plan-set <plan-set> --todo-slug <todo-slug> [--out-dir <dir>]
    ```
 
@@ -62,11 +62,10 @@ Run the commands from the Hub root.
    python -B .agents/evals/validate_layer_artifact.py --kind plan --path <package directory>
    ```
 
-8. **Self-evaluate.** `process-auditor`, in a separate agent, evaluates the run, applies improvements and writes exactly one record ([Self-evaluation and improvement](../../.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)):
+8. **Self-evaluate.** `process-auditor`, in a separate agent, evaluates the run, applies improvements and writes exactly one record, which `append` also checks ([Self-evaluation and improvement](../../.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)):
 
    ```powershell
    python -B .agents/evals/layer_record.py append --input <JSON file>
-   python -B .agents/evals/layer_record.py check
    ```
 
 9. **Clean up** temporary resources ([router](../../.agents/instructions/layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff)).
