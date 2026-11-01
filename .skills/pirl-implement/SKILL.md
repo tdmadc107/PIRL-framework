@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-implement
   kind: skill
   layer: implement
-  version: 1.1.4
+  version: 1.2.2
 ---
 
 # Implement
@@ -39,7 +39,7 @@ Run the commands from the Hub root.
    Run `python -B .agents/evals/layer_record.py start` and keep the returned `framework_ref` ([Timing and evaluator](../../.agents/instructions/layered-task-execution.instructions.md#timing-and-evaluator)).
 2. **Read the inputs** ([contract](../../.agents/instructions/implement.instructions.md#reading-inputs-and-determining-scope)): exactly the named Plan file, its Implementation Record if any, the named Review report for a repair run, and the source of the Plan's `target_repo` with its context documentation ([AGENTS.md](../../AGENTS.md#target-repository)).
 3. **Team.** The Plan's `implementation_roles` (or the report's `repair_roles` for a repair run), then the Plan's `verification_roles` ([AI Agent roles at the Implement layer](../../.agents/instructions/implement.instructions.md#ai-agent-roles-at-the-implement-layer)).
-   Delegate each role to a separate agent per the [assignment principles](../../.agents/instructions/layered-task-execution.instructions.md#assignment-principles), with its role file, its table row and the rows that row refers to.
+   The coordinator performs the implementation or repair roles itself, and one verification agent performs the verification roles, each role loaded per the [assignment principles](../../.agents/instructions/layered-task-execution.instructions.md#assignment-principles).
 4. **Implement or repair** ([contract](../../.agents/instructions/implement.instructions.md#implementing-and-repairing-per-review)), with tests only under the [FUT rule](../../.agents/instructions/layered-task-execution.instructions.md#functional-tests-fut-rule) and the test command the target repository documents.
    A deviation the user confirms follows [Changes to the Plan confirmed by the user](../../.agents/instructions/implement.instructions.md#changes-to-the-plan-confirmed-by-the-user).
 5. **Capture the layout** when the diff changes the UI, before verification ([Layout verification with mocks](../../.agents/instructions/implement.instructions.md#layout-verification-with-mocks)), through the host's browser tools and inside the closed capture set of the [layout verification instructions](../../.agents/instructions/layout-verification.instructions.md); write no capture script.
@@ -49,8 +49,8 @@ Run the commands from the Hub root.
    python -B .skills/pirl-implement/scripts/new_layout_run.py --plan <Plan file>
    ```
 
-6. **Verify the quality gates by reasoning** ([contract](../../.agents/instructions/implement.instructions.md#verifying-quality-gates-by-reasoning)).
-   A FAIL goes back to the implementation role that owns the part, at most two repairs of the same cause.
+6. **Verify the quality gates by reasoning** in the verification agent ([contract](../../.agents/instructions/implement.instructions.md#verifying-quality-gates-by-reasoning)).
+   A FAIL goes back to the implementation role that owns the part, at most two repairs of the same cause; each verification after a repair runs in a new verification agent.
 7. **Write the Implementation Record** ([Recording results](../../.agents/instructions/implement.instructions.md#recording-results), [format](references/implementation-record-format.md)).
    When the Plan has no record yet, add the template first; set the Plan's `status` to the record's `status`; then validate and fix until it passes:
 
@@ -59,11 +59,10 @@ Run the commands from the Hub root.
    python -B .agents/evals/validate_layer_artifact.py --kind plan --path <Plan file>
    ```
 
-8. **Self-evaluate.** `process-auditor`, in a separate agent, evaluates the run, applies improvements and writes exactly one record ([Self-evaluation and improvement](../../.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)); output defects it finds go back to the owning implementation role within the same two-repair limit:
+8. **Self-evaluate.** `process-auditor`, in a separate agent, evaluates the run, applies improvements and writes exactly one record, which `append` also checks ([Self-evaluation and improvement](../../.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)); output defects it finds go back to the owning implementation role within the same two-repair limit:
 
    ```powershell
    python -B .agents/evals/layer_record.py append --input <JSON file>
-   python -B .agents/evals/layer_record.py check
    ```
 
 9. **Clean up** temporary resources in the Hub and the target repository; keep the layout capture directories ([router](../../.agents/instructions/layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff)).

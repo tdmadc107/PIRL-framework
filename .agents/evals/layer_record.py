@@ -416,9 +416,10 @@ def query(root: Path, args: argparse.Namespace) -> list[dict[str, Any]]:
         if args.task and args.task not in (task.get("task_ids") or []):
             continue
         issues = record.get("issues") or []
-        if args.issue_key or args.rule:
-            issues = [i for i in issues if (not args.issue_key or i.get("issue_key") == args.issue_key)
-                      and (not args.rule or args.rule in str(i.get("rule", "")))]
+        keys, rules = args.issue_key or [], args.rule or []
+        if keys or rules:
+            # One call looks up every key and rule a self-evaluation needs: an issue matches any of them.
+            issues = [i for i in issues if i.get("issue_key") in keys or any(rule in str(i.get("rule", "")) for rule in rules)]
             if not issues:
                 continue
         ids = {i.get("id") for i in issues}
@@ -437,12 +438,14 @@ def main() -> int:
     parser.add_argument("--root", type=Path, default=repository_root())
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("start", help="print framework_ref for the run that is starting")
-    adding = commands.add_parser("append", help="validate one record (JSON from --input or stdin) and append it")
+    adding = commands.add_parser("append", help="validate one record (JSON from --input or stdin), append it, then check every stored record")
     adding.add_argument("--input", help="UTF-8 JSON file; safer than a pipe on Windows PowerShell")
     commands.add_parser("check", help="validate every stored record")
     finding = commands.add_parser("query", help="list stored records and their matching issues and fixes")
-    for flag in ("--layer", "--plan-set", "--task", "--issue-key", "--rule"):
+    for flag in ("--layer", "--plan-set", "--task"):
         finding.add_argument(flag)
+    for flag in ("--issue-key", "--rule"):
+        finding.add_argument(flag, action="append", help="repeatable; an issue matches any key or rule given")
     args = parser.parse_args()
     root = args.root.resolve()
     if hasattr(sys.stdout, "reconfigure"):
@@ -452,6 +455,9 @@ def main() -> int:
             result: Any = {"framework_ref": framework_ref(root)}
         elif args.command == "append":
             result = {"passed": True, **append(root, _read_input(args.input))}
+            # The same check `check` runs, so a run needs no separate call after writing its record.
+            errors = check(root)
+            result.update({"passed": not errors, "check": {"passed": not errors, "errors": errors}})
         elif args.command == "check":
             errors = check(root)
             result = {"passed": not errors, "errors": errors}

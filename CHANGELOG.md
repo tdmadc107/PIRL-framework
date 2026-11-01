@@ -3,6 +3,27 @@
 Every notable change to PIRL is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-11-01
+
+### Changed
+
+- Review picks its team by the `volume` of the reviewed Implement run (`small` below 300 changed lines, `medium` from 300 to 1000, `large` above 1000): `code-reviewer` concludes every QG that is not a UI QG in every round, `ux-designer` joins when the diff changes the UI, and `code-analyst`, `solution-architect` and `business-analyst` join only for `code-reviewer`'s RISKs and BLOCKs, or, under `large`, each to check one aspect of its conclusions.
+  `review_roles` lists the roles that actually ran.
+- The Implementation Record records `volume` and holds one `### REQ-NN` block per REQ (implementation role, verification roles, result with `path:start-end` ranges, verification result per QG, what the user confirmed) in place of `role_work`, `checkpoint_evidence`, `quality_gate_evidence`, `role_challenge_results` and `review_handoff`.
+- Each question of a layer run (each QG, suspicion, check or item to analyze) has exactly one owning role; assignments copy the REQs, QGs and record excerpts of the part and the snapshot verbatim instead of passing the whole Plan, and each framework file and fixed input is read once per run.
+- A separate agent is created only for a role that checks output or conclusions produced earlier in the same session: the verification roles at Implement, which run together in one verification agent, the Review roles that analyze `code-reviewer`'s RISKs and BLOCKs or check its conclusions, which run together in one review agent, and `process-auditor` in every layer.
+  The coordinator performs every other role itself (planning roles, implementation and repair roles, `code-reviewer` and `ux-designer`), and an agent loads a role's file only when the step that needs that role begins.
+  A Review runs in a session that did not run the Implement run it reviews.
+- Plan analyzes the request before loading any role: it splits the request into parts, classifies each part by the kind of decision it needs and loads only the roles those kinds name; the `Planning` line records the analysis.
+- Each repair at Implement is carried out by the coordinator, and each verification after it runs in a new verification agent that receives only the cause of the repair and the excerpts that concern it.
+- At Review, `code-reviewer` finds the FINDs and decides every FIND, RISK and BLOCK; `code-analyst`, `solution-architect` and `business-analyst` join for a RISK or BLOCK only when the implementation caused it, and return their conclusions to `code-reviewer`, which settles a RISK or BLOCK caused by the Plan without them and quotes the Plan line that is wrong or missing.
+- The coordinator's assignment to `process-auditor` lists exactly its inputs (the run's output, each role's part, result and cited sources, the user's answers, the contractual commands and their results), and `process-auditor` reads beyond that list only to confirm or refute a suspected issue.
+- Fewer tool calls without reading or checking less: `layer_record.py append` runs the same check as `check` after writing, `layer_record.py query` takes `--issue-key` and `--rule` more than once and matches any of them, and `new_plan.py` takes `--todo-slug` more than once to create every task of a package in one call.
+- The ranges of one file that a step needs are read in one call when the host's tools allow it, and the whole file in one call when those ranges cover more than half of it; consecutive commands whose inputs are known run in one shell call that stops at the first failure.
+- For each UI QG, `layout_verification` indexes the files and line ranges that hold its measurements, with and without the diff.
+- Self-evaluation improves the framework only for issues that meet the new improvement threshold: the cause lies in the framework, it affects how the framework runs, and it can recur in another task or repository; a mistake specific to one project or one task's content changes no framework file.
+- A reviewer outside the role team (for example an advisor tool the host offers) is consulted only in an Implement run; Plan and Review runs consult none.
+
 ## [0.2.0] - 2026-10-31
 
 ### Added
@@ -57,6 +78,7 @@ First release on npm.
 - Line endings are compared as LF, so a CRLF checkout on Windows is not reported as a change.
 - The README is a short landing page; the details live in `AGENTS.md`, the router and the skills.
 
+[1.0.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.0.0
 [0.2.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v0.2.0
 [0.1.2]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v0.1.2
 [0.1.1]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v0.1.1

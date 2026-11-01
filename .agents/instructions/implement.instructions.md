@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/implement.instructions.md"
 metadata:
   id: ".agents/instructions/implement"
   kind: "instruction"
-  version: "2.4.2"
+  version: "2.6.1"
   status: "active"
 ---
 
@@ -23,7 +23,7 @@ The run is carried out through the [`pirl-implement` skill](../../.skills/pirl-i
 
 The role catalog lives in the [standalone and maintenance instructions](standalone-and-maintenance.instructions.md#role-catalog) and the assignment principles in the [router](layered-task-execution.instructions.md#assignment-principles); each role's expertise lives in the role file linked in the table.
 The Plan picks roles from the table below; a repair run uses the `repair_roles` of the Review report.
-The Implement coordinator gives each role its role file, its row in the table together with the row of the role that the "Done when" column refers to with "As `<role>`" (also when that row refers on again), the work, the sources and the related REQs/QGs, then merges the results by evidence.
+Each role works from its role file, its row in the table together with the row of the role that the "Done when" column refers to with "As `<role>`" (also when that row refers on again), the work, the sources and the related REQs/QGs: the coordinator reads them for a role it performs and passes them to the verification agent for each verification role, per the [assignment principles](layered-task-execution.instructions.md#assignment-principles); the coordinator then merges the results by evidence.
 
 | Role | Type | Responsibility at Implement | Done when |
 | --- | --- | --- | --- |
@@ -35,6 +35,7 @@ The Implement coordinator gives each role its role file, its row in the table to
 | [`ux-designer`](../roles/ux-designer.role.md) | verification | Check the screenshots and measurements of the layout checks per the layout verification instructions against the UI QGs and the display source | As `code-reviewer` |
 | [`process-auditor`](../roles/process-auditor.role.md) | self-evaluation | Self-evaluate the Implement run per the [router](layered-task-execution.instructions.md#self-evaluation-and-improvement); not recorded in the Plan's role lists | Record written; improvements applied or summarized for the user |
 
+- Who performs each role, including the verification agent that performs the Plan's `verification_roles`, follows the [delegation rules](../../AGENTS.md#ai-agent-roles).
 - An implementation role does not verify its own work.
   A verification role does not edit the output; a FAIL is returned to the implementation role that owns that part.
 - Verification roles receive the implementation roles' diff and claims as things to check, not as conclusions.
@@ -42,7 +43,7 @@ The Implement coordinator gives each role its role file, its row in the table to
 - Out-of-scope findings and every general or negative claim (a mismatch with the source, "there is no", "always", "every") in an implementation role's report belong to no QG, so no verification role receives them.
   The role states them only as observations after checking them against all sources that could refute them, per the [Evidence rule](../../AGENTS.md#evidence).
   The coordinator checks them against the source again before putting them in `residual_risk`, the record's `summary` or a response to the user, or states that they are unchecked and what was not read.
-- When one agent takes on both implementation and verification (only when delegation is not possible under the assignment principles), the Implementation Record states that it was self-performed with the reason, and the QGs are still reasoned again on the diff by the right verification role; do not claim independent verification.
+- When one agent takes on both implementation and verification (only when the verification agent cannot be created under the assignment principles), the Implementation Record states that it was self-performed with the reason, and the QGs are still reasoned again on the diff by the right verification role; do not claim independent verification.
 
 ## Reading inputs and determining scope
 
@@ -61,10 +62,8 @@ The Implement coordinator gives each role its role file, its row in the table to
 3. Check the requirements, responsibilities, allowed paths, dependencies and QGs against the current state.
    Distinguish the user's pre-existing changes from what you are about to edit.
    Use the permissions already granted in the session; do not add routine approval checkpoints.
-4. Each role receives its work, sources, instructions and related REQs/QGs.
-   Load only the context that serves that decision.
-   When delegating to a separate agent, pass the full settled direction; do not hide the solution to create an appearance of independence.
-   Only when delegation is not possible under the assignment principles does the coordinator perform the roles in turn.
+4. The coordinator works as each implementation role on the part that role owns, with that part's sources, instructions and REQs/QGs, and loads only the context that serves that decision.
+   The verification agent receives the full settled direction, the diff and each QG with the verification role that owns it; do not hide the solution to create an appearance of independence.
 5. Choose equivalent implementation details within the settled direction yourself: helper placement, variable names or how to reuse source do not need a new Plan.
    Hand back only decisions that change behavior, permissions, data, scope or trade-offs the user has settled.
    State exactly what is missing and continue the independent parts; do not assume the whole task is blocked because one branch is unclear.
@@ -130,7 +129,7 @@ The Plan is the standard that the verification roles and Review check against, s
 
 Per the [router](layered-task-execution.instructions.md#verification-by-reasoning), an Implement run does not build, typecheck or lint, does not run the application for acceptance, and only writes, updates and runs tests under FUT.
 Each QG evidence line comes from a source the router allows; scripts, probes, browsers forcing logic branches, static tools and test results are not evidence.
-When the diff changes the UI, `frontend-developer` (or the coordinator when performing that role itself) carries out [layout verification with mocks](layout-verification.instructions.md) after implementing and before handing over to the verification roles; the screenshots and measurements of the checks per the layout verification instructions are a source for the verification roles and do not replace their reasoning.
+When the diff changes the UI, `frontend-developer`, performed by the coordinator, carries out [layout verification with mocks](layout-verification.instructions.md) after implementing and before handing over to the verification roles; the screenshots and measurements of the checks per the layout verification instructions are a source for the verification roles and do not replace their reasoning.
 When delegating, the coordinator states which files are the measurements of the checks and which are diagnostics that are not a source.
 When the Plan assigns tests, the implementation role runs only the tests of the functionality under development and the affected functionality.
 A red test is explained from the source before fixing the product or the test; do not edit a test to match wrong code, and do not add tests or widen the run to increase confidence.
@@ -139,7 +138,7 @@ Each implementation role self-challenges its own work: check the REQs and the `R
 For a QG clause that depends on a width, the role recomputes it by arithmetic before the layout capture, from the values the REQs fix and with every text width it has to assume written out, and a clause that these values cannot satisfy goes back per step 1 of [Reading inputs and determining scope](#reading-inputs-and-determining-scope) instead of being captured to find out.
 Self-challenge does not replace the verification role's conclusion.
 
-After the implementation/repair team is done, each verification role handles its assigned QGs:
+After the implementation/repair team is done, the verification agent handles the QGs one verification role at a time, each role on the QGs it owns:
 
 1. Read the diff together with the surrounding source; trace from the entrypoint through callers, guards and write/read operations to the outcome and state that the `Required logic` states, including the refusal/failure branches that must hold.
    For UI QGs, also look at the screenshots and measurements of the checks per the layout verification instructions in the latest layout capture; if they are missing when the diff changes the UI, return a FAIL to `frontend-developer`.
@@ -152,6 +151,8 @@ After the implementation/repair team is done, each verification role handles its
    `BLOCKED` when sources or decisions needed to conclude are missing, not because tests have not been run.
 
 A FAIL is returned to the implementation role that owns that part, with the trigger, mechanism and fix target; after the fix, the verification role reasons again over the affected part.
+The coordinator carries out each repair as the implementation role that owns the part.
+Each verification after a repair runs in a new verification agent, not by resuming the agent of an earlier step: its assignment holds only the FAIL or the user's decision that causes the repair, the trigger, mechanism and fix target, and the excerpts of the Plan, the diff and the Implementation Record that concern them, and it loads only the verification roles that own the affected QGs.
 At most two repairs of the same cause per run; if it still FAILs, record `failed` with evidence.
 Do not weaken a QG to match the code or add QGs mid-run.
 
@@ -161,7 +162,7 @@ Output defects that `process-auditor` finds are returned to the implementation r
 
 ## Layout verification with mocks
 
-In an Implement run of the Plan chain (first run and repair runs), when the diff creates or changes something the user sees, `frontend-developer` (or the coordinator when performing that role itself) sets up mocks and captures the layout after implementing, before the verification roles conclude the QGs.
+In an Implement run of the Plan chain (first run and repair runs), when the diff creates or changes something the user sees, `frontend-developer`, performed by the coordinator, sets up mocks and captures the layout after implementing, before the verification roles conclude the QGs.
 Standalone tasks and direct work outside a Plan do this only when the user asks.
 
 - **When:** the diff changes displayed markup/templates/components, styles (CSS/SCSS, tokens used for layout), adds screens, dialogs or popups, or changes display states (error, empty, loading, locked) or UI strings that can change the layout.
@@ -172,16 +173,18 @@ When this applies, read and follow the [layout verification instructions](layout
 ## Recording results
 
 Update the Plan status and one `Implementation Record` section below the four Plan content sections.
-Record the actual work, sources, changes, QG evidence, self-challenge and limits.
+Every later role reads this record, so it is complete and short: for each REQ, the implementation role, the verification role of each QG, what was done with its file and line ranges and anything done outside the Plan, the verification result of each QG in one or two sentences with its deciding source, and what the user confirmed during the run.
+`volume` classifies the size of the run's diff in the target repository: the lines added plus the lines deleted over every path of `changed_paths` (source, tests and documentation alike), without the Plan file, counted against the revision the run started from (for example with `git diff --numstat`); `small` below 300 lines, `medium` from 300 to 1000 lines, `large` above 1000 lines.
+A repair run records the `volume` of its own diff, which decides the Review team of the next round ([Review contract](review.instructions.md#ai-agent-roles-at-the-review-layer)).
 A repair run replaces the reference with the record of that run itself.
 The Plan content changes only per the [Changes to the Plan confirmed by the user](#changes-to-the-plan-confirmed-by-the-user) section; do not edit the Plan to legitimize a direction the agent changed on its own.
 
 The Implementation Record follows the [template](../../.skills/pirl-implement/assets/implementation-record-template.md) and the [format reference](../../.skills/pirl-implement/references/implementation-record-format.md) of the `pirl-implement` skill.
 After writing it, run the Plan validator (command in the [`pirl-implement` skill's procedure](../../.skills/pirl-implement/SKILL.md#procedure)) and fix errors before handoff.
 
-`role_work` and `role_challenge_results` cover each implementation/repair role, then each verification role, exactly once and in order; `effective_implementation_roles` contains only the implementation/repair team.
+Each REQ of the task has one `### REQ-NN` block, in the Plan's order; a repair run updates the blocks of the REQs it touches; `effective_implementation_roles` contains only the implementation/repair team.
 `changed_paths` stays within the paths the Plan allows; the Plan file receiving the results is the bookkeeping exception.
-Consistency updates from the impact sweep are the second exception: list them separately in `changed_paths` with the sync reason, and state in `role_work` what was swept so readers know which parts were checked.
+Consistency updates from the impact sweep are the second exception: list them separately in `changed_paths` with the sync reason, and state in the `Implementation result` line of the REQ concerned what was swept so readers know which parts were checked.
 `root_cause_revalidation` and `review_item_disposition` are always present: the first run writes `N/A`, a repair run covers every report item in order.
 `plan_amendments` is also always present, with `N/A` when the Plan was not edited.
 When a repair run corrects a statement of an earlier Implementation Record, `repair_closure_evidence` follows the [Shared snapshots and older records section](layered-task-execution.instructions.md#shared-snapshots-and-older-records) of the router: state the time-stamped source showing the statement was wrong when written; without such a source, record the mismatch between the record and the source as a change without a record, and do not claim the old statement was wrong.

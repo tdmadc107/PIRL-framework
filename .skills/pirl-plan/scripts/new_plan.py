@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Create one Plan task file from the plan skill's template, with the computed values filled in.
+"""Create Plan task files from the plan skill's template, with the computed values filled in.
 
 The layout, naming and location rules are owned by ../references/plan-format.md; this script fills only
 what a tool can compute (package name, task ID, file name, timestamp) and leaves every <...> placeholder
-to the coordinator. It never overwrites a file.
+to the coordinator. It never overwrites a file. Several --todo-slug values create one task file each, in order,
+in the same package.
 """
 
 from __future__ import annotations
@@ -72,7 +73,7 @@ def create(root: Path, todo_slug: str, request_slug: str | None, plan_set: str |
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--todo-slug", required=True, help="ASCII kebab-case slug of this task")
+    parser.add_argument("--todo-slug", required=True, action="append", help="ASCII kebab-case slug of a task; repeat it to create several tasks in order")
     start = parser.add_mutually_exclusive_group(required=True)
     start.add_argument("--request-slug", help="ASCII kebab-case slug of the request; starts a new package")
     start.add_argument("--plan-set", help="name of an existing package; adds the next task to it")
@@ -82,7 +83,14 @@ def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     try:
-        result = {"passed": True, **create(args.root.resolve(), args.todo_slug, args.request_slug, args.plan_set, args.out_dir)}
+        bad = [slug for slug in args.todo_slug if not SLUG.fullmatch(slug)]
+        if bad:
+            raise LayerArtifactError(f"--todo-slug must be ASCII kebab-case: {', '.join(bad)}")
+        root, plan_set, tasks = args.root.resolve(), args.plan_set, []
+        for index, slug in enumerate(args.todo_slug):
+            tasks.append(create(root, slug, args.request_slug if index == 0 else None, plan_set, args.out_dir))
+            plan_set = tasks[-1]["plan_set"]
+        result = {"passed": True, **tasks[0], "tasks": tasks}
     except (LayerArtifactError, OSError) as exc:
         result = {"passed": False, "errors": [str(exc)]}
     print(json.dumps(result, ensure_ascii=False, indent=2))

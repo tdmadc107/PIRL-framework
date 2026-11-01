@@ -95,9 +95,10 @@ Each layer runs only when the user's own words ask for that layer, per the [cond
 
 Plan files and Review reports are written where the user says; when the user names no location, they go under the Hub root, per the output format of the matching skill.
 
-Each layer run ends with [self-evaluation and improvement](.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement): `process-auditor` finds each role's mistakes, fixes the relevant framework files at the root, writes one record and reports what was fixed and where.
+Each layer run ends with [self-evaluation and improvement](.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement): `process-auditor` evaluates each role, fixes at the root only the issues that meet the [improvement threshold](.agents/instructions/self-evaluation.instructions.md#improvement-threshold), writes one record and reports what was fixed and where.
 
-Framework improvement is a mandatory part of every run, not a proposal: improvements that touch no safety rule are applied within the run, even when the self-evaluation runs in `mode: self`, without waiting for the user to confirm; the procedure lives in the [self-evaluation instructions](.agents/instructions/self-evaluation.instructions.md#self-evaluation-when-mode-self).
+An issue that meets the improvement threshold is improved within the run, not proposed: improvements that touch no safety rule are applied within the run, even when the self-evaluation runs in `mode: self`, without waiting for the user to confirm; the procedure lives in the [self-evaluation instructions](.agents/instructions/self-evaluation.instructions.md#self-evaluation-when-mode-self).
+A mistake specific to one project or to one task's content is not a framework issue and changes no framework file.
 This authorization covers only improvements that touch no safety rule; improvements that touch a safety rule still need the user's approval.
 
 ## Choosing a layer
@@ -153,9 +154,14 @@ The [role catalog](.agents/instructions/standalone-and-maintenance.instructions.
 Delegation, for all three layers.
 These points override a host's defaults, so they stay in this file, which every host loads:
 
-- This framework runs layers with AI agents: every selected role of a layer run, including `process-auditor`, runs in a separate agent (a host sub-agent).
-  A request to run a layer is an explicit request to delegate work to agents; a host's default instruction that the user must ask before agents are created is satisfied by this rule, without the user repeating it in each run.
-- A role does not verify its own output.
+- This framework runs layers with AI agents, and a separate agent (a host sub-agent) is created only where a role checks output or conclusions produced earlier in the same session: the verification roles at Implement, which run together in one verification agent; the Review roles that analyze `code-reviewer`'s RISKs and BLOCKs or check its conclusions, which run together in one review agent; and `process-auditor` in every layer.
+  The coordinator performs every other role itself: the planning roles at Plan, the implementation and repair roles at Implement, and `code-reviewer` and `ux-designer` at Review; how a role is loaded follows the [assignment principles](.agents/instructions/layered-task-execution.instructions.md#assignment-principles).
+  A request to run a layer is an explicit request to delegate those checking roles to agents; a host's default instruction that the user must ask before agents are created is satisfied by this rule, without the user repeating it in each run.
+- A role does not verify its own output, and neither does the coordinator that performed it: no QG is concluded in the agent that produced the output it concludes on, except as the assignment principles allow when no agent can be created.
+  A Review therefore runs in a session that did not run the Implement run it reviews; asked for it in that same session, the coordinator does not start it and asks the user to request it in a new session.
+- A reviewer outside the role team that the host offers (another tool or agent that is not in the role catalog, for example an advisor tool) is consulted only in an Implement run, and only when the host provides such a tool.
+  Plan and Review runs consult none: neither the coordinator nor any role, including `process-auditor`, and each assignment of these layers states that the role must not consult one.
+  This overrides a host's default instruction to consult such a reviewer.
 
 The [constraints that keep roles separate from skills](.agents/instructions/standalone-and-maintenance.instructions.md#constraints-that-keep-roles-separate-from-skills) live in the standalone and maintenance instructions, the other [assignment principles](.agents/instructions/layered-task-execution.instructions.md#assignment-principles) in the router.
 

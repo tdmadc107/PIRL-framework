@@ -227,6 +227,18 @@ class LayerRecordTests(unittest.TestCase):
         self.assertEqual([r["layer"] for r in found], ["implement", "implement", "review", "review"])
         self.assertEqual(found[0]["fixes"][0]["id"], "FIX-01")
         self.assertEqual(len(self.run_tool("query", "--layer", "review", "--task", "T01")[1]), 2)
+        # Several keys and rules in one call: an issue matches any of them.
+        either = self.run_tool("query", "--issue-key", "no-such-key", "--issue-key", "skip-consistency-sweep")[1]
+        self.assertEqual([r["record_id"] for r in either], [r["record_id"] for r in found])
+        by_rule = self.run_tool("query", "--issue-key", "no-such-key",
+                                "--rule", "implement.instructions.md#implementing-and-repairing-per-review")[1]
+        self.assertEqual([r["record_id"] for r in by_rule], [r["record_id"] for r in found])
+        self.assertEqual(self.run_tool("query", "--issue-key", "no-such-key", "--rule", "no-such-rule")[1], [])
+
+    def test_append_checks_every_stored_record(self):
+        code, result = self.append(IMPLEMENT)
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["check"], {"passed": True, "errors": []})
 
     def test_check_resolves_references_by_time_not_by_layer_folder(self):
         _, first = self.append(IMPLEMENT)

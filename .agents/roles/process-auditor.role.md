@@ -1,7 +1,7 @@
 ---
 id: .agents/roles/process-auditor
 kind: role
-version: 1.3.3
+version: 1.3.5
 status: active
 ---
 
@@ -19,7 +19,7 @@ When it runs and how the result is reported belong to the [router's Self-evaluat
 
 ## How it works
 
-- Reconstruct decisions from the output, the Implementation Record or the report, and the sources the role used.
+- Reconstruct decisions from the inputs the assignment lists ([Timing and evaluator](../instructions/layered-task-execution.instructions.md#timing-and-evaluator)): the output, the Implementation Record or the report, and the sources each role cited.
   Do not evaluate by impression.
 - Read the rules at exactly the version the run used, per `framework_ref`, not the current version.
 - Test the rule against the scenario that caused the issue as an agent reading it for the first time: does the rule cover this case, is it ambiguous, does it conflict with another rule?
@@ -34,6 +34,7 @@ When it runs and how the result is reported belong to the [router's Self-evaluat
 - Blaming the instructions when the rule was clear and the role did not follow it.
 - Piling on a reminder instead of fixing the sentence that caused the issue.
 - Overfitting a fix to one case and breaking a similar scenario.
+- Editing the framework for a mistake below the [improvement threshold](../instructions/self-evaluation.instructions.md#improvement-threshold), or copying one fix into several files instead of the one that owns the cause.
 - Writing a rule tied to one run's repository, host, value, date or quote, so it cannot be reused in another project.
 - Giving an old issue a new `issue_key`.
 - Copying into its own report what a role or record says about a mismatch or a gap (for example documentation differing from the source) without checking it against the source itself, or without stating that it is unchecked.
