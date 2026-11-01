@@ -3,7 +3,7 @@
 - updated_at: "{{updated_at}}"
 - volume: small | medium | large (<N> changed lines: <added> added + <deleted> deleted over changed_paths)
 - changed_paths: <relative paths or []>
-- execution_mode: <separate agent per role | self-performed in turn, with the reason delegation was not possible; each role that read beyond its assignment or consulted a reviewer outside the role team, and how>
+- execution_mode: <implementation roles performed by the coordinator, verification roles in one verification agent | verification also self-performed by the coordinator, with the reason the verification agent could not be created; each role that read beyond its assignment or consulted a reviewer outside the role team, and how>
 - quality_gate_results: <QG-01=PASS|FAIL|BLOCKED per the verification role's conclusion; ...>
 - layout_verification: <N/A when the diff does not change the UI; or states captured, patterns (each abnormal one with the REQ or QG it traces to), languages, viewports and where they came from, the base used for comparison (base commit and uncommitted changes counted), number of screenshots, checks passed/failed (each failed check with its cause per the layout verification instructions), the .tmp/layout-snapshots/... directory, and for each UI QG the files and line ranges holding its measurements with and without the diff>
 - repair_closure_evidence: <each report item -> REQ/QG, cause, solution/disposition and matching before/after evidence; or exactly N/A for the first run>

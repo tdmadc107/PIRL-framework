@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*"
 metadata:
   id: ".agents/instructions/layered-task-execution"
   kind: "instruction"
-  version: "2.5.2"
+  version: "2.6.0"
   status: "active"
 ---
 
@@ -36,30 +36,36 @@ The [role catalog](standalone-and-maintenance.instructions.md#role-catalog) and 
 For all three layers, together with the delegation rules in AGENTS.md:
 
 - The coordinator (the Agent receiving the request from the user) is responsible for the final result: it assigns work and merges results by evidence, not by how many roles agree.
-- Roles that do not need each other's results run in parallel; a role that needs another role's result runs after that role (`process-auditor` runs after the layer's output is settled).
+- Which roles run in a separate agent and which the coordinator performs itself is set by the [delegation rules](../../AGENTS.md#ai-agent-roles) in AGENTS.md.
+  Delegated roles that do not need each other's results run in parallel; a role that needs another role's result runs after that role (`process-auditor` runs after the layer's output is settled).
   The coordinator does not do the delegated work itself.
 - Each question of the run is assigned to exactly one role: each QG, each suspicion or check (for example a regression path, a contract between two components, the ownership of a change) and each item to analyze.
   Before delegating, the coordinator lists these questions and gives each one owner by the role's expertise; the assignment names the questions that other roles own, and a role that meets one of them reports it to the coordinator instead of examining it.
   Two roles never receive the same question, in parallel or in turn.
   Checking another role's conclusions is a question of its own: when a layer contract assigns such a check, each aspect it names is one question with one owner, and the checking role examines only that aspect of those conclusions.
-  The coordinator reads only what it needs to choose the team and assign the parts (the request, the target repository's context documentation, the Plan's REQs, QGs and Implementation Record); the sources a part needs are read by the role that examines it.
+  The coordinator reads only what it needs to choose the team and assign the parts (the request, the target repository's context documentation, the Plan's REQs, QGs and Implementation Record); the sources a part needs are read by the role that examines it, which for a role the coordinator performs means the coordinator reads them while it works as that role.
   Each role reads only the sources that bear on its part: a part about which content a page shows does not need the page's styles, images or tests.
 - When delegating, pass the role file, the role's row in the layer file's table (plus every row that row refers to for its completion condition), constraints, the settled direction and the part to examine; do not hide the solution and do not impose the conclusion.
+  An agent that performs several roles in turn (the verification agent at Implement) receives, for each role, the path of its role file and its row with the part that role owns, and reads them when it reaches that part, per the loading rule below.
   Copy into the assignment, verbatim, the REQs and QGs of the part and the excerpt of the Implementation Record or report that concerns them, with the source paths; do not pass the whole Plan file, and the role reads the Plan file only for a section the assignment names as missing.
   The coordinator identifies the snapshot once (the revision under review or the base revision, the command that shows the diff, and the changed paths) and copies it into every assignment; a role does not derive the snapshot again unless its part is the snapshot itself.
 - Reading, for the coordinator and every role: each framework file and each fixed input (role file, layer contract section, Plan section) is read once per run and not again while it is unchanged; a link inside a file is followed only when the current step needs the section it points to, and then only that section, never recursively.
   A source is read in whole line ranges with one read per range the part needs; a search is used to locate a range, not to collect values one search at a time.
   Reads and searches that do not depend on each other's result are issued together in one step, as parallel tool calls when the host offers them, not one per step.
   Data files (measurements, logs, generated output) are read the same way: the ranges that hold the part's instances, read once.
-- Self-perform (`mode: self`) only when the host has no mechanism to create agents in the session or the call to create an agent fails.
-  The coordinator then takes on each role in turn in the layer's order and records the concrete reason in the record's `summary` and in the layer's output.
+- A role performed by the coordinator, or by an agent that holds several roles, is loaded when the step that needs it begins: that agent then reads that role's file and its row in the layer file's table (plus every row that row refers to), works within that role's questions, and moves to the next role only when the step needs it.
+  It does not load roles ahead of their step, and a role that no part of the work needs is not loaded at all.
+  A role file already read stays in use for the rest of the run, per the reading rule above.
+  The record lists a role the coordinator performs with `mode: self`, and no reason is needed when the delegation rules place that role with the coordinator.
+- A role the delegation rules place in a separate agent is self-performed (`mode: self`) only when the host has no mechanism to create agents in the session or the call to create an agent fails.
+  The coordinator then takes on that role in the layer's order and records the concrete reason in the record's `summary` and in the layer's output.
   Lack of delegation does not block the work.
 - A role description does not prove an independent agent.
   To keep a role independent of drafts or existing conclusions of the same run (written by the coordinator or another role), leave them out of the assignment and state that the paths holding them must not be read, or place them outside the area the agent can read.
   Until that is ensured, record each role's actual level of independence in the output.
   Self-checking is recorded as self-checking; do not claim independent challenge or verification that did not happen.
 - A reviewer outside the run's role team is consulted only where [AGENTS.md](../../AGENTS.md#ai-agent-roles) allows it, in an Implement run.
-  There, a consultation is part of the role's actual level of independence, even when independence from drafts was ensured: the assignment asks the role to report every consultation, and the coordinator records each role that consulted one in the run's output.
+  There, a consultation is part of the role's actual level of independence, even when independence from drafts was ensured: the assignment asks the role to report every consultation, and the coordinator records each role that consulted one in the run's output, including a role it performed itself.
   That opinion is not a source of evidence and does not replace the role's reasoning on the sources the router allows.
 
 ## Runtime Neutrality

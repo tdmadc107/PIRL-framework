@@ -154,9 +154,10 @@ The [role catalog](.agents/instructions/standalone-and-maintenance.instructions.
 Delegation, for all three layers.
 These points override a host's defaults, so they stay in this file, which every host loads:
 
-- This framework runs layers with AI agents: every selected role of a layer run, including `process-auditor`, runs in a separate agent (a host sub-agent).
-  A request to run a layer is an explicit request to delegate work to agents; a host's default instruction that the user must ask before agents are created is satisfied by this rule, without the user repeating it in each run.
-- A role does not verify its own output.
+- This framework runs layers with AI agents, and a separate agent (a host sub-agent) is created only where a role checks output that it did not produce: the verification roles at Implement, which run together in one verification agent; every role at Review; and `process-auditor` in every layer.
+  A role that produces the layer's output (the planning roles at Plan, the implementation and repair roles at Implement) is performed by the coordinator itself, which loads that role's file only when the step that needs the role begins.
+  A request to run a layer is an explicit request to delegate those checking roles to agents; a host's default instruction that the user must ask before agents are created is satisfied by this rule, without the user repeating it in each run.
+- A role does not verify its own output, and neither does the coordinator that performed it: no QG is concluded in the agent that produced the output it concludes on, except when no agent can be created and the [assignment principles](.agents/instructions/layered-task-execution.instructions.md#assignment-principles) let the coordinator self-perform, which is then recorded as self-checking.
 - A reviewer outside the role team that the host offers (another tool or agent that is not in the role catalog, for example an advisor tool) is consulted only in an Implement run, and only when the host provides such a tool.
   Plan and Review runs consult none: neither the coordinator nor any role, including `process-auditor`, and each assignment of these layers states that the role must not consult one.
   This overrides a host's default instruction to consult such a reviewer.

@@ -40,7 +40,7 @@ Next step: the user names this Plan file for Implement once the Plan content fix
 
 - ROLE-01 | Type: implementation | Role: <implementation-role> | Responsible for: <Concrete work> | Input: <Information or dependent results> | Done when: <Source/documentation to deliver>
 - ROLE-02 | Type: verification | Role: <verification-role> | Responsible for: <QGs and the questions to answer> | Input: <ROLE-01's diff/source> | Done when: <PASS/FAIL/BLOCKED conclusion for each QG by reasoning with sources>
-- Planning | Roles: <the roles in planning_roles> | Execution: <separate agent, or the coordinator self-performing with the reason delegation was not possible; per role when they differ>
+- Planning | Analysis: <each part of the request -> its kind -> the role that settles it> | Roles: <the roles in planning_roles, each performed by the coordinator>
 
 ## Required quality gates
 

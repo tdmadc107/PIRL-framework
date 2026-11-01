@@ -20,7 +20,7 @@
 PIRL turns the AI coding agent you already use into a small, disciplined team, running entirely on instruction files:
 
 - 📝 **Plan → 🔨 Implement → 🔍 Review.** Work is settled into tasks with quality gates, implemented, then checked against those gates on the source.
-- 👥 **Specialist roles.** Each layer hands the work to roles such as `business-analyst` or `code-reviewer`, each in its own sub-agent; no role verifies its own output.
+- 👥 **Specialist roles.** Each layer hands the work to roles such as `business-analyst` or `code-reviewer`: the coordinator performs the roles that produce output and loads each one only when its step needs it, while the roles that check output run in their own sub-agent, so no role verifies its own output.
 - 🧠 **Self-improving.** After every run, `process-auditor` fixes the framework's own instructions at the root cause.
 - 🔒 **Safe by default.** The agent never commits, pushes, deploys or touches secrets without your explicit request.
 
