@@ -1,7 +1,7 @@
 ---
 id: .agents/roles/process-auditor
 kind: role
-version: 1.3.4
+version: 1.3.5
 status: active
 ---
 
@@ -19,7 +19,7 @@ When it runs and how the result is reported belong to the [router's Self-evaluat
 
 ## How it works
 
-- Reconstruct decisions from the output, the Implementation Record or the report, and the sources the role used.
+- Reconstruct decisions from the inputs the assignment lists ([Timing and evaluator](../instructions/layered-task-execution.instructions.md#timing-and-evaluator)): the output, the Implementation Record or the report, and the sources each role cited.
   Do not evaluate by impression.
 - Read the rules at exactly the version the run used, per `framework_ref`, not the current version.
 - Test the rule against the scenario that caused the issue as an agent reading it for the first time: does the rule cover this case, is it ambiguous, does it conflict with another rule?

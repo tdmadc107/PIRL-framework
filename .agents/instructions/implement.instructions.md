@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/implement.instructions.md"
 metadata:
   id: ".agents/instructions/implement"
   kind: "instruction"
-  version: "2.6.0"
+  version: "2.6.1"
   status: "active"
 ---
 
@@ -23,7 +23,7 @@ The run is carried out through the [`pirl-implement` skill](../../.skills/pirl-i
 
 The role catalog lives in the [standalone and maintenance instructions](standalone-and-maintenance.instructions.md#role-catalog) and the assignment principles in the [router](layered-task-execution.instructions.md#assignment-principles); each role's expertise lives in the role file linked in the table.
 The Plan picks roles from the table below; a repair run uses the `repair_roles` of the Review report.
-Each role works from its role file, its row in the table together with the row of the role that the "Done when" column refers to with "As `<role>`" (also when that row refers on again), the work, the sources and the related REQs/QGs: the coordinator reads them for a role it performs, and passes them to the verification agent for each verification role, the role file and rows as paths that the agent reads when it reaches that role; the coordinator then merges the results by evidence.
+Each role works from its role file, its row in the table together with the row of the role that the "Done when" column refers to with "As `<role>`" (also when that row refers on again), the work, the sources and the related REQs/QGs: the coordinator reads them for a role it performs and passes them to the verification agent for each verification role, per the [assignment principles](layered-task-execution.instructions.md#assignment-principles); the coordinator then merges the results by evidence.
 
 | Role | Type | Responsibility at Implement | Done when |
 | --- | --- | --- | --- |
@@ -35,8 +35,7 @@ Each role works from its role file, its row in the table together with the row o
 | [`ux-designer`](../roles/ux-designer.role.md) | verification | Check the screenshots and measurements of the layout checks per the layout verification instructions against the UI QGs and the display source | As `code-reviewer` |
 | [`process-auditor`](../roles/process-auditor.role.md) | self-evaluation | Self-evaluate the Implement run per the [router](layered-task-execution.instructions.md#self-evaluation-and-improvement); not recorded in the Plan's role lists | Record written; improvements applied or summarized for the user |
 
-- Per the [delegation rules](../../AGENTS.md#ai-agent-roles), the coordinator performs the implementation roles (or the repair roles) itself and loads each one when the part it owns begins; the Plan's `verification_roles` run together in one verification agent, which loads each verification role when it reaches the QGs that role owns ([assignment principles](layered-task-execution.instructions.md#assignment-principles)).
-  Each QG still has exactly one accountable verification role.
+- Who performs each role, including the verification agent that performs the Plan's `verification_roles`, follows the [delegation rules](../../AGENTS.md#ai-agent-roles).
 - An implementation role does not verify its own work.
   A verification role does not edit the output; a FAIL is returned to the implementation role that owns that part.
 - Verification roles receive the implementation roles' diff and claims as things to check, not as conclusions.

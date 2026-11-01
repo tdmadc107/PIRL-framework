@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*"
 metadata:
   id: ".agents/instructions/layered-task-execution"
   kind: "instruction"
-  version: "2.6.0"
+  version: "2.7.0"
   status: "active"
 ---
 
@@ -46,7 +46,7 @@ For all three layers, together with the delegation rules in AGENTS.md:
   The coordinator reads only what it needs to choose the team and assign the parts (the request, the target repository's context documentation, the Plan's REQs, QGs and Implementation Record); the sources a part needs are read by the role that examines it, which for a role the coordinator performs means the coordinator reads them while it works as that role.
   Each role reads only the sources that bear on its part: a part about which content a page shows does not need the page's styles, images or tests.
 - When delegating, pass the role file, the role's row in the layer file's table (plus every row that row refers to for its completion condition), constraints, the settled direction and the part to examine; do not hide the solution and do not impose the conclusion.
-  An agent that performs several roles in turn (the verification agent at Implement) receives, for each role, the path of its role file and its row with the part that role owns, and reads them when it reaches that part, per the loading rule below.
+  An agent that performs several roles in turn (the verification agent at Implement, the review agent at Review) receives, for each role, the path of its role file and its row with the part that role owns, and reads them when it reaches that part, per the loading rule below.
   Copy into the assignment, verbatim, the REQs and QGs of the part and the excerpt of the Implementation Record or report that concerns them, with the source paths; do not pass the whole Plan file, and the role reads the Plan file only for a section the assignment names as missing.
   The coordinator identifies the snapshot once (the revision under review or the base revision, the command that shows the diff, and the changed paths) and copies it into every assignment; a role does not derive the snapshot again unless its part is the snapshot itself.
 - Reading, for the coordinator and every role: each framework file and each fixed input (role file, layer contract section, Plan section) is read once per run and not again while it is unchanged; a link inside a file is followed only when the current step needs the section it points to, and then only that section, never recursively.
@@ -55,7 +55,6 @@ For all three layers, together with the delegation rules in AGENTS.md:
   Data files (measurements, logs, generated output) are read the same way: the ranges that hold the part's instances, read once.
 - A role performed by the coordinator, or by an agent that holds several roles, is loaded when the step that needs it begins: that agent then reads that role's file and its row in the layer file's table (plus every row that row refers to), works within that role's questions, and moves to the next role only when the step needs it.
   It does not load roles ahead of their step, and a role that no part of the work needs is not loaded at all.
-  A role file already read stays in use for the rest of the run, per the reading rule above.
   The record lists a role the coordinator performs with `mode: self`, and no reason is needed when the delegation rules place that role with the coordinator.
 - A role the delegation rules place in a separate agent is self-performed (`mode: self`) only when the host has no mechanism to create agents in the session or the call to create an agent fails.
   The coordinator then takes on that role in the layer's order and records the concrete reason in the record's `summary` and in the layer's output.
@@ -168,6 +167,8 @@ Asking the user for a decision or for content is not a handoff: the run pauses a
 - After the layer's output is settled and before cleanup, [`process-auditor`](../roles/process-auditor.role.md) evaluates the run: every role that took part and the coordinator itself (choosing the team, assigning work, merging results).
   At Review, `process-auditor` also re-evaluates the roles of the reviewed Implement run per the [Evaluations section](review.instructions.md#evaluations-assessing-implement-roles).
 - Delegate `process-auditor` to a separate agent per the [assignment principles](#assignment-principles) and record `mode: agent`.
+  Its assignment lists exactly its inputs: `framework_ref`; the paths of the run's output (Plan files, the Implementation Record, the report); for each role, its `mode`, the part assigned, its result and the sources it cited as paths with line ranges; the user's answers quoted; each contractual command run (validators, `layer_record.py`, tests under FUT) with its result; at Review, also the record of the reviewed Implement run.
+  `process-auditor` reads beyond that list only to confirm or refute a suspected issue, and then only the range that bears on it.
   Only when the host has no tool to create sub-agents or the call fails does the coordinator self-evaluate, record `mode: self` and state that reason in `summary`.
 
 ### Issues, improvements and the record

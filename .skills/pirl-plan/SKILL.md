@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-plan
   kind: skill
   layer: plan
-  version: 1.3.0
+  version: 1.3.1
 ---
 
 # Plan
@@ -40,7 +40,7 @@ Run the commands from the Hub root.
 3. **Analyze the request** before loading any role ([contract](../../.agents/instructions/plan.instructions.md#investigating-and-settling-decisions)): split it into parts and classify each part by the kind of decision it needs.
    When the request leaves open what to change or the new content, ask first and wait for the answers.
    Pick the roles the parts need by the "Select when" column, or keep exactly the roles the user named ([AI Agent roles at the Plan layer](../../.agents/instructions/plan.instructions.md#ai-agent-roles-at-the-plan-layer)).
-   The coordinator performs each planning role itself and loads it only when the part it owns is examined ([assignment principles](../../.agents/instructions/layered-task-execution.instructions.md#assignment-principles)).
+   The coordinator performs each planning role itself, loading it per the [assignment principles](../../.agents/instructions/layered-task-execution.instructions.md#assignment-principles).
 4. **Investigate and settle decisions** ([contract](../../.agents/instructions/plan.instructions.md#investigating-and-settling-decisions)).
    Ask only about missing decisions that change the result and request the content only the user can supply, each in the form of [Asking for a decision or for content](../../CONTEXT.md#46-asking-for-a-decision-or-for-content); continue the independent parts.
    Asking pauses the run: the next steps, self-evaluation included, follow the answers.
