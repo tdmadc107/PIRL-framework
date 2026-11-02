@@ -3,6 +3,20 @@
 Every notable change to PIRL is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- An Antigravity host (`--host antigravity`), because Antigravity does not read the workspace's `.gemini/` folder: an always-on rule in `.agents/rules/pirl.md`, one skill entry per skill in `.agents/skills/` (the folder Codex CLI also reads, so both hosts share those files) and the browser MCP server in `.agents/mcp_config.json`.
+  Antigravity truncates a rule file past 24,000 bytes, so the rule holds `.pirl/AGENTS.md` alone, and only points to it once that file no longer fits.
+- A skill with the same name in Antigravity's personal skill folders (`~/.gemini/config/skills`, `~/.gemini/antigravity/skills`, `~/.gemini/antigravity-cli/skills`) is reported, like the other hosts' personal skills.
+- `package.json` lists the `antigravity` npm keyword.
+
+### Fixed
+
+- Each adapter file uses one line ending throughout: a file the installer creates uses LF, a file that already exists keeps the line ending it mostly uses, and a PIRL block takes the line ending of the user's own content in its file.
+  Adapters written by an earlier version mixed LF with the CRLF of a Windows checkout of `.pirl/`; `check` reports such a file as out of date, and `sync` or `update` rewrites it.
+
 ## [1.0.0] - 2026-11-01
 
 ### Changed

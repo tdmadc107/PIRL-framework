@@ -64,12 +64,15 @@ Each layer runs only when you ask for it.
 | Codex CLI | `codex` | A marked block in `AGENTS.md` | `.agents/skills/pirl-*/` |
 | Cursor | `cursor` | `.cursor/rules/pirl.mdc` | `.cursor/skills/pirl-*/` |
 | Gemini CLI | `gemini` | A marked block in `GEMINI.md` | `.gemini/skills/pirl-*/` |
+| Antigravity | `antigravity` | `.agents/rules/pirl.md` | `.agents/skills/pirl-*/` |
 
 In a file you own, PIRL writes only between `<!-- pirl:begin -->` and `<!-- pirl:end -->`, and it never writes to `CLAUDE.md`.
+Antigravity does not read the `.gemini/` folder of the workspace, so it has its own adapter.
+It truncates a rule file past 24,000 bytes, so `.agents/rules/pirl.md` holds `.pirl/AGENTS.md` alone, and only points to it once that file no longer fits; Codex CLI and Antigravity share `.agents/skills/`.
 
 ### Browser MCP server
 
-Layout verification drives a browser through an MCP server, so a new install also registers one in the project-level MCP file of each host that has one: `.mcp.json` (Claude Code), `.codex/config.toml` (Codex CLI), `.cursor/mcp.json` (Cursor) and `.gemini/settings.json` (Gemini CLI).
+Layout verification drives a browser through an MCP server, so a new install also registers one in the project-level MCP file of each host that has one: `.mcp.json` (Claude Code), `.codex/config.toml` (Codex CLI), `.cursor/mcp.json` (Cursor), `.gemini/settings.json` (Gemini CLI) and `.agents/mcp_config.json` (Antigravity).
 The entry runs `node .pirl/bin/pirl.mjs mcp`, which starts a version-pinned Playwright MCP server through `npx`; it needs Node, npm and a browser on the machine, and nothing in your project.
 The command sits between the host and the server and hides the server's code-running tool (`browser_run_code_unsafe`): it leaves the tool list and calls to it are refused.
 The host asks you to approve the server, or to trust the folder, before it runs; restart the host after the install.
