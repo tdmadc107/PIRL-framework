@@ -19,6 +19,7 @@ HOST_FILES = {
     "codex": ("AGENTS.md", ".agents/skills"),
     "cursor": (".cursor/rules/pirl.mdc", ".cursor/skills"),
     "gemini": ("GEMINI.md", ".gemini/skills"),
+    "antigravity": (".agents/rules/pirl.md", ".agents/skills"),
 }
 # The project-level file where each host reads MCP servers, and the key that holds them.
 MCP_FILES = {
@@ -26,6 +27,7 @@ MCP_FILES = {
     "gemini": (".gemini/settings.json", "mcpServers"),
     "cursor": (".cursor/mcp.json", "mcpServers"),
     "codex": (".codex/config.toml", "mcp_servers"),
+    "antigravity": (".agents/mcp_config.json", "mcpServers"),
 }
 
 
@@ -82,6 +84,11 @@ class InstallerTests(unittest.TestCase):
                     # This host caps the size of its instruction files, so its block only points to the Hub.
                     self.assertIn("read `.pirl/AGENTS.md`", text)
                     self.assertNotIn(agents, text)
+                elif host == "antigravity":
+                    # This host caps the size of each rule file below the full text, so its rule holds the Hub's AGENTS.md alone.
+                    self.assertTrue(text.startswith("---\ntrigger: always_on\n---\n"))
+                    self.assertIn(agents, text)
+                    self.assertNotIn((self.ws / ".pirl/CONTEXT.md").read_text(encoding="utf-8").strip(), text)
                 else:
                     self.assertIn(agents, text)
                     self.assertIn((self.ws / ".pirl/CONTEXT.md").read_text(encoding="utf-8").strip(), text)
@@ -116,6 +123,48 @@ class InstallerTests(unittest.TestCase):
         self.assertNotIn(agents, text)
         self.assertEqual(self.run_cli("remove", "--host", "codex")[0], 0)
         self.assertEqual((self.ws / "AGENTS.md").read_text(encoding="utf-8"), "# Shop\n")
+
+    def test_size_capped_rule_file_points_to_the_rules_once_they_no_longer_fit(self):
+        agents = self.package / "AGENTS.md"
+        agents.write_text(agents.read_text(encoding="utf-8") + "\nA longer rule.\n" * 2000, encoding="utf-8")
+        self.assertEqual(self.run_cli("init", "--host", "antigravity")[0], 0)
+        text = (self.ws / ".agents/rules/pirl.md").read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("---\ntrigger: always_on\n---\n"))
+        self.assertIn("read `.pirl/AGENTS.md`", text)
+        self.assertNotIn("A longer rule.", text)
+
+    def test_hosts_that_share_a_skill_folder_keep_it_until_the_last_one_is_removed(self):
+        self.assertEqual(self.run_cli("init", "--host", "codex,antigravity")[0], 0)
+        self.assertEqual(self.run_cli("remove", "--host", "codex")[0], 0)
+        self.assertTrue((self.ws / ".agents/skills/pirl-plan/SKILL.md").is_file())
+        self.assertTrue((self.ws / ".agents/rules/pirl.md").is_file())
+        self.assertEqual(self.run_cli("check")[0], 0)
+        self.assertEqual(self.run_cli("remove", "--host", "antigravity")[0], 0)
+        self.assertFalse((self.ws / ".agents").exists())
+
+    def test_each_adapter_file_keeps_one_line_ending(self):
+        (self.ws / "AGENTS.md").write_bytes(b"# Shop\r\n\r\nRun the tests with `make test`.\r\n")
+        self.assertEqual(self.run_cli("init", "--host", ",".join(HOST_FILES))[0], 0)
+        # A file the installer creates uses LF; the block in the user's own file takes that file's CRLF.
+        created = [p for p in self.ws.rglob("*") if p.is_file() and not {".pirl", ".git"} & set(p.relative_to(self.ws).parts)]
+        for file in created:
+            if file.name != "AGENTS.md":
+                with self.subTest(file=file):
+                    self.assertNotIn(b"\r", file.read_bytes())
+        agents = (self.ws / "AGENTS.md").read_bytes()
+        self.assertTrue(agents.startswith(b"# Shop\r\n\r\nRun the tests with `make test`.\r\n\r\n<!-- pirl:begin -->\r\n"))
+        self.assertEqual(agents.count(b"\n"), agents.count(b"\r\n"))
+        # A checkout that turned an adapter into CRLF is up to date; one that mixes line endings is rewritten in the one it mostly uses.
+        rule = self.ws / ".claude/rules/pirl.md"
+        lines = rule.read_bytes().split(b"\n")
+        rule.write_bytes(b"\r\n".join(lines))
+        self.assertEqual(self.run_cli("check")[0], 0)
+        rule.write_bytes(b"\n".join(lines[:5]) + b"\n" + b"\r\n".join(lines[5:]))
+        self.assertNotEqual(self.run_cli("check")[0], 0)
+        self.assertEqual(self.run_cli("sync")[0], 0)
+        data = rule.read_bytes()
+        self.assertEqual(data.count(b"\n"), data.count(b"\r\n"))
+        self.assertEqual(self.run_cli("check")[0], 0)
 
     def test_install_restores_the_gitignore_that_npm_renames(self):
         # npm unpacks a published .gitignore as .npmignore; the Hub still needs it as .gitignore.

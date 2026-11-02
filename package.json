@@ -1,12 +1,13 @@
 {
   "name": "pirl-framework",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "PIRL (Plan – Implement – Review Layer): instruction files that coordinate software development work for AI agents, installed into a workspace as .pirl/.",
   "keywords": [
     "agent-skills",
     "agentic-workflow",
     "ai-agents",
     "ai-coding",
+    "antigravity",
     "claude-code",
     "code-review",
     "codex",

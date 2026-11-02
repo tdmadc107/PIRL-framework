@@ -32,6 +32,8 @@ const INSTALLED = fs.existsSync(path.join(SOURCE, MANIFEST));
 // `pointer` adapters hold `.pirl/AGENTS.md` alone while the file has no other content, and only point to it once the
 // file also holds the user's own content: the host stops reading its instruction files past a size cap that the full
 // text, or the user's content with `.pirl/AGENTS.md`, could exceed.
+// A `file` adapter with a `cap` belongs to such a host too: it holds `.pirl/AGENTS.md` alone, and only points to it
+// once `.pirl/AGENTS.md` no longer fits.
 // `mcp` is the project-level file where the host reads MCP servers, its `format` (JSON unless named), the key that holds
 // them and the `fields` the host needs on a local server besides the command; a host without a project-level file has no
 // `mcp` and is told to register the server by hand.
@@ -73,9 +75,21 @@ const HOSTS = {
     mcp: { path: ".gemini/settings.json", key: "mcpServers" },
     detect: [".gemini", "GEMINI.md"],
   },
+  antigravity: {
+    label: "Antigravity",
+    // Antigravity discards a rule file without a valid `trigger` and truncates one past 24,000 bytes.
+    // It reads skills from the same folder as Codex CLI, so both hosts share those files.
+    instructions: { kind: "file", path: ".agents/rules/pirl.md", frontmatter: "---\ntrigger: always_on\n---\n\n", cap: 24000 },
+    skills: ".agents/skills",
+    mcp: { path: ".agents/mcp_config.json", key: "mcpServers" },
+    detect: [".agents/rules", ".agents/mcp_config.json", ".agent"],
+  },
 };
 // Personal skill folders: a skill there with the same name can take precedence over the project's one.
-const PERSONAL_SKILLS = [".claude/skills", ".copilot/skills", ".agents/skills", ".codex/skills", ".cursor/skills", ".gemini/skills"];
+const PERSONAL_SKILLS = [
+  ".claude/skills", ".copilot/skills", ".agents/skills", ".codex/skills", ".cursor/skills", ".gemini/skills",
+  ".gemini/config/skills", ".gemini/antigravity/skills", ".gemini/antigravity-cli/skills",
+];
 
 class Failure extends Error {
   constructor(message, code = 1) {
@@ -94,6 +108,14 @@ const posix = (p) => p.split(path.sep).join("/");
 const read = (file) => (fs.existsSync(file) ? fs.readFileSync(file) : null);
 const readText = (file) => (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null);
 const interactive = () => Boolean(process.stdin.isTTY && process.stdout.isTTY);
+// The line ending a file mostly uses, so a rewrite keeps one line ending throughout the file; a new file uses LF.
+function eolOf(data) {
+  if (data === null) return "\n";
+  const text = typeof data === "string" ? data : data.toString("utf8");
+  const crlf = (text.match(/\r\n/g) || []).length;
+  return crlf > (text.match(/\n/g) || []).length - crlf ? "\r\n" : "\n";
+}
+const withEol = (text, eol) => lf(text).replace(/\n/g, eol);
 
 function write(file, data) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -367,6 +389,14 @@ function skillText(skill) {
   ].join("\n");
 }
 
+// What a size-capped host gets while its file holds nothing else: `.pirl/AGENTS.md` alone while the file that `wrap`
+// makes of it fits under `cap`; once `.pirl/AGENTS.md` itself grows past the cap, only the pointer is safe.
+// The size is measured with CRLF line endings, so every checkout of the Hub makes the same choice.
+function cappedText(pirl, cap, wrap) {
+  const alone = instructionsText(pirl, false);
+  return Buffer.byteLength(wrap(alone).replace(/\r?\n/g, "\r\n")) <= cap ? alone : pointerText();
+}
+
 // The adapter files and blocks the given hosts need, from the current content of `.pirl/`.
 function desiredAdapters(pirl, hosts) {
   const files = {};
@@ -375,14 +405,14 @@ function desiredAdapters(pirl, hosts) {
   const skills = skillsOf(pirl);
   for (const id of hosts) {
     const host = HOSTS[id];
-    if (host.instructions.kind === "file") files[host.instructions.path] = host.instructions.frontmatter + instructions;
-    else if (host.instructions.pointer) {
-      const alone = instructionsText(pirl, false);
-      // Once `.pirl/AGENTS.md` itself grows past the cap, only the pointer is safe.
-      const fits = Buffer.byteLength(`${BEGIN}\n${alone}\n${END}\n`) <= host.instructions.cap;
-      blocks[host.instructions.path] = { alone: fits ? alone : pointerText(), shared: pointerText() };
+    const { frontmatter, cap } = host.instructions;
+    if (host.instructions.kind === "file") {
+      files[host.instructions.path] = frontmatter + (cap ? cappedText(pirl, cap, (text) => frontmatter + text) : instructions);
+    } else if (host.instructions.pointer) {
+      blocks[host.instructions.path] = { alone: cappedText(pirl, cap, (text) => `${BEGIN}\n${text}\n${END}\n`), shared: pointerText() };
+    } else {
+      blocks[host.instructions.path] = { alone: instructions, shared: instructions };
     }
-    else blocks[host.instructions.path] = { alone: instructions, shared: instructions };
     for (const skill of skills) files[`${host.skills}/${skill.name}/SKILL.md`] = skillText(skill);
   }
   return { files, blocks };
@@ -417,7 +447,9 @@ function planAdapters(ws, manifest, desired, force) {
       conflicts.push({ text: `${rel}: edited by hand`, forceable: true });
       continue;
     }
-    if (current === null || sha(current) !== sha(content)) writes.push({ file, data: content });
+    // The comparison is exact, so a file that mixes line endings is rewritten in the one it mostly uses.
+    const data = withEol(content, eolOf(current));
+    if (current === null || !current.equals(Buffer.from(data))) writes.push({ file, data });
     adapters[rel] = sha(content);
   }
   for (const [rel, recorded] of Object.entries(manifest.adapters)) {
@@ -454,18 +486,21 @@ function planAdapters(ws, manifest, desired, force) {
       conflicts.push({ text: `${rel}: the PIRL block was edited by hand`, forceable: true });
       continue;
     }
+    // The block takes the line ending of the user's own content, or of the file while it holds only the block, and the
+    // comparison is exact, so a block whose line endings differ from it is rewritten.
+    const eol = eolOf(outside.includes("\n") ? outside : text);
     if (wanted !== undefined) {
-      const piece = `${BEGIN}\n${wanted}\n${END}`;
+      const piece = withEol(`${BEGIN}\n${wanted}\n${END}`, eol);
       let next;
       if (block) next = text.slice(0, block.start) + piece + text.slice(block.end);
-      else if (text === null || text.trim() === "") next = `${piece}\n`;
-      else next = `${text.trimEnd()}\n\n${piece}\n`;
-      if (text === null || lf(next) !== lf(text)) writes.push({ file, data: next });
+      else if (text === null || text.trim() === "") next = `${piece}${eol}`;
+      else next = `${text.trimEnd()}${eol}${eol}${piece}${eol}`;
+      if (next !== text) writes.push({ file, data: next });
       blocks[rel] = { hash: sha(wanted), created: recorded ? recorded.created : text === null };
     } else if (block) {
-      const rest = (text.slice(0, block.start).trimEnd() + "\n\n" + text.slice(block.end).trimStart()).trim();
+      const rest = (text.slice(0, block.start).trimEnd() + eol + eol + text.slice(block.end).trimStart()).trim();
       if (rest === "" && recorded.created) removes.push(file);
-      else writes.push({ file, data: `${rest}\n` });
+      else writes.push({ file, data: `${rest}${eol}` });
     }
   }
   return { writes, removes, conflicts, adapters, blocks };
