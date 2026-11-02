@@ -92,6 +92,7 @@ First release on npm.
 - Line endings are compared as LF, so a CRLF checkout on Windows is not reported as a change.
 - The README is a short landing page; the details live in `AGENTS.md`, the router and the skills.
 
+[1.1.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.1.0
 [1.0.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.0.0
 [0.2.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v0.2.0
 [0.1.2]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v0.1.2
