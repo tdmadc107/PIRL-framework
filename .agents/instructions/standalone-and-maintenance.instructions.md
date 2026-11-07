@@ -5,7 +5,7 @@ applyTo: ".agents/**/*,.skills/**/*,AGENTS.md,CONTEXT.md"
 metadata:
   id: ".agents/instructions/standalone-and-maintenance"
   kind: "instruction"
-  version: "1.2.4"
+  version: "1.2.5"
   status: "active"
 ---
 
@@ -89,6 +89,7 @@ bin/
     implement.instructions.md                Implement layer contract
     review.instructions.md                   Review layer contract
     layout-verification.instructions.md      layout verification with mocks, read when a diff changes the UI
+    coding-checklist.instructions.md         coding checklist of the Implement roles, read when a diff changes code
     self-evaluation.instructions.md          issue causes, improvements and the record of a layer run, read by process-auditor
     standalone-and-maintenance.instructions.md   standalone tasks, framework maintenance, structure, role catalog
   roles/          expertise of each role: <role-id>.role.md
@@ -122,8 +123,9 @@ Installed into a workspace, the Hub is the `.pirl/` folder with the tree above, 
 | Router | Boundaries between kinds of work, assignment principles, the working rules every agent follows, shared contracts (verification by reasoning, functional tests, shared snapshots and older records, when a run self-evaluates and how it reports, cleanup) |
 | Self-evaluation instructions | How issues are classified by cause, how improvements are applied, the record and its fields |
 | Standalone and maintenance instructions | Standalone tasks, framework maintenance and its check commands, this structure, the role catalog, the constraints that keep roles separate from skills |
-| Layer instruction | Each role's responsibilities at the layer, the decisions the layer settles, the content its output must hold and its exit conditions; the Implement contract also holds when layout verification with mocks applies |
+| Layer instruction | Each role's responsibilities at the layer, the decisions the layer settles, the content its output must hold and its exit conditions; the Implement contract also holds when layout verification with mocks applies, and who applies and who checks the coding checklist |
 | Layout verification instructions | How layout is captured and checked with mocks, and how Review reads the result |
+| Coding checklist instructions | The items that the code an Implement run creates or changes must hold, and how the conventions of the target repository are read |
 | Skill | How one layer run, standalone task or framework maintenance task is carried out: when the skill applies, the ordered procedure linking each step to the section that owns it; for a layer also the output format and template and helper scripts |
 | Role file | Shared expertise of one role, identical in every layer |
 | Evals | Checking handoff artifacts, writing and checking records, the tests of the framework tools, the installer and the skills |

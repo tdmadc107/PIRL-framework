@@ -5,6 +5,7 @@
 - changed_paths: <relative paths or []>
 - execution_mode: <implementation roles performed by the coordinator, verification roles in one verification agent | verification also self-performed by the coordinator, with the reason the verification agent could not be created; each role that read beyond its assignment or consulted a reviewer outside the role team, and how>
 - quality_gate_results: <QG-01=PASS|FAIL|BLOCKED per the verification role's conclusion; ...>
+- coding_checklist: <N/A when the diff changes no code; or the verification role that checked it, then PASS, or each item returned as FAIL (item ID and `path:start-end`) with the repair that fixed it>
 - layout_verification: <N/A when the diff does not change the UI; or states captured, patterns (each abnormal one with the REQ or QG it traces to), languages, viewports and where they came from, the base used for comparison (base commit and uncommitted changes counted), number of screenshots, checks passed/failed (each failed check with its cause per the layout verification instructions), the .tmp/layout-snapshots/... directory, and for each UI QG the files and line ranges holding its measurements with and without the diff>
 - repair_closure_evidence: <each report item -> REQ/QG, cause, solution/disposition and matching before/after evidence; or exactly N/A for the first run>
 - root_cause_revalidation: <ITEM-ID=confirmed|contradicted|blocked/evidence before the fix; or exactly N/A for the first run>

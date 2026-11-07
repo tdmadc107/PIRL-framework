@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/implement.instructions.md"
 metadata:
   id: ".agents/instructions/implement"
   kind: "instruction"
-  version: "2.6.1"
+  version: "2.7.0"
   status: "active"
 ---
 
@@ -27,10 +27,10 @@ Each role works from its role file, its row in the table together with the row o
 
 | Role | Type | Responsibility at Implement | Done when |
 | --- | --- | --- | --- |
-| [`backend-developer`](../roles/backend-developer.role.md) | implementation | Edit non-UI code, accompanying documentation and tests under FUT for that part, within the allowed paths; self-challenge its own work | As `technical-writer` for every sentence of accompanying documentation the role writes or changes, and source/docs/tests deliver all REQs of its part; self-challenge has no open doubts; no builds, typechecks, lint or verification scripts are run |
+| [`backend-developer`](../roles/backend-developer.role.md) | implementation | Edit non-UI code, accompanying documentation and tests under FUT for that part, within the allowed paths; apply the [coding checklist](coding-checklist.instructions.md) per the [Clean code](#clean-code) section; self-challenge its own work | As `technical-writer` for every sentence of accompanying documentation the role writes or changes, and source/docs/tests deliver all REQs of its part; every item of the coding checklist that applies holds for each unit of code the role created or changed; self-challenge has no open doubts; no builds, typechecks, lint or verification scripts are run |
 | [`frontend-developer`](../roles/frontend-developer.role.md) | implementation | Edit the UI, UI strings per language, accompanying documentation and tests under FUT; capture layout with mocks when the diff changes the UI; self-challenge | As `backend-developer`, and `layout_verification` has a capture run that passes every check when the diff changes the UI (except failed checks the Plan excluded per the [layout verification instructions](layout-verification.instructions.md)); when the diff changes the size or number of elements in a row or frame of constrained width, the bounding-box measurements per the [layout verification instructions](layout-verification.instructions.md) are in `layout_verification` and protruding elements were fixed before handing over to the verification roles; general or negative claims in `layout_verification` and the handoff report have been checked against all sources per the bullet on out-of-scope findings below the table |
-| [`technical-writer`](../roles/technical-writer.role.md) | implementation | Create/update context documentation, contract documents, indexes and specification status tables for documentation-only tasks | Documentation matches the source and the REQs; every claim in each sentence written or changed, including clauses kept from the old version, has a source and has been checked per the [role's way of working](../roles/technical-writer.role.md#how-it-works): sentences stating a rule, scope or list, and the lead-in sentence or heading of a table or list, are checked element by element and at every place of use; quantities or formulas stated in words are recalculated from their definition in the source |
-| [`code-reviewer`](../roles/code-reviewer.role.md) | verification | Challenge the diff: bugs, regressions, permissions and security, data/state inconsistency, guards/validators/error handling, contract violations, tests that violate FUT | `PASS\|FAIL\|BLOCKED` for each assigned QG, with the path traced, counterexamples and sources; each evidence line is a readable source with reasoning per the [router](layered-task-execution.instructions.md#verification-by-reasoning), not a run result |
+| [`technical-writer`](../roles/technical-writer.role.md) | implementation | Create/update context documentation, contract documents, indexes and specification status tables for documentation-only tasks | Documentation matches the source and the REQs; code, commands and configuration shown in it hold item CC-30 of the [coding checklist](coding-checklist.instructions.md#additions-per-role); every claim in each sentence written or changed, including clauses kept from the old version, has a source and has been checked per the [role's way of working](../roles/technical-writer.role.md#how-it-works): sentences stating a rule, scope or list, and the lead-in sentence or heading of a table or list, are checked element by element and at every place of use; quantities or formulas stated in words are recalculated from their definition in the source |
+| [`code-reviewer`](../roles/code-reviewer.role.md) | verification | Challenge the diff: bugs, regressions, permissions and security, data/state inconsistency, guards/validators/error handling, contract violations, tests that violate FUT; the coding checklist of the diff when it owns that check per the [Clean code](#clean-code) section | `PASS\|FAIL\|BLOCKED` for each assigned QG, with the path traced, counterexamples and sources; each evidence line is a readable source with reasoning per the [router](layered-task-execution.instructions.md#verification-by-reasoning), not a run result |
 | [`code-analyst`](../roles/code-analyst.role.md) | verification | Trace the flow from the entrypoint to the final state through every affected caller/consumer; build scenario tables for QGs with many branches/states/orderings; check documentation against the source | As `code-reviewer` |
 | [`ux-designer`](../roles/ux-designer.role.md) | verification | Check the screenshots and measurements of the layout checks per the layout verification instructions against the UI QGs and the display source | As `code-reviewer` |
 | [`process-auditor`](../roles/process-auditor.role.md) | self-evaluation | Self-evaluate the Implement run per the [router](layered-task-execution.instructions.md#self-evaluation-and-improvement); not recorded in the Plan's role lists | Record written; improvements applied or summarized for the user |
@@ -99,7 +99,7 @@ Each role works from its role file, its row in the table together with the row o
 
 ### Clean code
 
-Every implementation role applies this rule to the code it creates or changes and completes it before handing over to the verification roles.
+Every implementation role applies this section to the code it creates or changes and completes it before handing over to the verification roles.
 The verification roles still work independently.
 
 Write only code that carries out the required logic: no redundant code, no dead code, no code that degrades the logic.
@@ -110,6 +110,15 @@ Before writing code, answer:
 3. Is the new code clean, and is it free of potential risks or bugs?
 4. Is the new code maintainable?
 5. What is the purpose of each line of code?
+
+When the diff changes code, read the [coding checklist](coding-checklist.instructions.md); otherwise that file is not needed.
+
+- **Applying it:** each implementation role first reads the conventions of the target repository as the checklist's [first section](coding-checklist.instructions.md#conventions-of-the-target-repository) says, then, as part of its self-challenge, answers every item that applies to each unit of code it creates or changes, and fixes each item that does not hold before handing over.
+  An item that cannot hold without a product decision or work outside the task's scope is handed back per step 5 of [Reading inputs and determining scope](#reading-inputs-and-determining-scope), and stays an open doubt of the self-challenge until it is settled.
+- **Checking it:** the check of the diff against the checklist is one question with one owner ([assignment principles](layered-task-execution.instructions.md#assignment-principles)): `code-reviewer` when the Plan's `verification_roles` include it, otherwise the first of `code-analyst` and `ux-designer` that they include.
+  That role reads each unit of code the diff creates or changes against the checklist and the conventions of the target repository, and returns each item that does not hold as a FAIL to the implementation role that owns the part, with the item ID, the `path:start-end` range, the convention or source the code contradicts and what the code must hold instead.
+  Such a FAIL follows the repair cycle and the two-repair limit of a QG FAIL in [Verifying quality gates by reasoning](#verifying-quality-gates-by-reasoning).
+  An item is concluded from the code, the repository's conventions and the checklist, never from a preference; a violation in code the diff does not touch is an observation, not a FAIL.
 
 ## Changes to the Plan confirmed by the user
 
@@ -145,7 +154,8 @@ After the implementation/repair team is done, the verification agent handles the
 2. Pick a counterexample that can occur within the QG's scope, look for guards or competing explanations, then consider whether the source refutes the claim of completion.
 3. When the task has tests, read the tests in the diff and check them against FUT: traceable to a REQ, exactly the functionality under development and the affected functionality, no duplicates, no assertions the specification does not require.
    A violation is returned as a FAIL.
-4. Record `PASS|FAIL|BLOCKED` for each QG with the claim, the path traced, the counterexample and sources.
+4. The role that owns the coding checklist check reads the code of the diff against the [coding checklist](coding-checklist.instructions.md) per the [Clean code](#clean-code) section; an item that does not hold is returned as a FAIL.
+5. Record `PASS|FAIL|BLOCKED` for each QG with the claim, the path traced, the counterexample and sources.
    `FAIL` when a trigger → mechanism → consequence that violates the QG can be shown, or when a clause of the `Required logic` does not hold against the source even if the impact is small (for example one element or value in a documentation sentence does not match); such a point must not be recorded as a non-blocking observation with `PASS`.
    Things seen outside the `Required logic` are recorded separately as observations and do not change the conclusion.
    `BLOCKED` when sources or decisions needed to conclude are missing, not because tests have not been run.
@@ -173,7 +183,7 @@ When this applies, read and follow the [layout verification instructions](layout
 ## Recording results
 
 Update the Plan status and one `Implementation Record` section below the four Plan content sections.
-Every later role reads this record, so it is complete and short: for each REQ, the implementation role, the verification role of each QG, what was done with its file and line ranges and anything done outside the Plan, the verification result of each QG in one or two sentences with its deciding source, and what the user confirmed during the run.
+Every later role reads this record, so it is complete and short: the result of the [coding checklist](#clean-code) check in `coding_checklist`; for each REQ, the implementation role, the verification role of each QG, what was done with its file and line ranges and anything done outside the Plan, the verification result of each QG in one or two sentences with its deciding source, and what the user confirmed during the run.
 `volume` classifies the size of the run's diff in the target repository: the lines added plus the lines deleted over every path of `changed_paths` (source, tests and documentation alike), without the Plan file, counted against the revision the run started from (for example with `git diff --numstat`); `small` below 300 lines, `medium` from 300 to 1000 lines, `large` above 1000 lines.
 A repair run records the `volume` of its own diff, which decides the Review team of the next round ([Review contract](review.instructions.md#ai-agent-roles-at-the-review-layer)).
 A repair run replaces the reference with the record of that run itself.

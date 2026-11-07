@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-implement
   kind: skill
   layer: implement
-  version: 1.2.3
+  version: 1.3.0
 ---
 
 # Implement
@@ -42,6 +42,7 @@ Run the commands from the Hub root.
 3. **Team.** The Plan's `implementation_roles` (or the report's `repair_roles` for a repair run), then the Plan's `verification_roles` ([AI Agent roles at the Implement layer](../../.agents/instructions/implement.instructions.md#ai-agent-roles-at-the-implement-layer)).
    The coordinator performs the implementation or repair roles itself, and one verification agent performs the verification roles, each role loaded per the [assignment principles](../../.agents/instructions/layered-task-execution.instructions.md#assignment-principles).
 4. **Implement or repair** ([contract](../../.agents/instructions/implement.instructions.md#implementing-and-repairing-per-review)), with tests only under the [FUT rule](../../.agents/instructions/layered-task-execution.instructions.md#functional-tests-fut-rule) and the test command the target repository documents.
+   When the diff changes code, read the conventions of the target repository first and apply the [coding checklist](../../.agents/instructions/coding-checklist.instructions.md) to each unit of code created or changed before handing over ([Clean code](../../.agents/instructions/implement.instructions.md#clean-code)).
    A deviation the user confirms follows [Changes to the Plan confirmed by the user](../../.agents/instructions/implement.instructions.md#changes-to-the-plan-confirmed-by-the-user).
 5. **Capture the layout** when the diff changes the UI, before verification ([Layout verification with mocks](../../.agents/instructions/implement.instructions.md#layout-verification-with-mocks)), through the host's browser tools and inside the closed capture set of the [layout verification instructions](../../.agents/instructions/layout-verification.instructions.md); write no capture script.
    Each capture run gets a new directory:
@@ -51,6 +52,7 @@ Run the commands from the Hub root.
    ```
 
 6. **Verify the quality gates by reasoning** in the verification agent ([contract](../../.agents/instructions/implement.instructions.md#verifying-quality-gates-by-reasoning)).
+   When the diff changes code, the verification role that owns the coding checklist check also checks the diff against it ([Clean code](../../.agents/instructions/implement.instructions.md#clean-code)).
    A FAIL goes back to the implementation role that owns the part, at most two repairs of the same cause; each verification after a repair runs in a new verification agent.
 7. **Write the Implementation Record** ([Recording results](../../.agents/instructions/implement.instructions.md#recording-results), [format](references/implementation-record-format.md)).
    When the Plan has no record yet, add the template first; set the Plan's `status` to the record's `status`; then validate and fix until it passes:
