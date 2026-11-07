@@ -26,14 +26,15 @@ What each conclusion must prove, and when a new round opens, belongs to the [Rev
 | `repair_roles` | Roles registered for `implement`; `[]` while a `replan` remains or nothing needs repair |
 | `business_verdict` | `PASS`, `FAIL` or `BLOCKED` |
 | `verdict` | Equal to `business_verdict` |
+| `coding_checklist` | `N/A` when the diff changes no code; `FAIL` when the `Coding checklist` section holds a CODE item; otherwise `PASS`. Independent of `business_verdict` |
 | `status` | `completed` or `blocked` |
 | `reviewed_at` | ISO-8601 timestamp with a UTC offset, quoted |
 | `implementation_target` | The diff, commit or paths reviewed, including a shared snapshot, and the `volume` of the reviewed run |
 
 ## Presentation rules
 
-Keep the two level-two sections `Business` and `Evaluations`; use level-three/four headings to divide the content inside.
-Present QGs as a three-column table; each FIND/RISK/BLOCK and EVAL has its own two-column `Field | Content` table under a heading containing its ID.
+Keep the three level-two sections `Business`, `Coding checklist` and `Evaluations`, in that order; use level-three/four headings to divide the content inside.
+Present QGs as a three-column table; each FIND/RISK/BLOCK, CODE item and EVAL has its own two-column `Field | Content` table under a heading containing its ID.
 The `Next` part uses a two-column table.
 Do not merge several fields into one long bullet or cram all fields of a finding/evaluation into one overly wide table.
 
@@ -45,9 +46,9 @@ Put a blank line before/after each table.
 
 Replace placeholders with actual content and choose one value for each status or disposition.
 Each QG has exactly one row in the Quality gates table.
-Record only FINDs/RISKs/BLOCKs that actually exist; a group with no items uses one short sentence under its heading, with no empty table or fake ID.
-Number each kind consecutively, keeping the order findings, risks, then blockers.
-EVALs cover the settled Implement team in the Implementation Record's order; do not add an inventory or a third level-two section that repeats the handoff.
+Record only FINDs/RISKs/BLOCKs and CODE items that actually exist; a group with no items uses one short sentence under its heading, with no empty table or fake ID.
+Number each kind consecutively, keeping the order findings, risks, then blockers; CODE items are numbered on their own, `CODE-01`, `CODE-02`, … under `### CODE-NN` headings in the `Coding checklist` section, never as FINDs.
+EVALs cover the settled Implement team in the Implementation Record's order; do not add an inventory or a fourth level-two section that repeats the handoff.
 
 ## Placeholders in the template
 

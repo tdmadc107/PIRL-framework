@@ -9,6 +9,7 @@ review_roles: [code-reviewer]
 repair_roles: []
 business_verdict: PASS
 verdict: PASS
+coding_checklist: FAIL
 status: completed
 reviewed_at: "{{reviewed_at}}"
 implementation_target: "<diff/commit/paths reviewed; volume of the reviewed run>"
@@ -76,7 +77,23 @@ implementation_target: "<diff/commit/paths reviewed; volume of the reviewed run>
 
 | Field | Content |
 | --- | --- |
-| Next | <owner/layer, input file and condition to continue> |
+| Next | <owner/layer, input file and condition to continue; the FINDs and the CODE items each owner handles> |
+
+## Coding checklist
+
+### CODE-01
+
+| Field | Content |
+| --- | --- |
+| Item | <checklist item ID, for example CC-21> |
+| REQ | <the REQ whose part holds the unit; or none> |
+| Source | `<path:start-end>` |
+| Rule | <the convention of the target repository, with where it is stated (context documentation, configuration file, existing unit), or the checklist item> |
+| Found | <what the code does that breaks the rule> |
+| Required | <what the code must hold instead> |
+| Roles | <implementation role that owns the unit> |
+| Instructions | <concrete change, limited to the range and to this item> |
+| Disposition | <repair / replan> |
 
 ## Evaluations
 

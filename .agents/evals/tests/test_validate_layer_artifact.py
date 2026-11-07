@@ -64,11 +64,14 @@ review_roles: [code-analyst, code-reviewer, business-analyst]
 repair_roles: []
 business_verdict: PASS
 verdict: PASS
+coding_checklist: PASS
 status: completed
 reviewed_at: "2026-09-09T10:00:00+07:00"
 ---
 ## Business
 The selected result satisfies the request.
+## Coding checklist
+Every unit of code the diff changes holds the coding checklist.
 ## Evaluations
 Roles and supporting sources were reviewed.
 """
@@ -106,12 +109,22 @@ class HandoffIOTests(unittest.TestCase):
         report.write_text(REVIEW, encoding="utf-8")
         code, result = self.check("review", report)
         self.assertEqual(code, 0, result)
+        # A Business PASS with a coding checklist FAIL is a valid report: the two results are kept apart.
+        with_item = REVIEW.replace("coding_checklist: PASS", "coding_checklist: FAIL").replace("holds the coding checklist.\n", "holds the coding checklist.\n### CODE-01\n")
+        report.write_text(with_item, encoding="utf-8")
+        code, result = self.check("review", report)
+        self.assertEqual(code, 0, result)
         for invalid in (
             REVIEW.replace("task.md", "missing.md"),
             REVIEW.replace("review_round: 1", "review_round: 2"),
-            REVIEW.replace("verdict: PASS\nstatus", "verdict: FAIL\nstatus"),
+            REVIEW.replace("verdict: PASS\ncoding_checklist", "verdict: FAIL\ncoding_checklist"),
             REVIEW.replace("review_roles: [code-analyst, code-reviewer, business-analyst]", "review_roles: [backend-developer]"),
             REVIEW.replace("repair_roles: []", "repair_roles: [business-analyst]"),
+            REVIEW.replace("## Coding checklist\n", ""),
+            REVIEW.replace("coding_checklist: PASS", "coding_checklist: BLOCKED"),
+            # The result of the checklist and its CODE items must agree, so no item is reported without a FAIL or lost.
+            REVIEW.replace("coding_checklist: PASS", "coding_checklist: FAIL"),
+            REVIEW.replace("holds the coding checklist.\n", "holds the coding checklist.\n### CODE-01\n"),
         ):
             with self.subTest(invalid=invalid):
                 report.write_text(invalid, encoding="utf-8")

@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/implement.instructions.md"
 metadata:
   id: ".agents/instructions/implement"
   kind: "instruction"
-  version: "2.7.1"
+  version: "2.8.0"
   status: "active"
 ---
 
@@ -58,7 +58,7 @@ Each role works from its role file, its row in the table together with the row o
 2. The first run uses the Plan's `implementation_roles` in order to implement, then the Plan's `verification_roles` in order to verify.
    A repair run uses the `repair_roles` of the named Review report for the same Plan/task, then still the Plan's `verification_roles`.
    Do not merge the two teams, change roles based on the name of a defect, or add or drop assigned roles.
-   A report that still has a `replan` FIND goes back to Plan; deferred risks or blockers handed to another owner alone do not open a product repair run.
+   A report that still has a `replan` FIND or a `replan` CODE item goes back to Plan; deferred risks or blockers handed to another owner alone do not open a product repair run.
 3. Check the requirements, responsibilities, allowed paths, dependencies and QGs against the current state.
    Distinguish the user's pre-existing changes from what you are about to edit.
    Use the permissions already granted in the session; do not add routine approval checkpoints.
@@ -87,7 +87,7 @@ Each role works from its role file, its row in the table together with the row o
   Confirm the trigger and cause by reasoning on the source (reproduce only when this run was asked to investigate a root cause per the router), and look for guards or competing explanations that could refute the conclusion.
   If the report is wrong, record `contradicted` with sources; do not fix a defect that does not exist or substitute another cause yourself.
   Continue the independent items that are clear and return exactly the contradiction to Review before declaring the whole repair run complete.
-- Fix `repair` FINDs and carry out the unblocking actions of `retry` BLOCKs.
+- Fix `repair` FINDs, fix `repair` CODE items of the report's `Coding checklist` section as the Clean code section applies the checklist, and carry out the unblocking actions of `retry` BLOCKs.
   `deferred` RISKs keep their owner and revisit condition; `escalate` BLOCKs keep the owner who can provide the input.
   A retry must have a new, grounded action/condition; do not rerun hoping for luck.
   Items of another task (a RISK, FIND or BLOCK in another report) enter this repair run only when this run's source report lists them with this run's task and layer as the owner; `repair_closure_evidence` records the original report and the item ID.
@@ -116,8 +116,8 @@ When the diff changes code, read the [coding checklist](coding-checklist.instruc
 - **Applying it:** each implementation role first reads the conventions of the target repository as the checklist's [first section](coding-checklist.instructions.md#conventions-of-the-target-repository) says, then, as part of its self-challenge, answers every item that applies to each unit of code it creates or changes, and fixes each item that does not hold before handing over.
   An item that cannot hold without a product decision or work outside the task's scope is handed back per step 5 of [Reading inputs and determining scope](#reading-inputs-and-determining-scope), and stays an open doubt of the self-challenge until it is settled.
 - **Checking it:** the check of the diff against the checklist is one question with one owner ([assignment principles](layered-task-execution.instructions.md#assignment-principles)): `code-reviewer` when the Plan's `verification_roles` include it, otherwise the first of `code-analyst` and `ux-designer` that they include.
-  That role reads each unit of code the diff creates or changes against the checklist and the conventions of the target repository, and returns each item that does not hold as a FAIL to the implementation role that owns the part, with the item ID, the `path:start-end` range, the convention or source the code contradicts and what the code must hold instead.
-  Such a FAIL follows the repair cycle and the two-repair limit of a QG FAIL in [Verifying quality gates by reasoning](#verifying-quality-gates-by-reasoning).
+  That role reads each unit of code the diff creates or changes against the checklist and the conventions of the target repository, and returns each item that does not hold as a coding checklist violation to the implementation role that owns the part, with the item ID, the `path:start-end` range, the convention or source the code contradicts and what the code must hold instead.
+  A violation is not a QG FAIL and changes no QG conclusion: it is recorded only in `coding_checklist`, and it is still fixed, through the same repair cycle and two-repair limit as a QG FAIL in [Verifying quality gates by reasoning](#verifying-quality-gates-by-reasoning).
   An item is concluded as the checklist's [opening section](coding-checklist.instructions.md#coding-checklist) says; a violation in code the diff does not touch is an observation, not a FAIL.
 
 ## Changes to the Plan confirmed by the user
@@ -154,7 +154,7 @@ After the implementation/repair team is done, the verification agent handles the
 2. Pick a counterexample that can occur within the QG's scope, look for guards or competing explanations, then consider whether the source refutes the claim of completion.
 3. When the task has tests, read the tests in the diff and check them against FUT: traceable to a REQ, exactly the functionality under development and the affected functionality, no duplicates, no assertions the specification does not require.
    A violation is returned as a FAIL.
-4. The role that owns the coding checklist check reads the code of the diff against the [coding checklist](coding-checklist.instructions.md) per the [Clean code](#clean-code) section; an item that does not hold is returned as a FAIL.
+4. The role that owns the coding checklist check reads the code of the diff against the [coding checklist](coding-checklist.instructions.md) per the [Clean code](#clean-code) section; an item that does not hold is returned as a coding checklist violation, apart from the QG conclusions.
 5. Record `PASS|FAIL|BLOCKED` for each QG with the claim, the path traced, the counterexample and sources.
    `FAIL` when a trigger → mechanism → consequence that violates the QG can be shown, or when a clause of the `Required logic` does not hold against the source even if the impact is small (for example one element or value in a documentation sentence does not match); such a point must not be recorded as a non-blocking observation with `PASS`.
    Things seen outside the `Required logic` are recorded separately as observations and do not change the conclusion.
@@ -205,8 +205,8 @@ The source report must be for the same Plan/task and use `pirl-review/v1`.
 The coordinator and every role carry out the [temporary-resource cleanup](layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff) after the final verification, recording and self-evaluation, then check again before handoff.
 Do not declare the Implement run complete or leave the cleanup to Review; this applies even when the result is failed/blocked, keeping the source and the official evidence under the shared contract.
 
-Record `implemented` only when the requirements and role responsibilities are met, the verification roles conclude every QG `PASS`, self-challenge has no open doubts and, when the diff changes the UI, `layout_verification` has a capture run that passes every check, except failed checks the Plan excluded per the [layout verification instructions](layout-verification.instructions.md).
-A repair run must also resolve the FINDs, record a disposition for every item and clear the necessary blockers.
+Record `implemented` only when the requirements and role responsibilities are met, the verification roles conclude every QG `PASS`, the coding checklist check has no open violation, self-challenge has no open doubts and, when the diff changes the UI, `layout_verification` has a capture run that passes every check, except failed checks the Plan excluded per the [layout verification instructions](layout-verification.instructions.md).
+A repair run must also resolve the FINDs and the CODE items, record a disposition for every item and clear the necessary blockers.
 Do not claim a finding fixed when its cause was refuted.
 `failed` reflects a violated criterion or required work not achieved; `blocked` reflects missing external input/conditions.
 `awaiting_confirmation` is used only at a checkpoint that really exists in the Plan.

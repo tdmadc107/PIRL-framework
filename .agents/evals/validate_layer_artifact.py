@@ -14,7 +14,10 @@ from typing import Any
 PLAN_SCHEMA = "pirl-plan/v1"
 REVIEW_SCHEMA = "pirl-review/v1"
 PLAN_HEADINGS = ("What to do", "How to do it", "Participating roles", "Required quality gates")
-REVIEW_HEADINGS = ("Business", "Evaluations")
+REVIEW_HEADINGS = ("Business", "Coding checklist", "Evaluations")
+# The result of the coding checklist check at Review, kept apart from the Business verdict.
+CODING_CHECKLIST_RESULTS = ("PASS", "FAIL", "N/A")
+CODE_ITEM = re.compile(r"(?m)^### CODE-\d{2,}\b")
 # Value lists owned here and imported by layer_record.py, so the two tools cannot drift apart.
 IMPLEMENT_STATUSES = ("implemented", "awaiting_confirmation", "blocked", "failed")
 PLAN_STATUSES = ("planned", *IMPLEMENT_STATUSES)
@@ -390,13 +393,18 @@ def validate_plan_path(path: Path, root: Path) -> list[str]:
 
 def validate_review_file(path: Path, root: Path) -> list[str]:
     root, path = root.resolve(), path.resolve()
-    errors, metadata, _ = _basic(path, root, "review")
+    errors, metadata, body = _basic(path, root, "review")
     if not metadata:
         return errors
     if metadata.get("status") not in REVIEW_STATUSES:
         errors.append("status must be completed or blocked")
     if metadata.get("business_verdict") not in VERDICTS or metadata.get("verdict") != metadata.get("business_verdict"):
         errors.append("verdict must match business_verdict: PASS, FAIL or BLOCKED")
+    coding_checklist = metadata.get("coding_checklist")
+    if coding_checklist not in CODING_CHECKLIST_RESULTS:
+        errors.append("coding_checklist must be PASS, FAIL or N/A")
+    elif (coding_checklist == "FAIL") != bool(CODE_ITEM.search(body)):
+        errors.append("coding_checklist must be FAIL exactly when the Coding checklist section holds a CODE item")
     round_number = metadata.get("review_round")
     if type(round_number) is not int or round_number < 1:
         errors.append("review_round must be a positive integer")

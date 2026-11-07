@@ -5,13 +5,13 @@ applyTo: ".agents/instructions/coding-checklist.instructions.md"
 metadata:
   id: ".agents/instructions/coding-checklist"
   kind: "instruction"
-  version: "1.1.0"
+  version: "1.1.1"
   status: "active"
 ---
 
 # Coding checklist
 
-This file holds the items of the checklist; the [Clean code](implement.instructions.md#clean-code) section of the Implement contract owns who applies them, who checks them and how an item that does not hold is handled at Implement, and the [Business section](review.instructions.md#business-prove-or-refute-each-suspicion) of the Review contract owns how `code-reviewer` checks them again at Review.
+This file holds the items of the checklist; the [Clean code](implement.instructions.md#clean-code) section of the Implement contract owns who applies them, who checks them and how an item that does not hold is handled at Implement, and the [Coding checklist section](review.instructions.md#coding-checklist-check-the-code-against-the-checklist) of the Review contract owns how `code-reviewer` checks them again at Review, apart from Business.
 The items restate the heuristics of the book *Clean Code* (Robert C. Martin) in a form that holds for every language, framework and repository.
 
 - **Code** means the source, test code, configuration and scripts of the target repository that the diff creates or changes; documentation follows `technical-writer`, except item CC-30.
