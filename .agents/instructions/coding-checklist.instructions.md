@@ -1,22 +1,23 @@
 ---
 name: "Coding Checklist Instructions"
-description: "The coding checklist that the implementation roles apply to every unit of code they create or change in an Implement run, and that one verification role checks on the diff; read only when the diff changes code."
+description: "The coding checklist that the implementation roles apply to every unit of code they create or change in an Implement run, that one verification role checks on the diff, and that code-reviewer checks again at Review; read only when the diff changes code."
 applyTo: ".agents/instructions/coding-checklist.instructions.md"
 metadata:
   id: ".agents/instructions/coding-checklist"
   kind: "instruction"
-  version: "1.0.0"
+  version: "1.1.0"
   status: "active"
 ---
 
 # Coding checklist
 
-This file holds the items of the checklist; the [Clean code](implement.instructions.md#clean-code) section of the Implement contract owns who applies them, who checks them and how an item that does not hold is handled.
+This file holds the items of the checklist; the [Clean code](implement.instructions.md#clean-code) section of the Implement contract owns who applies them, who checks them and how an item that does not hold is handled at Implement, and the [Business section](review.instructions.md#business-prove-or-refute-each-suspicion) of the Review contract owns how `code-reviewer` checks them again at Review.
 The items restate the heuristics of the book *Clean Code* (Robert C. Martin) in a form that holds for every language, framework and repository.
 
 - **Code** means the source, test code, configuration and scripts of the target repository that the diff creates or changes; documentation follows `technical-writer`, except item CC-30.
 - **Unit** means the smallest piece of code that has a name of its own in the repository's language: a function, method, class, component, module, configuration block or script.
 - Each item is a question about the code, answered by reading the code and the conventions of the target repository; none is answered by running a build, a typecheck, a linter or a formatter ([verification by reasoning](layered-task-execution.instructions.md#verification-by-reasoning)).
+  An item is concluded from the code, those conventions and the item itself, never from the preference of the role that answers it.
 - An item applies to the units the diff creates or changes and to the code they must stay consistent with.
   Code the diff does not touch is not rewritten to satisfy an item; a violation found there is an out-of-scope finding of the Implement contract.
 - An item that does not apply to a unit (for example the test items for a unit that has no test under FUT) is skipped, not answered.

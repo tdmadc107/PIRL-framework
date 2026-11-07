@@ -400,6 +400,11 @@ class LayerRecordTests(unittest.TestCase):
         code, result = self.run_tool("changed", "--since", "implement-20990101-000000-T01", "--now", now)
         self.assertNotEqual(code, 0)
         self.assertIn("does not exist", result["errors"][0])
+        # A damaged manifest is reported as an error of the tool, not as a traceback.
+        (self.root / ".agents/evals/records/manifests" / f"{now}.json").write_text("{broken", encoding="utf-8")
+        code, result = self.run_tool("changed", "--since", written["record_id"], "--now", now)
+        self.assertNotEqual(code, 0)
+        self.assertIn("unreadable version manifest", result["errors"][0])
 
 
 if __name__ == "__main__":

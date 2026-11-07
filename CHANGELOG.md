@@ -17,10 +17,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- The Review layer checks the coding checklist again: `code-reviewer` checks each unit of code the diff creates or changes against it, an item that does not hold is a `repair` FIND whose QG field names the item ID, such a FIND makes Business `FAIL` like a `FUT` FIND, and the Evaluations compare these FINDs with the Implement run's `coding_checklist` result.
 - The assignment principles fix the parts of every assignment, in order: the role file and row, the questions with their check and stop condition, the inputs with the locations already found, the working rules with the agent's notes file, and the form of the result; confirming a conclusion means checking that its cited sources support it.
 - `process-auditor` screens every conclusion and decision of the run itself, in two levels: each conclusion against its evidence and the ranges it cites, then, only for a suspicion, the range that bears on it, each once; it does not trace a path again, rebuild evidence or rerun commands, and the suspicions the coordinator names do not narrow the screening.
   At Review, a verification role of the Implement run is evaluated by comparing its QG conclusions with the report's `Business` conclusions.
 - Records are written as `pirl-record/v2`, which requires `framework_ref.manifest`; stored `pirl-record/v1` records stay readable.
+
+### Fixed
+
+- `layer_record.py changed` reports a damaged version manifest as an error instead of stopping with a traceback.
 
 ### Security
 

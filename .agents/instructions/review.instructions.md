@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/review.instructions.md"
 metadata:
   id: ".agents/instructions/review"
   kind: "instruction"
-  version: "2.4.0"
+  version: "2.5.0"
   status: "active"
 ---
 
@@ -28,7 +28,7 @@ Who performs each role, including the review agent that performs the roles joini
 
 | Role | Select when | Responsibility at Review | Done when |
 | --- | --- | --- | --- |
-| [`code-reviewer`](../roles/code-reviewer.role.md) | Every round | Conclude each QG that is not a UI QG by tracing the diff from the entrypoint through callers, guards and writers/readers to the final state, against its `Required logic` and REQ; challenge the diff: bugs, regressions, permissions and security, inconsistency, guards/error handling, contracts and boundaries the diff touches, tests that violate FUT | Each such QG has `PASS\|FAIL\|BLOCKED` with the path traced, a counterexample and sources; each suspicion is proven as a FIND, kept as a grounded RISK or BLOCK, or refuted with sources; each RISK and BLOCK names its cause: the implementation, or the Plan, quoting the Plan line that is wrong or missing |
+| [`code-reviewer`](../roles/code-reviewer.role.md) | Every round | Conclude each QG that is not a UI QG by tracing the diff from the entrypoint through callers, guards and writers/readers to the final state, against its `Required logic` and REQ; challenge the diff: bugs, regressions, permissions and security, inconsistency, guards/error handling, contracts and boundaries the diff touches, tests that violate FUT; check each unit of code the diff creates or changes against the [coding checklist](coding-checklist.instructions.md) | Each such QG has `PASS\|FAIL\|BLOCKED` with the path traced, a counterexample and sources; each suspicion is proven as a FIND, kept as a grounded RISK or BLOCK, or refuted with sources; each RISK and BLOCK names its cause: the implementation, or the Plan, quoting the Plan line that is wrong or missing |
 | [`code-analyst`](../roles/code-analyst.role.md) | `small` or `medium`: `code-reviewer`'s result has a RISK or a BLOCK caused by the implementation; `large`: every round, after `code-reviewer` | `small`/`medium`: analyze each RISK and BLOCK for its mechanism and reachability (trigger, call path, guards) so `code-reviewer` can decide it; `large`, execution-path check: for each QG conclusion of `code-reviewer`, re-trace the path from the entrypoint through callers, guards and writers/readers to the final state, and whether its counterexample can occur | Each assigned RISK/BLOCK is confirmed, turned into a FIND or refuted, or each `code-reviewer` QG conclusion is confirmed or refuted on that aspect, with sources |
 | [`solution-architect`](../roles/solution-architect.role.md) | `medium`: `code-reviewer`'s result has a RISK or a BLOCK caused by the implementation; `large`: every round, after `code-reviewer` | `medium`: analyze each RISK and BLOCK for the contracts, ownership, task boundaries and dependencies it touches and name its owner; `large`, contract and boundary check: whether each conclusion of `code-reviewer` still holds at the contracts, ownership, task boundaries and dependencies the diff touches (other consumers, shared components, other tasks) | As `code-analyst`, for that aspect |
 | [`business-analyst`](../roles/business-analyst.role.md) | `medium`: `code-reviewer`'s result has a RISK or a BLOCK caused by the implementation; `large`: every round, after `code-reviewer` | `medium`: analyze each RISK and BLOCK against the REQs, the `Required logic` and the user's decisions; `large`, requirement check: whether each QG verdict of `code-reviewer` is true to its REQ, its `Required logic` and the user's decisions, with no self-invented criterion | As `code-analyst`, for that aspect |
@@ -86,6 +86,8 @@ Who performs each role, including the review agent that performs the roles joini
      A refuted suspicion is removed from the findings, not relabeled as a risk to keep it.
      Missing tests, not having built/run, or red/green test results are not by themselves a FIND, RISK or BLOCK; do not ask for more tests, builds or releases.
      Conversely, tests in the diff that violate the [FUT rule](layered-task-execution.instructions.md#functional-tests-fut-rule) (not traceable to a REQ/specification, outside the functionality under development and the affected functionality, redundant duplicates, assertions contrary to the specification or that block a correct result) are a `repair` FIND; its QG field records `FUT` with the related REQ.
+     An item of the [coding checklist](coding-checklist.instructions.md) that does not hold in a unit of code the diff creates or changes is also a `repair` FIND, whether or not the Implementation Record's `coding_checklist` reports it as checked: its QG field records the item ID (for example `CC-21`) with the related REQ, and its Source names the `path:start-end` range and the convention of the target repository or the checklist item the code contradicts.
+     The item is concluded as the checklist's [opening section](coding-checklist.instructions.md#coding-checklist) says; a violation in code the diff does not touch is not a FIND.
      A diff that changes the UI while the Implementation Record lacks `layout_verification`, or screenshots showing a layout that violates a QG, is also a `repair` FIND for the implementation role that owns the UI.
 6. Give instructions by the mechanism to fix, file/symbol, order and the outcome to preserve; instructions cover editing source, documentation or tests under FUT; do not assign builds or running tests outside FUT.
    A FIND within the Plan's scope uses `repair`; if it changes settled behavior, paths or decisions, use `replan`.
@@ -95,7 +97,7 @@ Who performs each role, including the review agent that performs the roles joini
    `escalate` BLOCKs move to another owner.
    Assign `retry` only when there is a new action/condition; do not open another round for the same blocker.
 7. Record QG `PASS|FAIL|BLOCKED`.
-   Business is `FAIL` when a QG has failed or there is a `FUT` FIND; if nothing failed but mandatory grounds are missing, it is `BLOCKED`; otherwise `PASS`.
+   Business is `FAIL` when a QG has failed or there is a `FUT` FIND or a coding checklist FIND; if nothing failed but mandatory grounds are missing, it is `BLOCKED`; otherwise `PASS`.
    Risks and instruction defects alone do not reverse this conclusion.
 
 ## Evaluations: assessing Implement roles
@@ -112,7 +114,7 @@ Review also knows the FINDs that the Implement run missed, so this evaluation ha
 2. Create one EVAL for each role in `effective_implementation_roles`, then each verification role of the Plan, in the Implementation Record's order.
    Evaluate against the work, information and instructions actually assigned; do not fail the whole team over one bug.
    A verification role is evaluated on its QG conclusions, each compared with the conclusion of the same QG in this report's `Business` section: where they agree, the Implement conclusion stands; where they differ, the sources cited in the report decide which conclusion holds.
-   It is also evaluated on whether it missed FINDs that Review found and whether it relied on run results instead of reasoning.
+   It is also evaluated on whether it missed FINDs that Review found and whether it relied on run results instead of reasoning; the role that owned the coding checklist check at Implement is evaluated on the coding checklist FINDs against its `coding_checklist` result.
    The evaluation does not trace a QG again; it screens these conclusions per [Screening every conclusion](self-evaluation.instructions.md#screening-every-conclusion).
 3. Each issue of an Implement role is classified by cause and improved per the [self-evaluation instructions](self-evaluation.instructions.md#issues-and-causes), recorded in the Review record with `record` set to the record in `evaluates`; the issue is attributed to the task and run that produced it per the [Shared snapshots and older records section](layered-task-execution.instructions.md#shared-snapshots-and-older-records) of the router.
    The EVAL records the cause, the `issue_key` and where it was fixed, or that it is pending the user.

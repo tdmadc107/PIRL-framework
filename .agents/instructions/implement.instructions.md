@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/implement.instructions.md"
 metadata:
   id: ".agents/instructions/implement"
   kind: "instruction"
-  version: "2.7.0"
+  version: "2.7.1"
   status: "active"
 ---
 
@@ -118,7 +118,7 @@ When the diff changes code, read the [coding checklist](coding-checklist.instruc
 - **Checking it:** the check of the diff against the checklist is one question with one owner ([assignment principles](layered-task-execution.instructions.md#assignment-principles)): `code-reviewer` when the Plan's `verification_roles` include it, otherwise the first of `code-analyst` and `ux-designer` that they include.
   That role reads each unit of code the diff creates or changes against the checklist and the conventions of the target repository, and returns each item that does not hold as a FAIL to the implementation role that owns the part, with the item ID, the `path:start-end` range, the convention or source the code contradicts and what the code must hold instead.
   Such a FAIL follows the repair cycle and the two-repair limit of a QG FAIL in [Verifying quality gates by reasoning](#verifying-quality-gates-by-reasoning).
-  An item is concluded from the code, the repository's conventions and the checklist, never from a preference; a violation in code the diff does not touch is an observation, not a FAIL.
+  An item is concluded as the checklist's [opening section](coding-checklist.instructions.md#coding-checklist) says; a violation in code the diff does not touch is an observation, not a FAIL.
 
 ## Changes to the Plan confirmed by the user
 

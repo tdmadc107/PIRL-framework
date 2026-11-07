@@ -29,8 +29,10 @@ from validate_layer_artifact import (  # noqa: E402
 
 # Every schema ever written stays readable; bump CURRENT when the record shape changes.
 # v2 adds framework_ref.manifest, the version manifest that `start` stored for the run.
+# A v1 record names no version manifest.
+SCHEMA_WITHOUT_MANIFEST = "pirl-record/v1"
 CURRENT_SCHEMA = "pirl-record/v2"
-READABLE_SCHEMAS = ("pirl-record/v1", "pirl-record/v2")
+READABLE_SCHEMAS = (SCHEMA_WITHOUT_MANIFEST, CURRENT_SCHEMA)
 RECORDS = ".agents/evals/records"
 # Version manifests of the framework versions that runs applied, one file per version: <id>.json, written by `start`.
 MANIFESTS = RECORDS + "/manifests"
@@ -141,7 +143,7 @@ def validate_record(record: dict[str, Any], others: list[dict[str, Any]], root: 
         errors.append("framework_ref.commit: expected a git commit hash or 'none' (from `start`)")
     elif not isinstance(ref.get("files"), dict) or not all(isinstance(v, str) for v in ref["files"].values()):
         errors.append("framework_ref.files: expected an object of path -> content hash (from `start`)")
-    elif record.get("schema") != "pirl-record/v1":
+    elif record.get("schema") != SCHEMA_WITHOUT_MANIFEST:
         manifest = ref.get("manifest")
         if not isinstance(manifest, str) or not MANIFEST_ID.fullmatch(manifest) or not _manifest_file(root, manifest).is_file():
             errors.append("framework_ref.manifest: expected the ID of a version manifest stored by `start` in " + MANIFESTS)
@@ -317,7 +319,7 @@ def _framework_files(root: Path) -> dict[str, Path]:
     return {p.relative_to(root).as_posix(): p for p in files if p.is_file() and not _excluded(p.relative_to(root).as_posix())}
 
 
-def _digest(data: bytes) -> str:
+def _lf_hash(data: bytes) -> str:
     """A short content hash; LF line endings, so a checkout with CRLF endings is no change of content."""
 
     return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()[:12]
@@ -327,7 +329,20 @@ def _manifest_file(root: Path, identifier: str) -> Path:
     return root / MANIFESTS / f"{identifier}.json"
 
 
-def heading_anchor(heading: str) -> str:
+def _read_manifest(root: Path, identifier: str) -> dict[str, Any]:
+    """A stored version manifest; a file that is not a JSON object is reported as an error, not a traceback."""
+
+    path = _manifest_file(root, identifier)
+    try:
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise RecordError(f"{path.relative_to(root).as_posix()}: unreadable version manifest ({exc})") from exc
+    if not isinstance(manifest, dict):
+        raise RecordError(f"{path.relative_to(root).as_posix()}: a version manifest must be a JSON object")
+    return manifest
+
+
+def _heading_anchor(heading: str) -> str:
     """The anchor a `file#section` rule uses: lowercase, punctuation dropped, spaces turned into hyphens."""
 
     return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
@@ -346,12 +361,12 @@ def _sections(text: str) -> dict[str, str]:
             continue
         heading = None if fence else HEADING.match(line)
         if heading:
-            headings.append((number, len(heading.group(1)), heading_anchor(heading.group(2))))
+            headings.append((number, len(heading.group(1)), _heading_anchor(heading.group(2))))
     sections: dict[str, str] = {}
     for index, (first, level, anchor) in enumerate(headings):
         end = next((n for n, lvl, _ in headings[index + 1:] if lvl <= level), len(lines))
         # A heading repeated in one file keeps the anchor of its first occurrence, as the links do.
-        sections.setdefault(anchor, _digest("\n".join(lines[first:end]).encode("utf-8")))
+        sections.setdefault(anchor, _lf_hash("\n".join(lines[first:end]).encode("utf-8")))
     return sections
 
 
@@ -368,23 +383,23 @@ def _version(root: Path) -> str:
     return "unknown"
 
 
-def version_manifest(root: Path) -> dict[str, Any]:
+def _version_manifest(root: Path) -> dict[str, Any]:
     """The version, a hash of each framework file and a hash of each section of its Markdown files."""
 
     files: dict[str, str] = {}
     sections: dict[str, str] = {}
     for rel, path in _framework_files(root).items():
-        files[rel] = _digest(path.read_bytes())
+        files[rel] = _lf_hash(path.read_bytes())
         if path.suffix == ".md":
             sections.update({f"{rel}#{anchor}": value for anchor, value in _sections(path.read_text(encoding="utf-8")).items()})
     return {"version": _version(root), "files": files, "sections": sections}
 
 
-def store_manifest(root: Path) -> str:
+def _store_manifest(root: Path) -> str:
     """Store the version manifest of the framework in force, once per version, and return its ID."""
 
-    manifest = version_manifest(root)
-    identifier = _digest(json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8"))
+    manifest = _version_manifest(root)
+    identifier = _lf_hash(json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8"))
     target = _manifest_file(root, identifier)
     if not target.is_file():
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -395,7 +410,7 @@ def store_manifest(root: Path) -> str:
 def start(root: Path) -> dict[str, Any]:
     """The framework_ref of the run that starts: the version pinned by `framework_ref` and its stored version manifest."""
 
-    return {**framework_ref(root), "manifest": store_manifest(root)}
+    return {**framework_ref(root), "manifest": _store_manifest(root)}
 
 
 def changed(root: Path, since: str, now: str) -> dict[str, Any]:
@@ -407,14 +422,14 @@ def changed(root: Path, since: str, now: str) -> dict[str, Any]:
         raise RecordError(f"record {since} does not exist")
     if not MANIFEST_ID.fullmatch(now) or not _manifest_file(root, now).is_file():
         raise RecordError(f"--now {now}: no stored version manifest; run `start` first and pass the manifest of its framework_ref")
+    current = _read_manifest(root, now)
     ref = record.get("framework_ref") if isinstance(record.get("framework_ref"), dict) else {}
     then_id = str(ref.get("manifest", ""))
     result: dict[str, Any] = {"since": since, "then": then_id, "now": now, "known": False, "files": [], "sections": []}
     # A v1 record names no manifest, and a manifest written on another machine is not stored here.
     if not MANIFEST_ID.fullmatch(then_id) or not _manifest_file(root, then_id).is_file():
         return result
-    then = json.loads(_manifest_file(root, then_id).read_text(encoding="utf-8"))
-    current = json.loads(_manifest_file(root, now).read_text(encoding="utf-8"))
+    then = _read_manifest(root, then_id)
     for key in ("files", "sections"):
         old, new = then.get(key, {}), current.get(key, {})
         result[key] = sorted(name for name in set(old) | set(new) if old.get(name) != new.get(name))
