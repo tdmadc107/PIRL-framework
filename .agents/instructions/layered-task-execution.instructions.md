@@ -1,11 +1,11 @@
 ---
 name: "Layered Task Execution Instructions"
-description: "Defines the boundaries between Plan, Implement, Review and other kinds of work, the assignment principles, and the shared contracts: verification by reasoning, functional tests, shared snapshots and older records, self-evaluation and improvement, temporary-resource cleanup."
+description: "Defines the boundaries between Plan, Implement, Review and other kinds of work, the assignment principles, the working rules, and the shared contracts: verification by reasoning, functional tests, shared snapshots and older records, self-evaluation and improvement, temporary-resource cleanup."
 applyTo: ".agents/instructions/**/*,.skills/**/*"
 metadata:
   id: ".agents/instructions/layered-task-execution"
   kind: "instruction"
-  version: "2.7.1"
+  version: "2.8.0"
   status: "active"
 ---
 
@@ -16,7 +16,7 @@ metadata:
 This contract routes work through the three layers Plan, Implement and Review and holds their shared rules.
 The current request and the permissions the user has granted decide the scope; AI Agent roles supply expertise and do not add product goals or a new approval round on their own.
 
-[AGENTS.md](../../AGENTS.md) owns the core rules, the structure, how the kind of work is chosen, the role catalog with the delegation rules and how the target repository is chosen; role files own each role's expertise; the router owns the boundaries between kinds of work, the assignment principles and the shared contracts; the [standalone and maintenance instructions](standalone-and-maintenance.instructions.md) own standalone tasks, framework maintenance, the framework structure and the role catalog; layer contracts own the roles' responsibilities at the layer, the decisions and the content of the output; each layer's skill in `.skills/` owns the run procedure, the output format and the helper scripts.
+[AGENTS.md](../../AGENTS.md) owns the core rules, the structure, how the kind of work is chosen, the role catalog with the delegation rules and how the target repository is chosen; role files own each role's expertise; the router owns the boundaries between kinds of work, the assignment principles, the working rules and the shared contracts; the [standalone and maintenance instructions](standalone-and-maintenance.instructions.md) own standalone tasks, framework maintenance, the framework structure and the role catalog; layer contracts own the roles' responsibilities at the layer, the decisions and the content of the output; each layer's skill in `.skills/` owns the run procedure, the output format and the helper scripts.
 Fix things where the decision is owned; do not copy a process into several files.
 
 The current handoff schemas are `pirl-plan/v1` and `pirl-review/v1`.
@@ -29,7 +29,7 @@ Standalone tasks and framework maintenance are in the [standalone and maintenanc
 
 ## AI Agent roles and assignment
 
-The [role catalog](standalone-and-maintenance.instructions.md#role-catalog) and the [constraints that keep roles separate from skills](standalone-and-maintenance.instructions.md#constraints-that-keep-roles-separate-from-skills) live in the standalone and maintenance instructions, the delegation rules in [AGENTS.md](../../AGENTS.md#ai-agent-roles); this section holds the assignment principles.
+The [role catalog](standalone-and-maintenance.instructions.md#role-catalog) and the [constraints that keep roles separate from skills](standalone-and-maintenance.instructions.md#constraints-that-keep-roles-separate-from-skills) live in the standalone and maintenance instructions, the delegation rules in [AGENTS.md](../../AGENTS.md#ai-agent-roles); this section holds the assignment principles and the working rules.
 
 ### Assignment principles
 
@@ -45,17 +45,17 @@ For all three layers, together with the delegation rules in AGENTS.md:
   Checking another role's conclusions is a question of its own: when a layer contract assigns such a check, each aspect it names is one question with one owner, and the checking role examines only that aspect of those conclusions.
   The coordinator reads only what it needs to choose the team and assign the parts (the request, the target repository's context documentation, the Plan's REQs, QGs and Implementation Record); the sources a part needs are read by the role that examines it, which for a role the coordinator performs means the coordinator reads them while it works as that role.
   Each role reads only the sources that bear on its part: a part about which content a page shows does not need the page's styles, images or tests.
-- When delegating, pass the role file, the role's row in the layer file's table (plus every row that row refers to for its completion condition), constraints, the settled direction and the part to examine; do not hide the solution and do not impose the conclusion.
-  An agent that performs several roles in turn (the verification agent at Implement, the review agent at Review) receives, for each role, the path of its role file and its row with the part that role owns, and its assignment tells it to read them only when it reaches that part, per the loading rule below, so it does not read this router for that rule.
-  Copy into the assignment, verbatim, the REQs and QGs of the part and the excerpt of the Implementation Record or report that concerns them, with the source paths; do not pass the whole Plan file, and the role reads the Plan file only for a section the assignment names as missing.
-  The coordinator identifies the snapshot once (the revision under review or the base revision, the command that shows the diff, and the changed paths) and copies it into every assignment; a role does not derive the snapshot again unless its part is the snapshot itself.
-- Reading, for the coordinator and every role: each framework file and each fixed input (role file, layer contract section, Plan section) is read once per run and not again while it is unchanged; a link inside a file is followed only when the current step needs the section it points to, and then only that section, never recursively.
-  A source is read in whole line ranges: the ranges of one file that a step needs are read in one call when the host's tools can read several ranges at once (for example one command that prints each range), otherwise as parallel calls in one step; when those ranges together cover more than half of the file, the whole file is read in one call instead.
-  A search is used to locate a range, not to collect values one search at a time.
-  Reads and searches that do not depend on each other's result are issued together in one step, as parallel tool calls when the host offers them, not one per step.
-  Data files (measurements, logs, generated output) are read the same way: the ranges that hold the part's instances, read once.
-- Commands, for the coordinator and every role: consecutive commands whose inputs are already known (helper scripts, validators, `layer_record.py`) run in one shell call, joined with an operator that stops at the first failure (for example `&&`), so a failing command never lets the next one run on a bad state.
-  A command that needs an earlier command's output, as a value to fill in or to decide what to do next, runs only after that output has been read.
+- When delegating, the assignment holds exactly these parts, in this order, so that no part of the work is left to the agent's reading of a broad request; it does not hide the solution and does not impose the conclusion:
+  1. For each role: the path of its role file and its row in the layer file's table (plus every row that row refers to for its completion condition).
+     An agent that performs several roles in turn (the verification agent at Implement, the review agent at Review) is told to read them only when it reaches that role's part, per the loading rule below.
+  2. The questions the role owns, each with the check to perform and the condition at which that check is done, then the questions that other roles own (bullet above).
+     A request to confirm or check a conclusion asks whether the sources that conclusion cites support it; it does not ask for the conclusion to be produced again.
+  3. The inputs: the REQs and QGs of the part and the excerpt of the Implementation Record or report that concerns them, copied verbatim with their source paths; the snapshot; the locations already found for its questions (for example the callers of a symbol, with paths and line ranges), which it uses instead of searching again; the constraints and the settled direction.
+     For `process-auditor`, the inputs are exactly those of [Timing and evaluator](#timing-and-evaluator).
+     Do not pass the whole Plan file: the role reads the Plan file only for a section the assignment names as missing.
+     The coordinator identifies the snapshot once (the revision under review or the base revision, the command that shows the diff, and the changed paths) and copies it into every assignment; a role does not derive the snapshot again unless its part is the snapshot itself.
+  4. The [working rules](#working-rules), copied verbatim, because a delegated agent does not read this router, and the path of the agent's notes file.
+  5. The form of the result to return.
 - A role performed by the coordinator, or by an agent that holds several roles, is loaded when the step that needs it begins: that agent then reads that role's file and its row in the layer file's table (plus every row that row refers to), works within that role's questions, and moves to the next role only when the step needs it.
   It does not load roles ahead of their step, and a role that no part of the work needs is not loaded at all.
   The record lists a role the coordinator performs with `mode: self`, and no reason is needed when the delegation rules place that role with the coordinator.
@@ -69,6 +69,29 @@ For all three layers, together with the delegation rules in AGENTS.md:
 - A reviewer outside the run's role team is consulted only where [AGENTS.md](../../AGENTS.md#ai-agent-roles) allows it, in an Implement run.
   There, a consultation is part of the role's actual level of independence, even when independence from drafts was ensured: the assignment asks the role to report every consultation, and the coordinator records each role that consulted one in the run's output, including a role it performed itself.
   That opinion is not a source of evidence and does not replace the role's reasoning on the sources the router allows.
+
+### Working rules
+
+These rules apply to the coordinator and to every role, in every layer, in standalone work and in framework maintenance.
+Every assignment copies this section verbatim ([assignment principles](#assignment-principles)).
+
+- **Reading:** each framework file and each fixed input (role file, layer contract section, Plan section) is read once per run and not again while it is unchanged; a link inside a file is followed only when the current step needs the section it points to, and then only that section, never recursively.
+  A source is read in whole line ranges: the ranges of one file that a step needs are read in one call when the host's tools can read several ranges at once (for example one command that prints each range), otherwise as parallel calls in one step; when those ranges together cover more than half of the file, the whole file is read in one call instead.
+  Data files (measurements, logs, generated output) are read the same way: the ranges that hold the part's instances, read once.
+- **Images:** each image a part needs (a screenshot, an image the user supplied) is opened once, by the agent whose part needs it.
+  At that opening the agent notes everything its part needs from the image (for each check, the state, the texts and the elements it concerns); later steps use those notes and the measurements, and the image is opened again only when its file has changed.
+- **Searching:** a search is used to locate a range, not to collect values one search at a time.
+  A search covers the paths already known for the question: the changed paths of the snapshot, the files that the assignment or an earlier step cites, and the locations already found.
+  A search over the whole repository is made only for information not yet located (for example the callers of a symbol that no earlier search has found); its result is noted and reused, and the same search is not run again while the source is unchanged.
+- **Tool calls in one step:** tool calls that do not need each other's result (reads, searches, commands, browser tools, opening images) are issued together in one step, as parallel calls when the host offers them, not one per step.
+  Calls that act on the same state run one after another, in the order the work needs: the same browser page (for example resizing, then capturing), or a file that one call writes and another reads.
+- **Commands:** consecutive commands whose inputs are already known (helper scripts, validators, `layer_record.py`) run in one shell call, joined with an operator that stops at the first failure (for example `&&`), so a failing command never lets the next one run on a bad state.
+  A command that needs an earlier command's output, as a value to fill in or to decide what to do next, runs only after that output has been read.
+- **Notes file:** in a layer run, each agent keeps what it has located and noted (search results with their locations, what it read from an image, and at the self-evaluation each conclusion screened and each suspicion settled) in its own notes file, so the notes survive when the host shortens the conversation.
+  The coordinator names the run's notes directory at the start of the run, `.tmp/notes/<layer>-<YYYYMMDD-HHmmss>/` at the Hub root (ignored by Git), with the current local time taken from the machine, never from memory (for example `python -c "from datetime import datetime; print(datetime.now().strftime('%Y%m%d-%H%M%S'))"`), and gives each agent one file in it (for example `coordinator.md`, `review-agent.md`, `process-auditor.md`).
+  Before a read, a search or the opening of an image, the agent checks its notes and uses what they already hold.
+  An agent reads only its own notes file; what another agent noted reaches it only through its assignment.
+  The notes are working data: they are not a field of a Plan, an Implementation Record, a report or a record, and no output refers to them.
 
 ## Runtime Neutrality
 
@@ -166,12 +189,14 @@ Asking the user for a decision or for content is not a handoff: the run pauses a
 
 - At the start of the run, the coordinator runs `python -B .agents/evals/layer_record.py start` and keeps the returned `framework_ref`: the Hub commit and the hashes of framework files that differ from that commit.
   When the Hub is installed inside a workspace, `framework_ref` holds the installed version from the Hub's `manifest.json` in place of a commit, and the hashes of framework files that differ from that version.
-  This is the version of the rules the run applies.
+  In both cases it also holds `manifest`, the ID of the version manifest that `start` stores in `.agents/evals/records/manifests/`: a hash of each framework file and of each section of its Markdown files.
+  This is the version of the rules the run applies; a later run lists the files and sections changed since then with `layer_record.py changed`, per the [Evaluations section](review.instructions.md#evaluations-assessing-implement-roles) of the Review contract.
 - After the layer's output is settled and before cleanup, [`process-auditor`](../roles/process-auditor.role.md) evaluates the run: every role that took part and the coordinator itself (choosing the team, assigning work, merging results).
   At Review, `process-auditor` also re-evaluates the roles of the reviewed Implement run per the [Evaluations section](review.instructions.md#evaluations-assessing-implement-roles).
 - Delegate `process-auditor` to a separate agent per the [assignment principles](#assignment-principles) and record `mode: agent`.
   Its assignment lists exactly its inputs: `framework_ref`; the paths of the run's output (Plan files, the Implementation Record, the report); for each role, its `mode`, the part assigned, its result and the sources it cited as paths with line ranges; the user's answers quoted; each contractual command run (validators, `layer_record.py`, tests under FUT) with its result; at Review, also the record of the reviewed Implement run.
-  `process-auditor` reads beyond that list only to confirm or refute a suspected issue, and then only the range that bears on it.
+  Its question is the screening of every conclusion and decision of the run, in the two levels of [Screening every conclusion](self-evaluation.instructions.md#screening-every-conclusion), which also limit what it reads beyond those inputs.
+  The coordinator may name suspicions of its own in the assignment; `process-auditor` settles them as suspicions of the second level, and they do not narrow the screening.
   Only when the host has no tool to create sub-agents or the call fails does the coordinator self-evaluate, record `mode: self` and state that reason in `summary`.
 
 ### Issues, improvements and the record

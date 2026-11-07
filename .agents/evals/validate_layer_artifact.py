@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import ast
 import json
 import re
 from collections import deque
@@ -51,24 +50,53 @@ def _scalar(raw: str, source: str, number: int) -> Any:
         if value[0] == "'":
             return inner.replace("''", "'")
         return re.sub(r'\\(["\\])', r"\1", inner)
+    if value.startswith("[") and value.endswith("]"):
+        return _inline_list(value, source, number)
     if value.startswith(("[", "{", "'", '"')):
-        try:
-            return ast.literal_eval(value)
-        except (SyntaxError, ValueError) as exc:
-            if value.startswith("[") and value.endswith("]"):
-                inner = value[1:-1].strip()
-                parts = [part.strip() for part in inner.split(",")] if inner else []
-                if all(parts):
-                    return [_scalar(part, source, number) for part in parts]
-            raise LayerArtifactError(f"{source}:{number}: invalid quoted or inline value: {value}") from exc
+        raise LayerArtifactError(f"{source}:{number}: invalid quoted or inline value: {value}")
     try:
         return int(value)
     except ValueError:
         return value
 
 
+# One item of an inline list, then the comma or the end of the list that follows it.
+# Plain text holds no quote, comma or bracket, so a nested collection matches no item.
+_INLINE_ITEM = re.compile(
+    r"""\s*(?P<item>
+        '(?:[^']|'')*'                    # single-quoted, '' escapes a quote
+      | "(?:[^"\\]|\\.)*"                 # double-quoted, \ escapes the next character
+      | [^,'"\[\]{}]*[^,'"\[\]{}\s]       # plain text
+    )\s*(?P<comma>,)?\s*""",
+    re.VERBOSE,
+)
+
+
+def _inline_list(value: str, source: str, number: int) -> list[Any]:
+    """Parse an inline list of scalars such as `[a, 'b, c', 1]`; each item is read as a scalar of its own line.
+
+    No value is evaluated as code: a nested list, an inline mapping, a missing comma or a trailing comma is an
+    invalid value, reported instead of being accepted or stopping the tool with a traceback.
+    """
+
+    inner = value[1:-1]
+    if not inner.strip():
+        return []
+    items: list[Any] = []
+    position = 0
+    while position < len(inner):
+        match = _INLINE_ITEM.match(inner, position)
+        at_end = bool(match) and match.end() == len(inner)
+        # Every item but the last needs a comma after it, and the last needs none: this rejects ['a' 'b'] and [a,].
+        if not match or bool(match["comma"]) == at_end:
+            raise LayerArtifactError(f"{source}:{number}: invalid quoted or inline value: {value}")
+        items.append(_scalar(match["item"], source, number))
+        position = match.end()
+    return items
+
+
 def parse_yaml_subset(text: str, source: str) -> dict[str, Any]:
-    """Parse mappings, scalar lists and inline scalar collections; reject anything else."""
+    """Parse mappings, scalar lists and inline lists of scalars; reject anything else."""
 
     tokens: list[tuple[int, str, int]] = []
     for number, raw_line in enumerate(text.splitlines(), 1):

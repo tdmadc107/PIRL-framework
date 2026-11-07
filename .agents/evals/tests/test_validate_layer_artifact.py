@@ -13,7 +13,7 @@ EVALS = Path(__file__).resolve().parents[1]
 REPO = EVALS.parents[1]
 sys.path.insert(0, str(EVALS))
 from layer_record import LAYER_USAGES  # noqa: E402
-from validate_layer_artifact import CATALOG, _scalar, load_roles  # noqa: E402
+from validate_layer_artifact import CATALOG, LayerArtifactError, _scalar, load_roles  # noqa: E402
 
 ROLES = """### Role catalog
 
@@ -139,6 +139,20 @@ class HandoffIOTests(unittest.TestCase):
         self.assertEqual(_scalar('"C:\\Users\\dev"', "plan", 1), "C:\\Users\\dev")
         self.assertEqual(_scalar("'it''s'", "plan", 1), "it's")
         self.assertEqual(_scalar('"say \\"hi\\""', "plan", 1), 'say "hi"')
+
+    def test_inline_lists_hold_scalars_only(self):
+        self.assertEqual(_scalar("[]", "plan", 1), [])
+        self.assertEqual(_scalar("[ ]", "plan", 1), [])
+        self.assertEqual(_scalar("[code-reviewer, <role>, 7, true]", "plan", 1), ["code-reviewer", "<role>", 7, True])
+        self.assertEqual(_scalar("['a, b', \"it's\", 'it''s']", "plan", 1), ["a, b", "it's", "it's"])
+        self.assertEqual(_scalar('["D:\\new-app"]', "plan", 1), ["D:\\new-app"])
+        # Text that looks like code stays text, or is rejected when it holds quotes: no value is ever run.
+        self.assertEqual(_scalar("[os.system(id)]", "plan", 1), ["os.system(id)"])
+        deep = "[" * 2000 + "]" * 2000
+        for invalid in ('[__import__("os")]', "['a' 'b']", "[a,]", "[a,,b]", "[[a]]", "[a, {b: c}]", "['a]", "{a: 1}", "{[1]: 2}", '"a', deep):
+            with self.subTest(invalid=invalid[:20]):
+                with self.assertRaises(LayerArtifactError):
+                    _scalar(invalid, "plan", 1)
 
     def test_target_repo_must_be_an_existing_directory(self):
         outside = tempfile.TemporaryDirectory()

@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-plan
   kind: skill
   layer: plan
-  version: 1.3.2
+  version: 1.3.3
 ---
 
 # Plan
@@ -36,7 +36,8 @@ Run the commands from the Hub root.
 
 1. **Open the run.** Apply the [core rules](../../AGENTS.md#core-rules) and [CONTEXT.md](../../CONTEXT.md).
    Run `python -B .agents/evals/layer_record.py start` and keep the returned `framework_ref` ([Timing and evaluator](../../.agents/instructions/layered-task-execution.instructions.md#timing-and-evaluator)).
-2. **Target repository.** Identify it per [AGENTS.md](../../AGENTS.md#target-repository) and read its context documentation.
+   Name the run's notes directory per the [working rules](../../.agents/instructions/layered-task-execution.instructions.md#working-rules).
+2. **Target repository.** Identify it per [AGENTS.md](../../AGENTS.md#target-repository) and read its context documentation, the files together in one step per the [working rules](../../.agents/instructions/layered-task-execution.instructions.md#working-rules).
 3. **Analyze the request** before loading any role ([contract](../../.agents/instructions/plan.instructions.md#investigating-and-settling-decisions)): split it into parts and classify each part by the kind of decision it needs.
    When the request leaves open what to change or the new content, ask first and wait for the answers.
    Pick the roles the parts need by the "Select when" column, or keep exactly the roles the user named ([AI Agent roles at the Plan layer](../../.agents/instructions/plan.instructions.md#ai-agent-roles-at-the-plan-layer)).

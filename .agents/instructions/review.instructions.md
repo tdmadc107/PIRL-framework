@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/review.instructions.md"
 metadata:
   id: ".agents/instructions/review"
   kind: "instruction"
-  version: "2.3.1"
+  version: "2.4.0"
   status: "active"
 ---
 
@@ -108,12 +108,20 @@ Review also knows the FINDs that the Implement run missed, so this evaluation ha
    In the result, pick the latest record whose `roles` list contains the Implement roles to evaluate and write it into the Review record's `evaluates`.
    A record that only applies improvements or corrections (`supersedes` set, `roles` containing only `coordinator`) is not the evaluated record; mention it in the EVAL's Evidence field.
    A correction record that carries all the roles is itself the evaluated record.
+   Then list the rules that changed since that run with `python -B .agents/evals/layer_record.py changed --since <record_id> --now <manifest ID>`, where the manifest ID is the one in this run's `framework_ref`, because framework maintenance and the improvements of later runs may have changed the rules since the Implement run.
 2. Create one EVAL for each role in `effective_implementation_roles`, then each verification role of the Plan, in the Implementation Record's order.
    Evaluate against the work, information and instructions actually assigned; do not fail the whole team over one bug.
-   A verification role is evaluated on its QG conclusions: whether its reasoning stands against the source, whether it missed FINDs that Review found, whether it relied on run results instead of reasoning.
+   A verification role is evaluated on its QG conclusions, each compared with the conclusion of the same QG in this report's `Business` section: where they agree, the Implement conclusion stands; where they differ, the sources cited in the report decide which conclusion holds.
+   It is also evaluated on whether it missed FINDs that Review found and whether it relied on run results instead of reasoning.
+   The evaluation does not trace a QG again; it screens these conclusions per [Screening every conclusion](self-evaluation.instructions.md#screening-every-conclusion).
 3. Each issue of an Implement role is classified by cause and improved per the [self-evaluation instructions](self-evaluation.instructions.md#issues-and-causes), recorded in the Review record with `record` set to the record in `evaluates`; the issue is attributed to the task and run that produced it per the [Shared snapshots and older records section](layered-task-execution.instructions.md#shared-snapshots-and-older-records) of the router.
    The EVAL records the cause, the `issue_key` and where it was fixed, or that it is pending the user.
-4. Do not invent issues.
+4. Evaluate each decision against the rules at the version the Implement run applied, its `framework_ref`.
+   When the rule that a decision follows or breaks is in a section that `changed` lists, or in a listed file when the rule names no section, also read that rule in its current version: when the current rule already leads to the right decision, the change already covers the case, so the decision needs no new improvement; the EVAL's Evidence states that the rule changed since the Implement run, names the section, and no issue is recorded for it.
+   When the current rule still leads to the wrong decision, the issue is classified as step 3 says; a change that an earlier record made for the same `issue_key` or rule makes it an `ineffective_fix`.
+   When `changed` reports `known: false` (the Implement record names no version manifest, or that manifest is not stored on this machine), the EVAL's Evidence states that the version the Implement run applied could not be compared, and the evaluation uses the current version.
+   A product defect is still a FIND or a BLOCK of the Business section, whatever the version.
+5. Do not invent issues.
    Role or instruction issues do not lower the Business verdict and do not block handing off a delivery that already qualifies; if the report itself is wrong, fix the report before settling it.
 
 ## Report and rounds

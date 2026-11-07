@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-review
   kind: skill
   layer: review
-  version: 1.4.1
+  version: 1.5.0
 ---
 
 # Review
@@ -28,7 +28,7 @@ Where a step names a section, that section decides.
 | [`references/review-format.md`](references/review-format.md) | Frontmatter fields, file naming and location, presentation rules |
 | [`scripts/new_review.py`](scripts/new_review.py) | Creates the report of the next round for a Plan task, with the round, `prior_review`, `plan_file` and timestamp filled in |
 | [`validate_layer_artifact.py`](../../.agents/evals/validate_layer_artifact.py) | Checks the report structure before the final response |
-| [`layer_record.py`](../../.agents/evals/layer_record.py) | Pins the framework version, finds the reviewed Implement record and writes the run's record |
+| [`layer_record.py`](../../.agents/evals/layer_record.py) | Pins the framework version, finds the reviewed Implement record and the rules changed since its run, and writes the run's record |
 
 ## Procedure
 
@@ -36,6 +36,7 @@ Run the commands from the Hub root.
 
 1. **Open the run.** Apply the [core rules](../../AGENTS.md#core-rules) and [CONTEXT.md](../../CONTEXT.md), and confirm this session did not run the Implement run to review ([AGENTS.md](../../AGENTS.md#ai-agent-roles)).
    Run `python -B .agents/evals/layer_record.py start` and keep the returned `framework_ref` ([Timing and evaluator](../../.agents/instructions/layered-task-execution.instructions.md#timing-and-evaluator)).
+   Name the run's notes directory per the [working rules](../../.agents/instructions/layered-task-execution.instructions.md#working-rules).
 2. **Read the inputs** ([Inputs and permissions](../../.agents/instructions/review.instructions.md#inputs-and-permissions)): the Plan, its Implementation Record, the diff and source of the Plan's `target_repo`, and earlier reports for the same task.
    Identify the snapshot before concluding.
 3. **Round.** Decide whether this work is a new round or belongs to the current one ([Report and rounds](../../.agents/instructions/review.instructions.md#report-and-rounds)).
@@ -49,10 +50,11 @@ Run the commands from the Hub root.
    Each role receives only its part ([assignment principles](../../.agents/instructions/layered-task-execution.instructions.md#assignment-principles)).
 5. **Business** ([contract](../../.agents/instructions/review.instructions.md#business-prove-or-refute-each-suspicion)): conclude each QG, keep only grounded FINDs, RISKs and BLOCKs, and write the `Business` section.
 6. **Evaluations and self-evaluation.** `process-auditor`, in a separate agent, evaluates the roles of the reviewed Implement run ([Evaluations](../../.agents/instructions/review.instructions.md#evaluations-assessing-implement-roles)) and the Review run itself ([Self-evaluation and improvement](../../.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)), applies improvements and writes the `Evaluations` section.
-   The reviewed record is found with:
+   The reviewed record, then the rules changed since its run, are found with:
 
    ```powershell
    python -B .agents/evals/layer_record.py query --layer implement --plan-set <plan-set> --task <task-id>
+   python -B .agents/evals/layer_record.py changed --since <record_id> --now <manifest ID of this run's framework_ref>
    ```
 
 7. **Validate** the report and fix until it passes:

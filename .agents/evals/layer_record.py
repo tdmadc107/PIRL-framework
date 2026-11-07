@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Start, append, check and query layer self-evaluation records.
+"""Start, append, check and query layer self-evaluation records, and list the rules changed since a run.
 
 Records live in .agents/evals/records/<layer>/<YYYY-MM-DD>.jsonl, one JSON object per line, append-only.
+`start` also stores the version manifest of the framework in force (a hash of every framework file and of every
+section of its Markdown files) in .agents/evals/records/manifests/<id>.json, once per version, so that `changed` can
+list the files and sections whose content differs between the version an earlier run applied and the current one.
 That directory is ignored by Git: records stay on the local machine and are still read by `query` and `check`.
 The record contract (when to write, field meanings, causes, fix rules) is owned by the router,
 section "Self-evaluation and improvement"; this tool only enforces the structure of that contract.
@@ -25,9 +28,15 @@ from validate_layer_artifact import (  # noqa: E402
 )
 
 # Every schema ever written stays readable; bump CURRENT when the record shape changes.
-CURRENT_SCHEMA = "pirl-record/v1"
-READABLE_SCHEMAS = ("pirl-record/v1",)
+# v2 adds framework_ref.manifest, the version manifest that `start` stored for the run.
+CURRENT_SCHEMA = "pirl-record/v2"
+READABLE_SCHEMAS = ("pirl-record/v1", "pirl-record/v2")
 RECORDS = ".agents/evals/records"
+# Version manifests of the framework versions that runs applied, one file per version: <id>.json, written by `start`.
+MANIFESTS = RECORDS + "/manifests"
+MANIFEST_ID = re.compile(r"[0-9a-f]{12}")
+HEADING = re.compile(r"^(#{1,6}) (.+?)\s*$")
+FENCE = re.compile(r"^(`{3,}|~{3,})")
 LAYERS = ("plan", "implement", "review")
 LAYER_USAGES = {"plan": {"plan", "audit"}, "implement": {"implement", "verify", "audit"}, "review": {"review", "audit"}}
 OUTCOMES = {
@@ -132,6 +141,10 @@ def validate_record(record: dict[str, Any], others: list[dict[str, Any]], root: 
         errors.append("framework_ref.commit: expected a git commit hash or 'none' (from `start`)")
     elif not isinstance(ref.get("files"), dict) or not all(isinstance(v, str) for v in ref["files"].values()):
         errors.append("framework_ref.files: expected an object of path -> content hash (from `start`)")
+    elif record.get("schema") != "pirl-record/v1":
+        manifest = ref.get("manifest")
+        if not isinstance(manifest, str) or not MANIFEST_ID.fullmatch(manifest) or not _manifest_file(root, manifest).is_file():
+            errors.append("framework_ref.manifest: expected the ID of a version manifest stored by `start` in " + MANIFESTS)
 
     outcome = record.get("outcome")
     if not isinstance(outcome, dict):
@@ -304,6 +317,111 @@ def _framework_files(root: Path) -> dict[str, Path]:
     return {p.relative_to(root).as_posix(): p for p in files if p.is_file() and not _excluded(p.relative_to(root).as_posix())}
 
 
+def _digest(data: bytes) -> str:
+    """A short content hash; LF line endings, so a checkout with CRLF endings is no change of content."""
+
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()[:12]
+
+
+def _manifest_file(root: Path, identifier: str) -> Path:
+    return root / MANIFESTS / f"{identifier}.json"
+
+
+def heading_anchor(heading: str) -> str:
+    """The anchor a `file#section` rule uses: lowercase, punctuation dropped, spaces turned into hyphens."""
+
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
+
+
+def _sections(text: str) -> dict[str, str]:
+    """Hash each section of a Markdown file: its heading line up to the next heading of the same or a higher level."""
+
+    lines = text.replace("\r\n", "\n").split("\n")
+    headings: list[tuple[int, int, str]] = []
+    fence = ""
+    for number, line in enumerate(lines):
+        mark = FENCE.match(line)
+        if mark:
+            fence = "" if fence and line.startswith(fence) else (fence or mark.group(1)[:3])
+            continue
+        heading = None if fence else HEADING.match(line)
+        if heading:
+            headings.append((number, len(heading.group(1)), heading_anchor(heading.group(2))))
+    sections: dict[str, str] = {}
+    for index, (first, level, anchor) in enumerate(headings):
+        end = next((n for n, lvl, _ in headings[index + 1:] if lvl <= level), len(lines))
+        # A heading repeated in one file keeps the anchor of its first occurrence, as the links do.
+        sections.setdefault(anchor, _digest("\n".join(lines[first:end]).encode("utf-8")))
+    return sections
+
+
+def _version(root: Path) -> str:
+    """The framework version: the installed version of a Hub in a workspace, else the version in package.json."""
+
+    for name in (MANIFEST, "package.json"):
+        try:
+            value = json.loads((root / name).read_text(encoding="utf-8")).get("version")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if isinstance(value, str) and value:
+            return value
+    return "unknown"
+
+
+def version_manifest(root: Path) -> dict[str, Any]:
+    """The version, a hash of each framework file and a hash of each section of its Markdown files."""
+
+    files: dict[str, str] = {}
+    sections: dict[str, str] = {}
+    for rel, path in _framework_files(root).items():
+        files[rel] = _digest(path.read_bytes())
+        if path.suffix == ".md":
+            sections.update({f"{rel}#{anchor}": value for anchor, value in _sections(path.read_text(encoding="utf-8")).items()})
+    return {"version": _version(root), "files": files, "sections": sections}
+
+
+def store_manifest(root: Path) -> str:
+    """Store the version manifest of the framework in force, once per version, and return its ID."""
+
+    manifest = version_manifest(root)
+    identifier = _digest(json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8"))
+    target = _manifest_file(root, identifier)
+    if not target.is_file():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=1) + "\n", encoding="utf-8", newline="\n")
+    return identifier
+
+
+def start(root: Path) -> dict[str, Any]:
+    """The framework_ref of the run that starts: the version pinned by `framework_ref` and its stored version manifest."""
+
+    return {**framework_ref(root), "manifest": store_manifest(root)}
+
+
+def changed(root: Path, since: str, now: str) -> dict[str, Any]:
+    """The files and sections whose content differs between the version a record applied and the manifest `now`."""
+
+    stored, _ = read_records(root)
+    record = next((r for r in stored if r.get("record_id") == since), None)
+    if record is None:
+        raise RecordError(f"record {since} does not exist")
+    if not MANIFEST_ID.fullmatch(now) or not _manifest_file(root, now).is_file():
+        raise RecordError(f"--now {now}: no stored version manifest; run `start` first and pass the manifest of its framework_ref")
+    ref = record.get("framework_ref") if isinstance(record.get("framework_ref"), dict) else {}
+    then_id = str(ref.get("manifest", ""))
+    result: dict[str, Any] = {"since": since, "then": then_id, "now": now, "known": False, "files": [], "sections": []}
+    # A v1 record names no manifest, and a manifest written on another machine is not stored here.
+    if not MANIFEST_ID.fullmatch(then_id) or not _manifest_file(root, then_id).is_file():
+        return result
+    then = json.loads(_manifest_file(root, then_id).read_text(encoding="utf-8"))
+    current = json.loads(_manifest_file(root, now).read_text(encoding="utf-8"))
+    for key in ("files", "sections"):
+        old, new = then.get(key, {}), current.get(key, {})
+        result[key] = sorted(name for name in set(old) | set(new) if old.get(name) != new.get(name))
+    result["known"] = True
+    return result
+
+
 def framework_ref(root: Path) -> dict[str, Any]:
     """Pin the framework version in force: the Hub commit plus a hash of each framework file that differs from it.
 
@@ -437,7 +555,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", type=Path, default=repository_root())
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("start", help="print framework_ref for the run that is starting")
+    commands.add_parser("start", help="store the version manifest in force and print framework_ref for the run that is starting")
     adding = commands.add_parser("append", help="validate one record (JSON from --input or stdin), append it, then check every stored record")
     adding.add_argument("--input", help="UTF-8 JSON file; safer than a pipe on Windows PowerShell")
     commands.add_parser("check", help="validate every stored record")
@@ -446,13 +564,16 @@ def main() -> int:
         finding.add_argument(flag)
     for flag in ("--issue-key", "--rule"):
         finding.add_argument(flag, action="append", help="repeatable; an issue matches any key or rule given")
+    comparing = commands.add_parser("changed", help="list the framework files and sections that changed since the version a record applied")
+    comparing.add_argument("--since", required=True, help="record_id of the earlier run")
+    comparing.add_argument("--now", required=True, help="manifest ID in the framework_ref of the current run")
     args = parser.parse_args()
     root = args.root.resolve()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     try:
         if args.command == "start":
-            result: Any = {"framework_ref": framework_ref(root)}
+            result: Any = {"framework_ref": start(root)}
         elif args.command == "append":
             result = {"passed": True, **append(root, _read_input(args.input))}
             # The same check `check` runs, so a run needs no separate call after writing its record.
@@ -461,6 +582,8 @@ def main() -> int:
         elif args.command == "check":
             errors = check(root)
             result = {"passed": not errors, "errors": errors}
+        elif args.command == "changed":
+            result = changed(root, args.since, args.now)
         else:
             result = query(root, args)
     except (RecordError, LayerArtifactError, OSError) as exc:
