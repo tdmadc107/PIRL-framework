@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/review.instructions.md"
 metadata:
   id: ".agents/instructions/review"
   kind: "instruction"
-  version: "2.6.0"
+  version: "2.6.1"
   status: "active"
 ---
 
@@ -103,7 +103,7 @@ Who performs each role, including the review agent that performs the roles joini
 This section keeps the coding checklist apart from Business: a CODE item is not a FIND, concludes no QG and does not change `business_verdict`, and every CODE item still has to be fixed.
 
 1. When the diff changes no code, `coding_checklist` is `N/A` and the `Coding checklist` section of the report states it in one sentence.
-2. `code-reviewer` checks each unit of code the diff creates or changes against the [coding checklist](coding-checklist.instructions.md), after reading the conventions of the target repository as its [first section](coding-checklist.instructions.md#conventions-of-the-target-repository) says, whatever the Implementation Record's `coding_checklist` reports.
+2. `code-reviewer` reads the conventions of the target repository as the checklist's [first section](coding-checklist.instructions.md#conventions-of-the-target-repository) says, then checks each unit of code the diff creates or changes against the [coding checklist](coding-checklist.instructions.md), whatever the Implementation Record's `coding_checklist` reports.
    An item is concluded as the checklist's [opening section](coding-checklist.instructions.md#coding-checklist) says; a violation in code the diff does not touch is not a CODE item.
 3. A point that makes a QG fail is a FIND of the Business section, even when it also breaks a checklist item, and its Cause names that item; a point that breaks a checklist item and no QG is a CODE item.
    So no point is both a FIND and a CODE item, and no fix is assigned twice.

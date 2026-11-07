@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/coding-checklist.instructions.md"
 metadata:
   id: ".agents/instructions/coding-checklist"
   kind: "instruction"
-  version: "1.1.1"
+  version: "1.1.2"
   status: "active"
 ---
 
@@ -27,7 +27,7 @@ The items restate the heuristics of the book *Clean Code* (Robert C. Martin) in 
 The conventions that apply are those of the target repository, never ones the Agent prefers.
 When an item below and a convention of the target repository disagree, the repository's convention applies, and the item is read as satisfied by following it.
 
-Before writing code, the implementation role reads, together in one step per the [working rules](layered-task-execution.instructions.md#working-rules):
+Before writing code, and before checking it at Implement or at Review, the role reads, together in one step per the [working rules](layered-task-execution.instructions.md#working-rules):
 
 - the conventions that the context documentation of the target repository states ([Target repository](../../AGENTS.md#target-repository));
 - the configuration files of the formatters, linters, compilers and type checkers the repository holds (for example an editor configuration, a lint configuration or compiler options), read as sources of rules and not run;

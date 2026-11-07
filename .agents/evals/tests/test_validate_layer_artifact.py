@@ -75,6 +75,13 @@ Every unit of code the diff changes holds the coding checklist.
 ## Evaluations
 Roles and supporting sources were reviewed.
 """
+CHECKLIST_HOLDS = "holds the coding checklist.\n"
+
+
+def with_code_item(report: str, result: str) -> str:
+    """The report with one CODE item in its Coding checklist section and the given coding_checklist result."""
+
+    return report.replace("coding_checklist: PASS", f"coding_checklist: {result}").replace(CHECKLIST_HOLDS, CHECKLIST_HOLDS + "### CODE-01\n")
 
 
 class HandoffIOTests(unittest.TestCase):
@@ -109,22 +116,38 @@ class HandoffIOTests(unittest.TestCase):
         report.write_text(REVIEW, encoding="utf-8")
         code, result = self.check("review", report)
         self.assertEqual(code, 0, result)
-        # A Business PASS with a coding checklist FAIL is a valid report: the two results are kept apart.
-        with_item = REVIEW.replace("coding_checklist: PASS", "coding_checklist: FAIL").replace("holds the coding checklist.\n", "holds the coding checklist.\n### CODE-01\n")
-        report.write_text(with_item, encoding="utf-8")
-        code, result = self.check("review", report)
-        self.assertEqual(code, 0, result)
         for invalid in (
             REVIEW.replace("task.md", "missing.md"),
             REVIEW.replace("review_round: 1", "review_round: 2"),
             REVIEW.replace("verdict: PASS\ncoding_checklist", "verdict: FAIL\ncoding_checklist"),
             REVIEW.replace("review_roles: [code-analyst, code-reviewer, business-analyst]", "review_roles: [backend-developer]"),
             REVIEW.replace("repair_roles: []", "repair_roles: [business-analyst]"),
+        ):
+            with self.subTest(invalid=invalid):
+                report.write_text(invalid, encoding="utf-8")
+                code, result = self.check("review", report)
+                self.assertNotEqual(code, 0)
+                self.assertFalse(result["passed"])
+
+    def test_review_keeps_the_coding_checklist_apart_from_business(self):
+        report = self.root / "request_20260909-090000/t01-api/round-01.md"
+        report.parent.mkdir(parents=True)
+        # A Business PASS with a coding checklist FAIL is a valid report: the two results are kept apart.
+        for valid in (REVIEW, with_code_item(REVIEW, "FAIL"), REVIEW.replace("coding_checklist: PASS", "coding_checklist: N/A")):
+            with self.subTest(valid=valid):
+                report.write_text(valid, encoding="utf-8")
+                code, result = self.check("review", report)
+                self.assertEqual(code, 0, result)
+        misplaced = with_code_item(REVIEW, "FAIL").replace("The selected result satisfies the request.\n", "The selected result satisfies the request.\n### CODE-02\n")
+        for invalid in (
             REVIEW.replace("## Coding checklist\n", ""),
             REVIEW.replace("coding_checklist: PASS", "coding_checklist: BLOCKED"),
-            # The result of the checklist and its CODE items must agree, so no item is reported without a FAIL or lost.
+            # The result and the CODE items must agree, so that no item is reported without a FAIL or lost.
             REVIEW.replace("coding_checklist: PASS", "coding_checklist: FAIL"),
-            REVIEW.replace("holds the coding checklist.\n", "holds the coding checklist.\n### CODE-01\n"),
+            with_code_item(REVIEW, "PASS"),
+            with_code_item(REVIEW, "N/A"),
+            # A CODE item among the Business findings would be read as a FIND.
+            misplaced,
         ):
             with self.subTest(invalid=invalid):
                 report.write_text(invalid, encoding="utf-8")

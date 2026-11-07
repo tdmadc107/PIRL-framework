@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/implement.instructions.md"
 metadata:
   id: ".agents/instructions/implement"
   kind: "instruction"
-  version: "2.8.0"
+  version: "2.8.1"
   status: "active"
 ---
 
@@ -154,7 +154,7 @@ After the implementation/repair team is done, the verification agent handles the
 2. Pick a counterexample that can occur within the QG's scope, look for guards or competing explanations, then consider whether the source refutes the claim of completion.
 3. When the task has tests, read the tests in the diff and check them against FUT: traceable to a REQ, exactly the functionality under development and the affected functionality, no duplicates, no assertions the specification does not require.
    A violation is returned as a FAIL.
-4. The role that owns the coding checklist check reads the code of the diff against the [coding checklist](coding-checklist.instructions.md) per the [Clean code](#clean-code) section; an item that does not hold is returned as a coding checklist violation, apart from the QG conclusions.
+4. The role that owns the coding checklist check reads the code of the diff against the [coding checklist](coding-checklist.instructions.md) and returns each item that does not hold as the [Clean code](#clean-code) section says.
 5. Record `PASS|FAIL|BLOCKED` for each QG with the claim, the path traced, the counterexample and sources.
    `FAIL` when a trigger → mechanism → consequence that violates the QG can be shown, or when a clause of the `Required logic` does not hold against the source even if the impact is small (for example one element or value in a documentation sentence does not match); such a point must not be recorded as a non-blocking observation with `PASS`.
    Things seen outside the `Required logic` are recorded separately as observations and do not change the conclusion.

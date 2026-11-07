@@ -17,6 +17,7 @@ PLAN_HEADINGS = ("What to do", "How to do it", "Participating roles", "Required 
 REVIEW_HEADINGS = ("Business", "Coding checklist", "Evaluations")
 # The result of the coding checklist check at Review, kept apart from the Business verdict.
 CODING_CHECKLIST_RESULTS = ("PASS", "FAIL", "N/A")
+CODING_CHECKLIST_SECTION = re.compile(r"(?ms)^## Coding checklist\s*$(.*?)(?=^## |\Z)")
 CODE_ITEM = re.compile(r"(?m)^### CODE-\d{2,}\b")
 # Value lists owned here and imported by layer_record.py, so the two tools cannot drift apart.
 IMPLEMENT_STATUSES = ("implemented", "awaiting_confirmation", "blocked", "failed")
@@ -391,6 +392,21 @@ def validate_plan_path(path: Path, root: Path) -> list[str]:
 # ---------- Review ----------
 
 
+def _coding_checklist(result: Any, body: str, errors: list[str]) -> None:
+    """The coding checklist result agrees with the CODE items of its own section, so that none is lost or misplaced."""
+
+    if result not in CODING_CHECKLIST_RESULTS:
+        errors.append("coding_checklist must be PASS, FAIL or N/A")
+        return
+    section = CODING_CHECKLIST_SECTION.search(body)
+    has_items = bool(section and CODE_ITEM.search(section.group(1)))
+    if (result == "FAIL") != has_items:
+        errors.append("coding_checklist must be FAIL exactly when the Coding checklist section holds a CODE item")
+    outside = CODING_CHECKLIST_SECTION.sub("", body)
+    if CODE_ITEM.search(outside):
+        errors.append("a CODE item belongs in the Coding checklist section, not among the Business findings")
+
+
 def validate_review_file(path: Path, root: Path) -> list[str]:
     root, path = root.resolve(), path.resolve()
     errors, metadata, body = _basic(path, root, "review")
@@ -400,11 +416,7 @@ def validate_review_file(path: Path, root: Path) -> list[str]:
         errors.append("status must be completed or blocked")
     if metadata.get("business_verdict") not in VERDICTS or metadata.get("verdict") != metadata.get("business_verdict"):
         errors.append("verdict must match business_verdict: PASS, FAIL or BLOCKED")
-    coding_checklist = metadata.get("coding_checklist")
-    if coding_checklist not in CODING_CHECKLIST_RESULTS:
-        errors.append("coding_checklist must be PASS, FAIL or N/A")
-    elif (coding_checklist == "FAIL") != bool(CODE_ITEM.search(body)):
-        errors.append("coding_checklist must be FAIL exactly when the Coding checklist section holds a CODE item")
+    _coding_checklist(metadata.get("coding_checklist"), body, errors)
     round_number = metadata.get("review_round")
     if type(round_number) is not int or round_number < 1:
         errors.append("review_round must be a positive integer")
