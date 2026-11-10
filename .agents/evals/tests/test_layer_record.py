@@ -85,14 +85,24 @@ class LayerRecordTests(unittest.TestCase):
         self.report = self.root / "sign-in_20261014-090000/t01-otp/round-01.md"
         self.report.parent.mkdir(parents=True)
         self.report.write_text("---\n---\n", encoding="utf-8")
+        # Every record names the version manifest that `start` stored for its run.
+        self.ref = self.run_tool("start")[1]["framework_ref"]
 
     def run_tool(self, *args, payload=None, raw=None):
         stdin = raw if raw is not None else (json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else b"")
         result = subprocess.run([sys.executable, "-B", str(TOOL), "--root", str(self.root), *args], input=stdin, capture_output=True)
         return result.returncode, json.loads(result.stdout.decode("utf-8"))
 
+    def with_ref(self, payload):
+        """The payload with the manifest of this test's `start`, when it carries the shared REF."""
+
+        payload = copy.deepcopy(payload)
+        if payload.get("framework_ref") == REF:
+            payload["framework_ref"] = {**REF, "manifest": self.ref["manifest"]}
+        return payload
+
     def append(self, payload):
-        return self.run_tool("append", payload=payload)
+        return self.run_tool("append", payload=self.with_ref(payload))
 
     def stored(self):
         return [json.loads(line) for path in sorted((self.root / ".agents/evals/records").glob("*/*.jsonl"))
@@ -106,7 +116,7 @@ class LayerRecordTests(unittest.TestCase):
         self.assertTrue(result["record_id"].startswith("implement-") and result["record_id"].endswith("-T01"))
         self.assertTrue(result["path"].startswith(".agents/evals/records/implement/"))
         [record] = self.stored()
-        self.assertEqual(record["schema"], "pirl-record/v1")
+        self.assertEqual(record["schema"], "pirl-record/v2")
         self.assertEqual(record["outcome"]["summary"], NON_ASCII)
         self.assertIsNotNone(datetime.fromisoformat(record["recorded_at"]).utcoffset())
         code, again = self.append(IMPLEMENT)
@@ -114,7 +124,7 @@ class LayerRecordTests(unittest.TestCase):
         self.assertNotEqual(again["record_id"], result["record_id"])
 
     def test_input_file_with_bom_keeps_non_ascii_text(self):
-        payload = copy.deepcopy(IMPLEMENT)
+        payload = self.with_ref(IMPLEMENT)
         payload["issues"][0]["decision"] = NON_ASCII
         source = self.root / "record.json"
         source.write_bytes(b"\xef\xbb\xbf" + json.dumps(payload, ensure_ascii=False).encode("utf-8"))
@@ -340,12 +350,61 @@ class LayerRecordTests(unittest.TestCase):
             result = subprocess.run([sys.executable, "-B", str(TOOL), "--root", str(hub), "start"], capture_output=True)
             return json.loads(result.stdout.decode("utf-8"))["framework_ref"]
 
-        self.assertEqual(start(), {"commit": "none", "version": "1.2.3", "files": {}})
+        ref = start()
+        self.assertRegex(ref.pop("manifest"), r"^[0-9a-f]{12}$")
+        self.assertEqual(ref, {"commit": "none", "version": "1.2.3", "files": {}})
         (hub / "AGENTS.md").write_text("# Start here\nimproved\n", encoding="utf-8")
         (hub / CATALOG).unlink()
         ref = start()
         self.assertEqual(sorted(ref["files"]), sorted(["AGENTS.md", CATALOG]))
         self.assertEqual(ref["files"][CATALOG], "deleted")
+        # The installed version names the version manifest, which holds no record or manifest file.
+        manifest = json.loads((hub / ".agents/evals/records/manifests" / f"{ref['manifest']}.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["version"], "1.2.3")
+        self.assertEqual(sorted(manifest["files"]), ["AGENTS.md"])
+
+    def test_a_new_record_names_a_stored_version_manifest(self):
+        for ref in (REF, {**REF, "manifest": "0" * 12}, {**REF, "manifest": "not-an-id"}):
+            with self.subTest(ref=ref):
+                code, result = self.run_tool("append", payload={**IMPLEMENT, "framework_ref": ref})
+                self.assertNotEqual(code, 0)
+                self.assertTrue(any("framework_ref.manifest" in error for error in result["errors"]), result)
+
+    def test_check_still_reads_v1_records_without_a_manifest(self):
+        line = {"schema": "pirl-record/v1", "record_id": "implement-20261014-090000-T01",
+                "recorded_at": "2026-10-14T09:00:00+07:00", **IMPLEMENT}
+        target = self.root / ".agents/evals/records/implement/2026-10-14.jsonl"
+        target.parent.mkdir(parents=True)
+        target.write_text(json.dumps(line, ensure_ascii=False) + "\n", encoding="utf-8")
+        code, result = self.run_tool("check")
+        self.assertEqual(code, 0, result)
+        # A v1 record names no manifest, so the rules changed since it cannot be listed.
+        code, result = self.run_tool("changed", "--since", line["record_id"], "--now", self.ref["manifest"])
+        self.assertEqual(code, 0, result)
+        self.assertEqual((result["known"], result["files"], result["sections"]), (False, [], []))
+
+    def test_changed_lists_the_files_and_sections_changed_since_a_run(self):
+        code, written = self.append(IMPLEMENT)
+        self.assertEqual(code, 0, written)
+        (self.root / "AGENTS.md").write_text("# Start here\n\n## Safety\n\nNew rule.\n", encoding="utf-8")
+        now = self.run_tool("start")[1]["framework_ref"]["manifest"]
+        self.assertNotEqual(now, self.ref["manifest"])
+        code, result = self.run_tool("changed", "--since", written["record_id"], "--now", now)
+        self.assertEqual(code, 0, result)
+        self.assertTrue(result["known"])
+        self.assertEqual(result["files"], ["AGENTS.md"])
+        # The catalog file did not change; the heading of AGENTS.md now holds a new subsection, so both sections differ.
+        self.assertEqual(result["sections"], ["AGENTS.md#safety", "AGENTS.md#start-here"])
+        code, result = self.run_tool("changed", "--since", written["record_id"], "--now", "0" * 12)
+        self.assertNotEqual(code, 0)
+        code, result = self.run_tool("changed", "--since", "implement-20990101-000000-T01", "--now", now)
+        self.assertNotEqual(code, 0)
+        self.assertIn("does not exist", result["errors"][0])
+        # A damaged manifest is reported as an error of the tool, not as a traceback.
+        (self.root / ".agents/evals/records/manifests" / f"{now}.json").write_text("{broken", encoding="utf-8")
+        code, result = self.run_tool("changed", "--since", written["record_id"], "--now", now)
+        self.assertNotEqual(code, 0)
+        self.assertIn("unreadable version manifest", result["errors"][0])
 
 
 if __name__ == "__main__":

@@ -3,6 +3,38 @@
 Every notable change to PIRL is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- A coding checklist for the Implement layer (`.agents/instructions/coding-checklist.instructions.md`), restating the heuristics of *Clean Code* for every language and repository: 30 items on the conventions of the target repository, names, functions, clarity and comments, correctness and error handling, tests under FUT, and additions per implementation role.
+  Before writing code, each implementation role reads the conventions of the target repository (its context documentation, the configuration of its formatters and linters, read and not run, and existing units of the same kind), then answers every item that applies to each unit it creates or changes as part of its self-challenge.
+  One verification role owns the check of the diff against the checklist (`code-reviewer`, otherwise the first of `code-analyst` and `ux-designer` in the Plan), and each item that does not hold is a FAIL with the item ID and the line range, under the same two-repair limit as a QG FAIL; the Implementation Record has a new `coding_checklist` field.
+- The router has a "Working rules" section that every assignment copies verbatim, because a delegated agent does not read the router: each framework file and fixed input is read once per run, each image is opened once and what it shows is noted, a search covers the paths already known and searches the whole repository only for what is not yet located, tool calls that do not need each other's result go in one step (calls on the same browser page or file stay in order), and consecutive commands run in one shell call that stops at the first failure.
+  In a layer run each agent keeps its notes in its own file under `.tmp/notes/<layer>-<YYYYMMDD-HHmmss>/`, so they survive when the host shortens the conversation; no output refers to them.
+- `layer_record.py start` stores a version manifest (a hash of every framework file and of every section of its Markdown files) in `.agents/evals/records/manifests/<id>.json` and returns its ID as `framework_ref.manifest`; `layer_record.py changed --since <record_id> --now <manifest ID>` lists the files and sections that changed since that run.
+  A Review lists the rules changed since the Implement run it evaluates, and records no new issue for a decision whose rule has changed since then when the current rule already leads to the right decision.
+
+### Changed
+
+- The Review layer checks the coding checklist again, apart from Business: `code-reviewer` checks each unit of code the diff creates or changes against it, and each item that does not hold is a `CODE-NN` item of a new `Coding checklist` section of the report, not a FIND; a point that makes a QG fail stays a FIND and names the item it also breaks, so no point is both.
+  A CODE item covers one checklist item at one line range, names the rule broken and where it is stated, what the code must hold instead and the owning role, and has the disposition `repair` or `replan`; every `repair` CODE item joins `repair_roles` and is fixed by the repair run, which records it in `review_item_disposition`.
+  The report has a new frontmatter field `coding_checklist` (`PASS`, `FAIL` or `N/A`), independent of `business_verdict`; the report validator requires the `Coding checklist` section and checks that `coding_checklist` is `FAIL` exactly when the section holds a CODE item and that no CODE item sits outside that section.
+  At Implement, an item that does not hold is a coding checklist violation recorded in `coding_checklist`, not a QG FAIL, and `implemented` requires no open violation.
+- The assignment principles fix the parts of every assignment, in order: the role file and row, the questions with their check and stop condition, the inputs with the locations already found, the working rules with the agent's notes file, and the form of the result; confirming a conclusion means checking that its cited sources support it.
+- `process-auditor` screens every conclusion and decision of the run itself, in two levels: each conclusion against its evidence and the ranges it cites, then, only for a suspicion, the range that bears on it, each once; it does not trace a path again, rebuild evidence or rerun commands, and the suspicions the coordinator names do not narrow the screening.
+  At Review, a verification role of the Implement run is evaluated by comparing its QG conclusions with the report's `Business` conclusions.
+- Records are written as `pirl-record/v2`, which requires `framework_ref.manifest`; stored `pirl-record/v1` records stay readable.
+
+### Fixed
+
+- `layer_record.py changed` reports a damaged version manifest as an error instead of stopping with a traceback.
+
+### Security
+
+- `validate_layer_artifact.py` reads inline lists in frontmatter with its own parser instead of `ast.literal_eval`, so no value is evaluated.
+  A list holds scalars only, and an item may be quoted to hold a comma; a nested list, an inline mapping, a missing or trailing comma, or a deeply nested value is reported as an invalid value instead of being accepted or stopping the tool with a traceback.
+
 ## [1.1.0] - 2026-11-02
 
 ### Added

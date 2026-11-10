@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import ast
 import json
 import re
 from collections import deque
@@ -15,7 +14,11 @@ from typing import Any
 PLAN_SCHEMA = "pirl-plan/v1"
 REVIEW_SCHEMA = "pirl-review/v1"
 PLAN_HEADINGS = ("What to do", "How to do it", "Participating roles", "Required quality gates")
-REVIEW_HEADINGS = ("Business", "Evaluations")
+REVIEW_HEADINGS = ("Business", "Coding checklist", "Evaluations")
+# The result of the coding checklist check at Review, kept apart from the Business verdict.
+CODING_CHECKLIST_RESULTS = ("PASS", "FAIL", "N/A")
+CODING_CHECKLIST_SECTION = re.compile(r"(?ms)^## Coding checklist\s*$(.*?)(?=^## |\Z)")
+CODE_ITEM = re.compile(r"(?m)^### CODE-\d{2,}\b")
 # Value lists owned here and imported by layer_record.py, so the two tools cannot drift apart.
 IMPLEMENT_STATUSES = ("implemented", "awaiting_confirmation", "blocked", "failed")
 PLAN_STATUSES = ("planned", *IMPLEMENT_STATUSES)
@@ -51,24 +54,53 @@ def _scalar(raw: str, source: str, number: int) -> Any:
         if value[0] == "'":
             return inner.replace("''", "'")
         return re.sub(r'\\(["\\])', r"\1", inner)
+    if value.startswith("[") and value.endswith("]"):
+        return _inline_list(value, source, number)
     if value.startswith(("[", "{", "'", '"')):
-        try:
-            return ast.literal_eval(value)
-        except (SyntaxError, ValueError) as exc:
-            if value.startswith("[") and value.endswith("]"):
-                inner = value[1:-1].strip()
-                parts = [part.strip() for part in inner.split(",")] if inner else []
-                if all(parts):
-                    return [_scalar(part, source, number) for part in parts]
-            raise LayerArtifactError(f"{source}:{number}: invalid quoted or inline value: {value}") from exc
+        raise LayerArtifactError(f"{source}:{number}: invalid quoted or inline value: {value}")
     try:
         return int(value)
     except ValueError:
         return value
 
 
+# One item of an inline list, then the comma or the end of the list that follows it.
+# Plain text holds no quote, comma or bracket, so a nested collection matches no item.
+_INLINE_ITEM = re.compile(
+    r"""\s*(?P<item>
+        '(?:[^']|'')*'                    # single-quoted, '' escapes a quote
+      | "(?:[^"\\]|\\.)*"                 # double-quoted, \ escapes the next character
+      | [^,'"\[\]{}]*[^,'"\[\]{}\s]       # plain text
+    )\s*(?P<comma>,)?\s*""",
+    re.VERBOSE,
+)
+
+
+def _inline_list(value: str, source: str, number: int) -> list[Any]:
+    """Parse an inline list of scalars such as `[a, 'b, c', 1]`; each item is read as a scalar of its own line.
+
+    No value is evaluated as code: a nested list, an inline mapping, a missing comma or a trailing comma is an
+    invalid value, reported instead of being accepted or stopping the tool with a traceback.
+    """
+
+    inner = value[1:-1]
+    if not inner.strip():
+        return []
+    items: list[Any] = []
+    position = 0
+    while position < len(inner):
+        match = _INLINE_ITEM.match(inner, position)
+        at_end = bool(match) and match.end() == len(inner)
+        # Every item but the last needs a comma after it, and the last needs none: this rejects ['a' 'b'] and [a,].
+        if not match or bool(match["comma"]) == at_end:
+            raise LayerArtifactError(f"{source}:{number}: invalid quoted or inline value: {value}")
+        items.append(_scalar(match["item"], source, number))
+        position = match.end()
+    return items
+
+
 def parse_yaml_subset(text: str, source: str) -> dict[str, Any]:
-    """Parse mappings, scalar lists and inline scalar collections; reject anything else."""
+    """Parse mappings, scalar lists and inline lists of scalars; reject anything else."""
 
     tokens: list[tuple[int, str, int]] = []
     for number, raw_line in enumerate(text.splitlines(), 1):
@@ -360,15 +392,31 @@ def validate_plan_path(path: Path, root: Path) -> list[str]:
 # ---------- Review ----------
 
 
+def _coding_checklist(result: Any, body: str, errors: list[str]) -> None:
+    """The coding checklist result agrees with the CODE items of its own section, so that none is lost or misplaced."""
+
+    if result not in CODING_CHECKLIST_RESULTS:
+        errors.append("coding_checklist must be PASS, FAIL or N/A")
+        return
+    section = CODING_CHECKLIST_SECTION.search(body)
+    has_items = bool(section and CODE_ITEM.search(section.group(1)))
+    if (result == "FAIL") != has_items:
+        errors.append("coding_checklist must be FAIL exactly when the Coding checklist section holds a CODE item")
+    outside = CODING_CHECKLIST_SECTION.sub("", body)
+    if CODE_ITEM.search(outside):
+        errors.append("a CODE item belongs in the Coding checklist section, not among the Business findings")
+
+
 def validate_review_file(path: Path, root: Path) -> list[str]:
     root, path = root.resolve(), path.resolve()
-    errors, metadata, _ = _basic(path, root, "review")
+    errors, metadata, body = _basic(path, root, "review")
     if not metadata:
         return errors
     if metadata.get("status") not in REVIEW_STATUSES:
         errors.append("status must be completed or blocked")
     if metadata.get("business_verdict") not in VERDICTS or metadata.get("verdict") != metadata.get("business_verdict"):
         errors.append("verdict must match business_verdict: PASS, FAIL or BLOCKED")
+    _coding_checklist(metadata.get("coding_checklist"), body, errors)
     round_number = metadata.get("review_round")
     if type(round_number) is not int or round_number < 1:
         errors.append("review_round must be a positive integer")

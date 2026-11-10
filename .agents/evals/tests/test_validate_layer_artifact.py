@@ -13,7 +13,7 @@ EVALS = Path(__file__).resolve().parents[1]
 REPO = EVALS.parents[1]
 sys.path.insert(0, str(EVALS))
 from layer_record import LAYER_USAGES  # noqa: E402
-from validate_layer_artifact import CATALOG, _scalar, load_roles  # noqa: E402
+from validate_layer_artifact import CATALOG, LayerArtifactError, _scalar, load_roles  # noqa: E402
 
 ROLES = """### Role catalog
 
@@ -64,14 +64,24 @@ review_roles: [code-analyst, code-reviewer, business-analyst]
 repair_roles: []
 business_verdict: PASS
 verdict: PASS
+coding_checklist: PASS
 status: completed
 reviewed_at: "2026-09-09T10:00:00+07:00"
 ---
 ## Business
 The selected result satisfies the request.
+## Coding checklist
+Every unit of code the diff changes holds the coding checklist.
 ## Evaluations
 Roles and supporting sources were reviewed.
 """
+CHECKLIST_HOLDS = "holds the coding checklist.\n"
+
+
+def with_code_item(report: str, result: str) -> str:
+    """The report with one CODE item in its Coding checklist section and the given coding_checklist result."""
+
+    return report.replace("coding_checklist: PASS", f"coding_checklist: {result}").replace(CHECKLIST_HOLDS, CHECKLIST_HOLDS + "### CODE-01\n")
 
 
 class HandoffIOTests(unittest.TestCase):
@@ -109,9 +119,35 @@ class HandoffIOTests(unittest.TestCase):
         for invalid in (
             REVIEW.replace("task.md", "missing.md"),
             REVIEW.replace("review_round: 1", "review_round: 2"),
-            REVIEW.replace("verdict: PASS\nstatus", "verdict: FAIL\nstatus"),
+            REVIEW.replace("verdict: PASS\ncoding_checklist", "verdict: FAIL\ncoding_checklist"),
             REVIEW.replace("review_roles: [code-analyst, code-reviewer, business-analyst]", "review_roles: [backend-developer]"),
             REVIEW.replace("repair_roles: []", "repair_roles: [business-analyst]"),
+        ):
+            with self.subTest(invalid=invalid):
+                report.write_text(invalid, encoding="utf-8")
+                code, result = self.check("review", report)
+                self.assertNotEqual(code, 0)
+                self.assertFalse(result["passed"])
+
+    def test_review_keeps_the_coding_checklist_apart_from_business(self):
+        report = self.root / "request_20260909-090000/t01-api/round-01.md"
+        report.parent.mkdir(parents=True)
+        # A Business PASS with a coding checklist FAIL is a valid report: the two results are kept apart.
+        for valid in (REVIEW, with_code_item(REVIEW, "FAIL"), REVIEW.replace("coding_checklist: PASS", "coding_checklist: N/A")):
+            with self.subTest(valid=valid):
+                report.write_text(valid, encoding="utf-8")
+                code, result = self.check("review", report)
+                self.assertEqual(code, 0, result)
+        misplaced = with_code_item(REVIEW, "FAIL").replace("The selected result satisfies the request.\n", "The selected result satisfies the request.\n### CODE-02\n")
+        for invalid in (
+            REVIEW.replace("## Coding checklist\n", ""),
+            REVIEW.replace("coding_checklist: PASS", "coding_checklist: BLOCKED"),
+            # The result and the CODE items must agree, so that no item is reported without a FAIL or lost.
+            REVIEW.replace("coding_checklist: PASS", "coding_checklist: FAIL"),
+            with_code_item(REVIEW, "PASS"),
+            with_code_item(REVIEW, "N/A"),
+            # A CODE item among the Business findings would be read as a FIND.
+            misplaced,
         ):
             with self.subTest(invalid=invalid):
                 report.write_text(invalid, encoding="utf-8")
@@ -139,6 +175,20 @@ class HandoffIOTests(unittest.TestCase):
         self.assertEqual(_scalar('"C:\\Users\\dev"', "plan", 1), "C:\\Users\\dev")
         self.assertEqual(_scalar("'it''s'", "plan", 1), "it's")
         self.assertEqual(_scalar('"say \\"hi\\""', "plan", 1), 'say "hi"')
+
+    def test_inline_lists_hold_scalars_only(self):
+        self.assertEqual(_scalar("[]", "plan", 1), [])
+        self.assertEqual(_scalar("[ ]", "plan", 1), [])
+        self.assertEqual(_scalar("[code-reviewer, <role>, 7, true]", "plan", 1), ["code-reviewer", "<role>", 7, True])
+        self.assertEqual(_scalar("['a, b', \"it's\", 'it''s']", "plan", 1), ["a, b", "it's", "it's"])
+        self.assertEqual(_scalar('["D:\\new-app"]', "plan", 1), ["D:\\new-app"])
+        # Text that looks like code stays text, or is rejected when it holds quotes: no value is ever run.
+        self.assertEqual(_scalar("[os.system(id)]", "plan", 1), ["os.system(id)"])
+        deep = "[" * 2000 + "]" * 2000
+        for invalid in ('[__import__("os")]', "['a' 'b']", "[a,]", "[a,,b]", "[[a]]", "[a, {b: c}]", "['a]", "{a: 1}", "{[1]: 2}", '"a', deep):
+            with self.subTest(invalid=invalid[:20]):
+                with self.assertRaises(LayerArtifactError):
+                    _scalar(invalid, "plan", 1)
 
     def test_target_repo_must_be_an_existing_directory(self):
         outside = tempfile.TemporaryDirectory()

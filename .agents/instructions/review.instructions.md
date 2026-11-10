@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/review.instructions.md"
 metadata:
   id: ".agents/instructions/review"
   kind: "instruction"
-  version: "2.3.1"
+  version: "2.6.1"
   status: "active"
 ---
 
@@ -28,7 +28,7 @@ Who performs each role, including the review agent that performs the roles joini
 
 | Role | Select when | Responsibility at Review | Done when |
 | --- | --- | --- | --- |
-| [`code-reviewer`](../roles/code-reviewer.role.md) | Every round | Conclude each QG that is not a UI QG by tracing the diff from the entrypoint through callers, guards and writers/readers to the final state, against its `Required logic` and REQ; challenge the diff: bugs, regressions, permissions and security, inconsistency, guards/error handling, contracts and boundaries the diff touches, tests that violate FUT | Each such QG has `PASS\|FAIL\|BLOCKED` with the path traced, a counterexample and sources; each suspicion is proven as a FIND, kept as a grounded RISK or BLOCK, or refuted with sources; each RISK and BLOCK names its cause: the implementation, or the Plan, quoting the Plan line that is wrong or missing |
+| [`code-reviewer`](../roles/code-reviewer.role.md) | Every round | Conclude each QG that is not a UI QG by tracing the diff from the entrypoint through callers, guards and writers/readers to the final state, against its `Required logic` and REQ; challenge the diff: bugs, regressions, permissions and security, inconsistency, guards/error handling, contracts and boundaries the diff touches, tests that violate FUT; check each unit of code the diff creates or changes against the coding checklist per the [Coding checklist section](#coding-checklist-check-the-code-against-the-checklist) | Each such QG has `PASS\|FAIL\|BLOCKED` with the path traced, a counterexample and sources; each suspicion is proven as a FIND, kept as a grounded RISK or BLOCK, or refuted with sources; each RISK and BLOCK names its cause: the implementation, or the Plan, quoting the Plan line that is wrong or missing; the `Coding checklist` section has one CODE item for each checklist item that does not hold, or states that every unit holds it |
 | [`code-analyst`](../roles/code-analyst.role.md) | `small` or `medium`: `code-reviewer`'s result has a RISK or a BLOCK caused by the implementation; `large`: every round, after `code-reviewer` | `small`/`medium`: analyze each RISK and BLOCK for its mechanism and reachability (trigger, call path, guards) so `code-reviewer` can decide it; `large`, execution-path check: for each QG conclusion of `code-reviewer`, re-trace the path from the entrypoint through callers, guards and writers/readers to the final state, and whether its counterexample can occur | Each assigned RISK/BLOCK is confirmed, turned into a FIND or refuted, or each `code-reviewer` QG conclusion is confirmed or refuted on that aspect, with sources |
 | [`solution-architect`](../roles/solution-architect.role.md) | `medium`: `code-reviewer`'s result has a RISK or a BLOCK caused by the implementation; `large`: every round, after `code-reviewer` | `medium`: analyze each RISK and BLOCK for the contracts, ownership, task boundaries and dependencies it touches and name its owner; `large`, contract and boundary check: whether each conclusion of `code-reviewer` still holds at the contracts, ownership, task boundaries and dependencies the diff touches (other consumers, shared components, other tasks) | As `code-analyst`, for that aspect |
 | [`business-analyst`](../roles/business-analyst.role.md) | `medium`: `code-reviewer`'s result has a RISK or a BLOCK caused by the implementation; `large`: every round, after `code-reviewer` | `medium`: analyze each RISK and BLOCK against the REQs, the `Required logic` and the user's decisions; `large`, requirement check: whether each QG verdict of `code-reviewer` is true to its REQ, its `Required logic` and the user's decisions, with no self-invented criterion | As `code-analyst`, for that aspect |
@@ -90,13 +90,28 @@ Who performs each role, including the review agent that performs the roles joini
 6. Give instructions by the mechanism to fix, file/symbol, order and the outcome to preserve; instructions cover editing source, documentation or tests under FUT; do not assign builds or running tests outside FUT.
    A FIND within the Plan's scope uses `repair`; if it changes settled behavior, paths or decisions, use `replan`.
    While any `replan` remains, leave `repair_roles` empty and hand off to Plan.
-   If the fix stays within scope, the repair team is exactly the implementation roles accountable for `repair` FINDs and `retry` BLOCKs, in handoff order.
+   If the fix stays within scope, the repair team is exactly the implementation roles accountable for `repair` FINDs, `repair` CODE items of the [Coding checklist section](#coding-checklist-check-the-code-against-the-checklist) and `retry` BLOCKs, in handoff order.
    RISKs are deferred: `Instructions` and `Revisit when` name the task and layer that will handle them or the work the user needs to assign; while there is no owning task, do not write "a later run" or "the next edit of <file>", and instructions for another task to handle name that task.
    `escalate` BLOCKs move to another owner.
    Assign `retry` only when there is a new action/condition; do not open another round for the same blocker.
 7. Record QG `PASS|FAIL|BLOCKED`.
    Business is `FAIL` when a QG has failed or there is a `FUT` FIND; if nothing failed but mandatory grounds are missing, it is `BLOCKED`; otherwise `PASS`.
-   Risks and instruction defects alone do not reverse this conclusion.
+   Risks and instruction defects alone do not reverse this conclusion, and neither do the CODE items of the [Coding checklist section](#coding-checklist-check-the-code-against-the-checklist), which have their own result.
+
+## Coding checklist: check the code against the checklist
+
+This section keeps the coding checklist apart from Business: a CODE item is not a FIND, concludes no QG and does not change `business_verdict`, and every CODE item still has to be fixed.
+
+1. When the diff changes no code, `coding_checklist` is `N/A` and the `Coding checklist` section of the report states it in one sentence.
+2. `code-reviewer` reads the conventions of the target repository as the checklist's [first section](coding-checklist.instructions.md#conventions-of-the-target-repository) says, then checks each unit of code the diff creates or changes against the [coding checklist](coding-checklist.instructions.md), whatever the Implementation Record's `coding_checklist` reports.
+   An item is concluded as the checklist's [opening section](coding-checklist.instructions.md#coding-checklist) says; a violation in code the diff does not touch is not a CODE item.
+3. A point that makes a QG fail is a FIND of the Business section, even when it also breaks a checklist item, and its Cause names that item; a point that breaks a checklist item and no QG is a CODE item.
+   So no point is both a FIND and a CODE item, and no fix is assigned twice.
+4. Each CODE item covers one checklist item at one `path:start-end` range: a range that breaks several items has one CODE item per item, and an item broken at several ranges has one CODE item per range, so that no violation is merged away.
+   Its fields, per the [report format](../../.skills/pirl-review/references/review-format.md), name the item ID, the REQ whose part holds the unit, the range, the rule broken and where it is stated, what the code does, what it must hold instead, the implementation role that owns the unit, instructions limited to that range and that item, and the disposition.
+5. The disposition is `repair` when the fix stays within the Plan's scope, and `replan` when it needs a decision the Plan does not hold (for example a new dependency under item CC-03, or a change to a public contract under item CC-28).
+6. `coding_checklist` is `FAIL` when the section holds a CODE item, otherwise `PASS`, whatever `business_verdict` is: a report can have Business `PASS` and `coding_checklist: FAIL`.
+   The implementation roles that own `repair` CODE items are part of `repair_roles` (step 6 of the [Business section](#business-prove-or-refute-each-suspicion)), and `Next` names the repair run that handles them, also when Business is `PASS`.
 
 ## Evaluations: assessing Implement roles
 
@@ -108,12 +123,20 @@ Review also knows the FINDs that the Implement run missed, so this evaluation ha
    In the result, pick the latest record whose `roles` list contains the Implement roles to evaluate and write it into the Review record's `evaluates`.
    A record that only applies improvements or corrections (`supersedes` set, `roles` containing only `coordinator`) is not the evaluated record; mention it in the EVAL's Evidence field.
    A correction record that carries all the roles is itself the evaluated record.
+   Then list the rules that changed since that run with `python -B .agents/evals/layer_record.py changed --since <record_id> --now <manifest ID>`, where the manifest ID is the one in this run's `framework_ref`, because framework maintenance and the improvements of later runs may have changed the rules since the Implement run.
 2. Create one EVAL for each role in `effective_implementation_roles`, then each verification role of the Plan, in the Implementation Record's order.
    Evaluate against the work, information and instructions actually assigned; do not fail the whole team over one bug.
-   A verification role is evaluated on its QG conclusions: whether its reasoning stands against the source, whether it missed FINDs that Review found, whether it relied on run results instead of reasoning.
+   A verification role is evaluated on its QG conclusions, each compared with the conclusion of the same QG in this report's `Business` section: where they agree, the Implement conclusion stands; where they differ, the sources cited in the report decide which conclusion holds.
+   It is also evaluated on whether it missed FINDs that Review found and whether it relied on run results instead of reasoning; the role that owned the coding checklist check at Implement is evaluated on this report's CODE items against its `coding_checklist` result.
+   The evaluation does not trace a QG again; it screens these conclusions per [Screening every conclusion](self-evaluation.instructions.md#screening-every-conclusion).
 3. Each issue of an Implement role is classified by cause and improved per the [self-evaluation instructions](self-evaluation.instructions.md#issues-and-causes), recorded in the Review record with `record` set to the record in `evaluates`; the issue is attributed to the task and run that produced it per the [Shared snapshots and older records section](layered-task-execution.instructions.md#shared-snapshots-and-older-records) of the router.
    The EVAL records the cause, the `issue_key` and where it was fixed, or that it is pending the user.
-4. Do not invent issues.
+4. Evaluate each decision against the rules at the version the Implement run applied, its `framework_ref`.
+   When the rule that a decision follows or breaks is in a section that `changed` lists, or in a listed file when the rule names no section, also read that rule in its current version: when the current rule already leads to the right decision, the change already covers the case, so the decision needs no new improvement; the EVAL's Evidence states that the rule changed since the Implement run, names the section, and no issue is recorded for it.
+   When the current rule still leads to the wrong decision, the issue is classified as step 3 says; a change that an earlier record made for the same `issue_key` or rule makes it an `ineffective_fix`.
+   When `changed` reports `known: false` (the Implement record names no version manifest, or that manifest is not stored on this machine), the EVAL's Evidence states that the version the Implement run applied could not be compared, and the evaluation uses the current version.
+   A product defect is still a FIND or a BLOCK of the Business section, whatever the version.
+5. Do not invent issues.
    Role or instruction issues do not lower the Business verdict and do not block handing off a delivery that already qualifies; if the report itself is wrong, fix the report before settling it.
 
 ## Report and rounds
@@ -133,7 +156,7 @@ The coordinator and every Review role carry out the [temporary-resource cleanup]
 The rule applies even when Business is FAIL or the Review is blocked; do not claim completion just because the report and validator pass.
 
 `verdict` equals `business_verdict`.
-`status: completed` means the evaluation is complete: Business has a well-grounded conclusion, Evaluations cover the Implement team, the Review record is written, and temporary resources have been cleaned up and checked again under the shared contract.
+`status: completed` means the evaluation is complete: Business has a well-grounded conclusion, the `Coding checklist` section covers every unit of code the diff creates or changes, Evaluations cover the Implement team, the Review record is written, and temporary resources have been cleaned up and checked again under the shared contract.
 A Business FAIL can still be a completed Review.
 Missing input needed for the evaluation uses `status: blocked`.
 
@@ -141,5 +164,5 @@ If the Implementation Record or the implementation run's input is missing, keep 
 A draft that does not meet the contract cannot be used as a source for assigning product repairs.
 Complete it directly on the draft when the input arrives; do not open a round just to fill in missing information.
 
-Report the Business result, the level of evaluation completion, the self-improvement result per the router's reporting section and links to the report/Plan.
+Report the Business result and, apart from it, the coding checklist result with the number of CODE items, the level of evaluation completion, the self-improvement result per the router's reporting section and links to the report/Plan.
 Finish at handoff; do not implement the product, pick the next task or open a new Review round on your own.

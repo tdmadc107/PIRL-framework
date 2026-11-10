@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/layout-verification.instructions.md"
 metadata:
   id: ".agents/instructions/layout-verification"
   kind: "instruction"
-  version: "1.1.3"
+  version: "1.1.4"
   status: "active"
 ---
 
@@ -53,7 +53,7 @@ Who captures, when, and the condition itself stay in that contract.
 - **Role as evidence:** the screenshots and measurements of the checks in the What section are mandatory evidence for the layout part; they accompany, and do not replace, QG reasoning on the source.
   This run does not extend to builds, typechecks, tests outside FUT, a real backend, real devices or releases; those still belong to the user's stage.
   The verification role treats the screenshots as a source when concluding UI QGs and does not run anything itself.
-  It opens only the screenshots it needs to conclude a QG; the measurements are the primary evidence.
+  It opens only the screenshots it needs to conclude a QG, each once per the [working rules](layered-task-execution.instructions.md#working-rules); the measurements are the primary evidence.
   Each failed check is compared, instance by instance, with the same scenario in the state without the diff (an unchanged screen or route): a failure is pre-existing only when the same element fails there for the same measured cause.
   A check that also fails in the state without the diff for another element or another cause does not make the failure pre-existing.
   Only defects caused by the diff are FAIL.

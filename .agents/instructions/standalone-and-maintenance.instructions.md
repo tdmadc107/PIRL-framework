@@ -5,7 +5,7 @@ applyTo: ".agents/**/*,.skills/**/*,AGENTS.md,CONTEXT.md"
 metadata:
   id: ".agents/instructions/standalone-and-maintenance"
   kind: "instruction"
-  version: "1.2.3"
+  version: "1.2.5"
   status: "active"
 ---
 
@@ -84,26 +84,27 @@ bin/
   pirl.mjs                        installer: installs the Hub into a workspace, writes and syncs the host adapters, registers and starts the browser MCP server, updates the Hub
 .agents/
   instructions/
-    layered-task-execution.instructions.md   router: layer boundaries, assignment, shared contracts
+    layered-task-execution.instructions.md   router: layer boundaries, assignment, working rules, shared contracts
     plan.instructions.md                     Plan layer contract
     implement.instructions.md                Implement layer contract
     review.instructions.md                   Review layer contract
     layout-verification.instructions.md      layout verification with mocks, read when a diff changes the UI
+    coding-checklist.instructions.md         coding checklist of the Implement roles, read when a diff changes code
     self-evaluation.instructions.md          issue causes, improvements and the record of a layer run, read by process-auditor
     standalone-and-maintenance.instructions.md   standalone tasks, framework maintenance, structure, role catalog
   roles/          expertise of each role: <role-id>.role.md
   evals/
     validate_layer_artifact.py   Plan/Review validator
-    layer_record.py              self-evaluation record tool
+    layer_record.py              self-evaluation record tool: version manifests, records, rules changed since a run
     tests/                       tests of the tools, the role catalog and the skills
-    records/                     self-evaluation records: <layer>/<YYYY-MM-DD>.jsonl (local, ignored by Git)
+    records/                     self-evaluation records: <layer>/<YYYY-MM-DD>.jsonl, and version manifests: manifests/<id>.json (local, ignored by Git)
 .skills/
   pirl-plan/      Plan skill: SKILL.md, assets/, references/, scripts/
   pirl-implement/ Implement skill: same layout
   pirl-review/    Review skill: same layout
   pirl-standalone/ standalone task skill: SKILL.md only
   pirl-maintain/  framework maintenance skill: SKILL.md only
-.tmp/             temporary output, ignored by Git (layout snapshots, tool logs, an update waiting for its conflicts to be resolved)
+.tmp/             temporary output, ignored by Git (layout snapshots, the notes of a layer run's agents, tool logs, an update waiting for its conflicts to be resolved)
 <plan-set>/       Plan package and its Review reports, created at the Hub root unless the user names another directory (ignored by Git)
 ```
 
@@ -119,16 +120,17 @@ Installed into a workspace, the Hub is the `.pirl/` folder with the tree above, 
 | --- | --- |
 | `AGENTS.md` | Core rules, flow, choosing the kind of work, delegation, target repository, Git |
 | `CONTEXT.md` | How answers, summaries, reports, proposals and syntheses sent to the user are presented |
-| Router | Boundaries between kinds of work, assignment principles, shared contracts (verification by reasoning, functional tests, shared snapshots and older records, when a run self-evaluates and how it reports, cleanup) |
+| Router | Boundaries between kinds of work, assignment principles, the working rules every agent follows, shared contracts (verification by reasoning, functional tests, shared snapshots and older records, when a run self-evaluates and how it reports, cleanup) |
 | Self-evaluation instructions | How issues are classified by cause, how improvements are applied, the record and its fields |
 | Standalone and maintenance instructions | Standalone tasks, framework maintenance and its check commands, this structure, the role catalog, the constraints that keep roles separate from skills |
-| Layer instruction | Each role's responsibilities at the layer, the decisions the layer settles, the content its output must hold and its exit conditions; the Implement contract also holds when layout verification with mocks applies |
+| Layer instruction | Each role's responsibilities at the layer, the decisions the layer settles, the content its output must hold and its exit conditions; the Implement contract also holds when layout verification with mocks applies, and who applies and who checks the coding checklist |
 | Layout verification instructions | How layout is captured and checked with mocks, and how Review reads the result |
+| Coding checklist instructions | The items that the code an Implement run creates or changes must hold, and how the conventions of the target repository are read |
 | Skill | How one layer run, standalone task or framework maintenance task is carried out: when the skill applies, the ordered procedure linking each step to the section that owns it; for a layer also the output format and template and helper scripts |
 | Role file | Shared expertise of one role, identical in every layer |
 | Evals | Checking handoff artifacts, writing and checking records, the tests of the framework tools, the installer and the skills |
 | Installer | Installing the Hub into a workspace, the adapter files each host loads, keeping them in sync with the Hub, the browser MCP server entry in each host's project-level MCP file (created only when absent, never overwritten once the user owns or edited it) and the command that starts that server with its pinned version and without its code-running tool, updating the Hub with a three-way merge of local improvements |
-| Record | History of self-evaluation and improvement for each layer run; appended only through the tool and kept on the local machine |
+| Record | History of self-evaluation and improvement for each layer run, and the version manifest each run applied; appended only through the tool and kept on the local machine |
 
 Each rule lives in exactly one owner; other files point to it instead of copying it.
 
@@ -172,14 +174,14 @@ They only validate handoff inputs and outputs and do not grade the wording; inst
 
 ```powershell
 python -B .agents/evals/validate_layer_artifact.py --kind <plan|review> --path <file or directory>
-python -B .agents/evals/layer_record.py <start|append|check|query> ...
+python -B .agents/evals/layer_record.py <start|append|check|query|changed> ...
 python -B -m unittest discover -s .agents/evals/tests -p "test_*.py"
 node bin/pirl.mjs sync
 node bin/pirl.mjs check
 ```
 
 The first command checks Plan/Review files (schema, required fields, roles, dependencies, time zone) and runs when they are handed off.
-The second writes and checks self-evaluation records as the router describes; `append` runs the same check as `check` after each write, and `check` runs on its own when the tool itself is edited.
+The second stores the version manifest, writes and checks self-evaluation records and lists the rules changed since a run, as the router describes; `append` runs the same check as `check` after each write, and `check` runs on its own when the tool itself is edited.
 The third command runs the tests of the two tools above, of the installer, of the role catalog, of the skills (structure, helper scripts), of the links between framework files, that private outputs stay out of Git and that every tracked file is either framework content or listed as not framework; run it when editing the tools, the installer, the role catalog, a layer's role table, a role file, a skill, `.gitignore`, the headings that other framework files link to, or when adding a top-level path.
 The installer tests need Node and Git and are skipped without them.
 The last two commands apply only to a Hub installed in a workspace and run from the Hub root: `sync` regenerates the adapter files after `AGENTS.md`, `CONTEXT.md` or the name or description of a skill changed, or after a skill was added or removed, and `check` fails while an adapter file is out of date; in the source repository nothing is installed, and `check` says so.

@@ -1,11 +1,11 @@
 ---
 name: "Self-evaluation Instructions"
-description: "How process-auditor classifies the issues of a layer run, applies improvements and writes the run's record. Read in full by process-auditor; read by the coordinator only when it self-evaluates in mode: self."
+description: "How process-auditor screens every conclusion of a layer run, classifies its issues, applies improvements and writes the run's record. Read in full by process-auditor; read by the coordinator only when it self-evaluates in mode: self."
 applyTo: ".agents/instructions/**/*,.skills/**/*,.agents/roles/process-auditor.role.md"
 metadata:
   id: ".agents/instructions/self-evaluation"
   kind: "instruction"
-  version: "1.2.0"
+  version: "1.3.0"
   status: "active"
 ---
 
@@ -14,6 +14,23 @@ metadata:
 This file holds the procedure of the [router's Self-evaluation and improvement section](layered-task-execution.instructions.md#self-evaluation-and-improvement), which owns when a Plan, Implement or Review run self-evaluates, who evaluates and how the result is reported.
 `process-auditor` reads this whole file in every layer run; the coordinator reads it only when it self-evaluates in `mode: self`.
 Standalone tasks and framework maintenance do not apply it.
+
+## Screening every conclusion
+
+`process-auditor` finds the suspicions itself, so the self-evaluation does not depend on what the coordinator suspects.
+It works in two levels and keeps the state of each conclusion and each suspicion in its notes file ([working rules](layered-task-execution.instructions.md#working-rules)), so nothing is screened or settled twice.
+
+1. **Screening, for every conclusion and decision of the run:** each QG conclusion; each FIND, RISK and BLOCK; each conclusion a role returned from a separate agent; each decision of a planning role that the Plan records; the coordinator's decisions (choosing the team, assigning the parts, merging the results); at Review, also each conclusion of the reviewed Implement run's verification roles that the [Evaluations](review.instructions.md#evaluations-assessing-implement-roles) assess.
+   For each one, read the conclusion, its evidence and the ranges it cites, the ranges of one file in one call and each range once; for a UI QG, the measurement ranges that `layout_verification` indexes, and a screenshot only when the point checked shows only in the image.
+   Check it against the completion condition of its role's row in the layer contract and against the rules that govern it.
+   For example, for a QG conclusion: the cited ranges hold what the evidence states; the traced path has every link its row requires (entrypoint, callers, guards, writers/readers, final state); the counterexample is present and can occur within the QG's scope; every clause of the `Required logic` is addressed; no test, build or run result serves as evidence; the conclusion agrees with the other outputs of the run.
+   A point that fails one of these checks is a suspicion; a conclusion that passes them all is screened and is not opened again.
+2. **Settling a suspicion:** read beyond the cited ranges only the range that bears on that suspicion, once, and search only for a symbol or value the suspicion names, within the paths the working rules allow; conclude it as a wrong decision or refute it, and do not examine it again in the run.
+   The suspicions the coordinator names in the assignment are settled the same way.
+
+At both levels, `process-auditor` does not trace a path again from the beginning, rebuild the evidence of a conclusion, run again a command whose result the assignment gives, or set a QG verdict itself.
+A confirmed suspicion is a wrong decision: it is classified per [Issues and causes](#issues-and-causes) and the [improvement threshold](#improvement-threshold), and the defect it left in the output returns to the role that owns that output, per the [router](layered-task-execution.instructions.md#issues-improvements-and-the-record).
+The screening does not look for a defect that shows neither in a conclusion nor in the ranges it cites: finding it would mean producing the conclusion again, which belongs to the role that owns it.
 
 ## Issues and causes
 
@@ -83,7 +100,7 @@ That directory is ignored by Git because records describe the user's projects: t
 | Field | Content |
 | --- | --- |
 | `layer` | `plan`, `implement` or `review` |
-| `framework_ref` | The value `start` returned at the start of the run |
+| `framework_ref` | The value `start` returned at the start of the run, with `manifest`, the ID of the version manifest `start` stored in `.agents/evals/records/manifests/` |
 | `task` | `plan_set`, `task_ids`; Review adds `report_file` |
 | `target_repo` | As in the Plan |
 | `outcome` | `status` (Plan: `ready`, `draft`, `blocked`; Implement: the Implementation Record status; Review: `completed`, `blocked`) and `summary`; Review adds `verdict` |
@@ -101,7 +118,7 @@ A run with no issues writes `issues: []`, `fixes: []` and `audit.result: "clean"
 ```json
 {
   "layer": "plan",
-  "framework_ref": {"commit": "<commit>", "files": {"<path>": "<hash>"}},
+  "framework_ref": {"commit": "<commit>", "files": {"<path>": "<hash>"}, "manifest": "<manifest ID>"},
   "task": {"plan_set": "<plan-set>", "task_ids": ["T01"]},
   "target_repo": "<as in the Plan>",
   "outcome": {"status": "ready", "summary": "<summary>"},
