@@ -1,6 +1,6 @@
 ---
 name: pirl-review
-description: Runs the Review layer of the PIRL framework. Checks one implementation run of a Plan task against the Plan's quality gates by reasoning on the source, without building or running tests, and writes a report with a Business verdict (findings, risks, blockers) and Evaluations of the Implement roles with the framework improvements applied. Use only when the user's own words ask to review the implementation of a named Plan task or to open a new Review round. Do not use to write or implement a Plan, for a general code review outside a Plan or to edit the framework itself.
+description: Runs the Review layer of the PIRL framework. Checks one implementation run of a Plan task against the Plan's quality gates by reasoning on the source, without building or running tests, and writes a report with a Business verdict (findings, risks, blockers), a coding checklist result and Evaluations of the Implement roles with the framework improvements applied. Use only when the user's own words ask to review the implementation of a named Plan task or to open a new Review round. Do not use to write or implement a Plan, for a general code review outside a Plan or to edit the framework itself.
 metadata:
   id: .skills/pirl-review
   kind: skill
@@ -64,7 +64,7 @@ Run the commands from the Hub root.
    python -B .agents/evals/validate_layer_artifact.py --kind review --path <report file>
    ```
 
-8. **Write the record** of the round, with `evaluates` and `task.report_file` set; `append` also checks every stored record:
+8. **Write the record** of the round, with `evaluates` and `task.report_file` set and `outcome.verdict` and `outcome.coding_checklist` copied from the report; `append` also checks every stored record:
 
    ```powershell
    python -B .agents/evals/layer_record.py append --input <JSON file>

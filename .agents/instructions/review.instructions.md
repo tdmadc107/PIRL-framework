@@ -1,6 +1,6 @@
 ---
 name: "Review Layer Instructions"
-description: "Check the Plan's quality gates by reasoning on the source, without relying on builds/tests, and report Business and Evaluations (assessment of the Implement roles, causes of their issues and improvements applied)."
+description: "Check the Plan's quality gates by reasoning on the source, without relying on builds/tests, and report Business, the coding checklist result and Evaluations (assessment of the Implement roles, causes of their issues and improvements applied)."
 applyTo: ".agents/instructions/review.instructions.md"
 metadata:
   id: ".agents/instructions/review"

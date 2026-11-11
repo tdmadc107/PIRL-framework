@@ -14,10 +14,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   In a layer run each agent keeps its notes in its own file under `.tmp/notes/<layer>-<YYYYMMDD-HHmmss>/`, so they survive when the host shortens the conversation; no output refers to them.
 - `layer_record.py start` stores a version manifest (a hash of every framework file and of every section of its Markdown files) in `.agents/evals/records/manifests/<id>.json` and returns its ID as `framework_ref.manifest`; `layer_record.py changed --since <record_id> --now <manifest ID>` lists the files and sections that changed since that run.
   A Review lists the rules changed since the Implement run it evaluates, and records no new issue for a decision whose rule has changed since then when the current rule already leads to the right decision.
-- The Plan settles the two kinds of decision that the coding checklist has Implement hand back: `How to do it` names each dependency, framework, library or abstraction layer a task adds, with the REQ that needs it, and for each change to a stored format, a schema or a public contract it states how existing data and callers keep working, or the migration and the task that carries it out.
+- The Plan settles the decisions that the coding checklist has Implement hand back (items CC-03 and CC-28): `How to do it` names each dependency a task adds that the repository does not have yet, with the REQ that needs it, and for each change to a stored format, a schema or a public contract it states how existing data and callers keep working, or the migration and the task that writes it.
   Such a decision no longer first appears at Review as a `replan` CODE item.
 - A Review record holds `outcome.coding_checklist` (`PASS`, `FAIL` or `N/A`) next to `outcome.verdict`, so `layer_record.py query` shows a report whose Business is `PASS` while CODE items still wait for a repair run.
-- At Implement, the completion condition of the verification role that owns the coding checklist check states what that check returns: that every item that applies holds, or each violation with its item ID, line range, the convention or source contradicted and what the code must hold instead.
+- At Implement, the completion condition of the verification role that owns the coding checklist check covers that check: each unit of code the diff creates or changes has a conclusion against the checklist, returned as the Clean code section says.
 
 ### Changed
 
