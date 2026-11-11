@@ -38,6 +38,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The Review contract and `AGENTS.md` name the three sections of a report (`Business`, `Coding checklist`, `Evaluations`) where they still named two.
 - The assignment principles no longer contradict the Review contract under `large`: a check that a layer contract assigns as a question of its own is carried out to the extent its row states, including a path the row has the role trace again; every other request to confirm a conclusion still only checks that its cited sources support it.
 - The assignment of a verification after a repair has the parts the assignment principles list, so it still carries the working rules; only its inputs are limited to what the repair concerns.
+- The `pirl-implement` and `pirl-review` skills read their inputs together in one step per the working rules, as the `pirl-plan` skill already did.
 - The Review contract no longer asks for an evaluation owner with a cross-check for each Implement record, which gave one question two owners; `process-auditor` re-evaluates the Implement roles, as its row says.
 - The Implement contract no longer holds the sentence "A repair run replaces the reference with the record of that run itself", which named no field.
 - The `Improvement` field of an EVAL in the Review template also names `repository` as a reason for an improvement that waits for the user, as the router allows.

@@ -5,7 +5,7 @@ applyTo: ".agents/**/*,.skills/**/*,AGENTS.md,CONTEXT.md"
 metadata:
   id: ".agents/instructions/standalone-and-maintenance"
   kind: "instruction"
-  version: "1.2.5"
+  version: "1.2.6"
   status: "active"
 ---
 
@@ -121,7 +121,7 @@ Installed into a workspace, the Hub is the `.pirl/` folder with the tree above, 
 | `AGENTS.md` | Core rules, flow, choosing the kind of work, delegation, target repository, Git |
 | `CONTEXT.md` | How answers, summaries, reports, proposals and syntheses sent to the user are presented |
 | Router | Boundaries between kinds of work, assignment principles, the working rules every agent follows, shared contracts (verification by reasoning, functional tests, shared snapshots and older records, when a run self-evaluates and how it reports, cleanup) |
-| Self-evaluation instructions | How issues are classified by cause, how improvements are applied, the record and its fields |
+| Self-evaluation instructions | How every conclusion of a run is screened, how issues are classified by cause, how improvements are applied, the record and its fields |
 | Standalone and maintenance instructions | Standalone tasks, framework maintenance and its check commands, this structure, the role catalog, the constraints that keep roles separate from skills |
 | Layer instruction | Each role's responsibilities at the layer, the decisions the layer settles, the content its output must hold and its exit conditions; the Implement contract also holds when layout verification with mocks applies, and who applies and who checks the coding checklist |
 | Layout verification instructions | How layout is captured and checked with mocks, and how Review reads the result |
