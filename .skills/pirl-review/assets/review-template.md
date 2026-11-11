@@ -105,5 +105,5 @@ implementation_target: "<diff/commit/paths reviewed; volume of the reviewed run>
 | Result | <PASS / FAIL / BLOCKED> |
 | Issue | <the role's grounded wrong decision; or none> |
 | Cause | <instruction / ineffective_fix / input / execution with `issue_key`; or none> |
-| Improvement | <file and section edited, old → new version; or pending the user (safety); or not needed> |
+| Improvement | <file and section edited, old → new version; or pending the user (safety or repository); or not needed> |
 | Evidence | <Implementation Record, Implement record, sources/diff checked> |

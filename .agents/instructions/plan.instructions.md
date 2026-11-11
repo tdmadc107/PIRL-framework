@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/plan.instructions.md"
 metadata:
   id: ".agents/instructions/plan"
   kind: "instruction"
-  version: "2.4.1"
+  version: "2.5.0"
   status: "active"
 ---
 
@@ -128,6 +128,10 @@ Per the [router](layered-task-execution.instructions.md#verification-by-reasonin
 - Processing steps state the change point, the chosen direction, the order that is really needed and the outcome.
   Settle decisions that affect APIs/data/ownership; leave equivalent implementation details for Implement to choose.
   Do not hide a missing decision inside the word "integrate".
+- Settle in the Plan the two kinds of decision that Implement hands back instead of making (items CC-03 and CC-28 of the [coding checklist](coding-checklist.instructions.md)).
+  `How to do it` names each dependency, framework, library or abstraction layer the task adds, with the REQ that needs it and the place in the repository that was read to confirm that nothing there already provides it.
+  For each change to a stored format, a schema or a public contract (API, event, file format), it states how existing data and callers keep working, or the migration and the task that carries it out.
+  A choice among these that changes the result and that no source settles is asked per [Investigating and settling decisions](#investigating-and-settling-decisions).
 - Pick `implementation_roles` and responsibilities by the work, not by the number of layers or directories; pick `verification_roles` per the section above.
   Do not make several roles accountable for the same decision without a merging owner.
 - Re-read using one main scenario and one scenario that could refute the approach.

@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/review.instructions.md"
 metadata:
   id: ".agents/instructions/review"
   kind: "instruction"
-  version: "2.6.1"
+  version: "2.6.2"
   status: "active"
 ---
 
@@ -16,7 +16,7 @@ Reading or updating a Plan/report file does not activate another layer.
 
 This contract owns the decisions and the exit conditions of a Review against a Plan; the run is carried out through the [`pirl-review` skill](../../.skills/pirl-review/SKILL.md), which owns the run procedure, the report template, its presentation rules, its location and the helper script.
 Review must distinguish a wrong product, insufficient evidence and instructions that led an agent to a wrong decision.
-Use exactly the two sections `Business` and `Evaluations`; keep IDs, symbols, role names and paths verbatim, and explain in plain English.
+Use exactly the three sections `Business`, `Coding checklist` and `Evaluations`; keep IDs, symbols, role names and paths verbatim, and explain in plain English.
 
 ## AI Agent roles at the Review layer
 
@@ -33,7 +33,7 @@ Who performs each role, including the review agent that performs the roles joini
 | [`solution-architect`](../roles/solution-architect.role.md) | `medium`: `code-reviewer`'s result has a RISK or a BLOCK caused by the implementation; `large`: every round, after `code-reviewer` | `medium`: analyze each RISK and BLOCK for the contracts, ownership, task boundaries and dependencies it touches and name its owner; `large`, contract and boundary check: whether each conclusion of `code-reviewer` still holds at the contracts, ownership, task boundaries and dependencies the diff touches (other consumers, shared components, other tasks) | As `code-analyst`, for that aspect |
 | [`business-analyst`](../roles/business-analyst.role.md) | `medium`: `code-reviewer`'s result has a RISK or a BLOCK caused by the implementation; `large`: every round, after `code-reviewer` | `medium`: analyze each RISK and BLOCK against the REQs, the `Required logic` and the user's decisions; `large`, requirement check: whether each QG verdict of `code-reviewer` is true to its REQ, its `Required logic` and the user's decisions, with no self-invented criterion | As `code-analyst`, for that aspect |
 | [`ux-designer`](../roles/ux-designer.role.md) | The diff changes the UI, at every `volume` | Read Implement's `layout_verification` and screenshots and conclude the UI QGs against them | Each UI QG has a conclusion with the screenshots and source checked |
-| [`process-auditor`](../roles/process-auditor.role.md) | Every Review round; not recorded in `review_roles` | Re-evaluate the Implement roles (Evaluations section) and self-evaluate the Review run per the [router](layered-task-execution.instructions.md#self-evaluation-and-improvement) | Evaluations cover the Implement team; record written; improvements applied or summarized for the user |
+| [`process-auditor`](../roles/process-auditor.role.md) | Every Review round; not recorded in `review_roles` | Re-evaluate the Implement roles (Evaluations section) and return each EVAL to `code-reviewer`; self-evaluate the Review run per the [router](layered-task-execution.instructions.md#self-evaluation-and-improvement) | Evaluations, written by `code-reviewer`, cover the Implement team; record written; improvements applied or summarized for the user |
 
 - `review_roles` lists the roles that actually ran, in the table's order.
   A role that joins because of a RISK or a BLOCK runs after `code-reviewer` and receives only those items.
@@ -46,7 +46,6 @@ Who performs each role, including the review agent that performs the roles joini
 - Settle disagreements by the source and merge suspicions with the same cause; do not vote.
   Assign each role in `review_roles` per the [assignment principles](layered-task-execution.instructions.md#assignment-principles).
   The report records how each role was performed (by the coordinator, in the review agent, or by the coordinator in place of the review agent with the reason) and the actual level of independence when a role has read the run's drafts or conclusions.
-- For each Implement record, assign one evaluation owner and cross-check when there is a suspicion.
 
 ## Inputs and permissions
 
@@ -116,7 +115,7 @@ This section keeps the coding checklist apart from Business: a CODE item is not 
 ## Evaluations: assessing Implement roles
 
 This section answers: did each role of the reviewed Implement run do its assigned part correctly, and if not, what was the root cause and where was the framework improved.
-The Review's `process-auditor` carries out this section together with the Review run's self-evaluation, per the [router](layered-task-execution.instructions.md#self-evaluation-and-improvement).
+The Review's `process-auditor` carries out this section together with the Review run's self-evaluation, per the [router](layered-task-execution.instructions.md#self-evaluation-and-improvement), and returns each EVAL with its fields to `code-reviewer`, which writes them in the `Evaluations` section of the report.
 Review also knows the FINDs that the Implement run missed, so this evaluation has more evidence than Implement's own self-evaluation.
 
 1. Find the record of the reviewed Implement run with `python -B .agents/evals/layer_record.py query --layer implement --plan-set <plan-set> --task <task-id>`.
@@ -160,7 +159,7 @@ The rule applies even when Business is FAIL or the Review is blocked; do not cla
 A Business FAIL can still be a completed Review.
 Missing input needed for the evaluation uses `status: blocked`.
 
-If the Implementation Record or the implementation run's input is missing, keep a two-part draft with exactly the missing input.
+If the Implementation Record or the implementation run's input is missing, keep a draft that has the report's three sections and states exactly the missing input.
 A draft that does not meet the contract cannot be used as a source for assigning product repairs.
 Complete it directly on the draft when the input arrives; do not open a round just to fill in missing information.
 

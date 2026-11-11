@@ -91,7 +91,7 @@ Each layer runs only when the user's own words ask for that layer, per the [cond
 | --- | --- | --- | --- |
 | Plan | [`pirl-plan`](.skills/pirl-plan/SKILL.md) | Plan files: REQs, approach, roles, quality gates (QG) | [plan.instructions.md](.agents/instructions/plan.instructions.md) |
 | Implement | [`pirl-implement`](.skills/pirl-implement/SKILL.md) | Changed source/docs/tests and an Implementation Record in the Plan file | [implement.instructions.md](.agents/instructions/implement.instructions.md) |
-| Review | [`pirl-review`](.skills/pirl-review/SKILL.md) | A report with `Business` + `Evaluations`, checking the QGs by reasoning on the source | [review.instructions.md](.agents/instructions/review.instructions.md) |
+| Review | [`pirl-review`](.skills/pirl-review/SKILL.md) | A report with `Business`, `Coding checklist` and `Evaluations`, checking the QGs by reasoning on the source | [review.instructions.md](.agents/instructions/review.instructions.md) |
 
 Plan files and Review reports are written where the user says; when the user names no location, they go under the Hub root, per the output format of the matching skill.
 

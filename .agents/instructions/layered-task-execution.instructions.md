@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*"
 metadata:
   id: ".agents/instructions/layered-task-execution"
   kind: "instruction"
-  version: "2.8.0"
+  version: "2.8.1"
   status: "active"
 ---
 
@@ -50,6 +50,7 @@ For all three layers, together with the delegation rules in AGENTS.md:
      An agent that performs several roles in turn (the verification agent at Implement, the review agent at Review) is told to read them only when it reaches that role's part, per the loading rule below.
   2. The questions the role owns, each with the check to perform and the condition at which that check is done, then the questions that other roles own (bullet above).
      A request to confirm or check a conclusion asks whether the sources that conclusion cites support it; it does not ask for the conclusion to be produced again.
+     The exception is a check that a layer contract assigns as a question of its own (bullet above): the role carries it out to the extent its row in that contract states, including a path that the row has it trace again.
   3. The inputs: the REQs and QGs of the part and the excerpt of the Implementation Record or report that concerns them, copied verbatim with their source paths; the snapshot; the locations already found for its questions (for example the callers of a symbol, with paths and line ranges), which it uses instead of searching again; the constraints and the settled direction.
      For `process-auditor`, the inputs are exactly those of [Timing and evaluator](#timing-and-evaluator).
      Do not pass the whole Plan file: the role reads the Plan file only for a section the assignment names as missing.

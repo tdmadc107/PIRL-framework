@@ -116,7 +116,7 @@ class LayerRecordTests(unittest.TestCase):
         self.assertTrue(result["record_id"].startswith("implement-") and result["record_id"].endswith("-T01"))
         self.assertTrue(result["path"].startswith(".agents/evals/records/implement/"))
         [record] = self.stored()
-        self.assertEqual(record["schema"], "pirl-record/v2")
+        self.assertEqual(record["schema"], "pirl-record/v3")
         self.assertEqual(record["outcome"]["summary"], NON_ASCII)
         self.assertIsNotNone(datetime.fromisoformat(record["recorded_at"]).utcoffset())
         code, again = self.append(IMPLEMENT)
@@ -219,7 +219,7 @@ class LayerRecordTests(unittest.TestCase):
             "layer": "review",
             "task": {"plan_set": "sign-in_20261014-090000", "task_ids": ["T01"],
                      "report_file": self.report.relative_to(self.root).as_posix()},
-            "outcome": {"status": "completed", "verdict": "FAIL", "summary": "FIND-01 expired OTP"},
+            "outcome": {"status": "completed", "verdict": "FAIL", "coding_checklist": "PASS", "summary": "FIND-01 expired OTP"},
             "roles": [{"role": "code-reviewer", "mode": "agent", "assignment": "Challenge the diff", "result": "PASS"}],
             "evaluates": second["record_id"],
         }
@@ -245,6 +245,41 @@ class LayerRecordTests(unittest.TestCase):
         self.assertEqual([r["record_id"] for r in by_rule], [r["record_id"] for r in found])
         self.assertEqual(self.run_tool("query", "--issue-key", "no-such-key", "--rule", "no-such-rule")[1], [])
 
+    def test_review_record_holds_the_coding_checklist_result(self):
+        _, first = self.append(IMPLEMENT)
+        review = {
+            **copy.deepcopy(IMPLEMENT),
+            "layer": "review",
+            "task": {"plan_set": "sign-in_20261014-090000", "task_ids": ["T01"],
+                     "report_file": self.report.relative_to(self.root).as_posix()},
+            # Business can pass while CODE items still wait for a repair run; the record keeps both results.
+            "outcome": {"status": "completed", "verdict": "PASS", "coding_checklist": "FAIL", "summary": "CODE-01 waits for a repair run"},
+            "roles": [{"role": "code-reviewer", "mode": "agent", "assignment": "Challenge the diff", "result": "PASS"}],
+            "evaluates": first["record_id"],
+        }
+        review["issues"][0].update(role="code-reviewer", record=first["record_id"], cause="execution")
+        code, result = self.append(review)
+        self.assertEqual(code, 0, result)
+        self.assertEqual(self.run_tool("query", "--layer", "review")[1][0]["outcome"]["coding_checklist"], "FAIL")
+        for value in (None, "BLOCKED"):
+            with self.subTest(coding_checklist=value):
+                broken = copy.deepcopy(review)
+                broken["outcome"]["coding_checklist"] = value
+                code, result = self.append(broken)
+                self.assertNotEqual(code, 0)
+                self.assertIn("outcome.coding_checklist", " ".join(result["errors"]))
+        missing = copy.deepcopy(review)
+        del missing["outcome"]["coding_checklist"]
+        self.assertNotEqual(self.append(missing)[0], 0)
+        # A Review record stored by an earlier version (v2) has no such field and still passes `check`.
+        older = {"schema": "pirl-record/v2", "record_id": "review-20261015-090000-T01",
+                 "recorded_at": datetime.now().astimezone().isoformat(timespec="seconds"), **missing, "framework_ref": self.ref}
+        target = self.root / ".agents/evals/records/review/2026-10-15.jsonl"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(older, ensure_ascii=False) + "\n", encoding="utf-8")
+        code, result = self.run_tool("check")
+        self.assertEqual(code, 0, result)
+
     def test_append_checks_every_stored_record(self):
         code, result = self.append(IMPLEMENT)
         self.assertEqual(code, 0, result)
@@ -257,7 +292,7 @@ class LayerRecordTests(unittest.TestCase):
             "layer": "review",
             "task": {"plan_set": "sign-in_20261014-090000", "task_ids": ["T01"],
                      "report_file": self.report.relative_to(self.root).as_posix()},
-            "outcome": {"status": "completed", "verdict": "FAIL", "summary": "FIND-01 expired OTP"},
+            "outcome": {"status": "completed", "verdict": "FAIL", "coding_checklist": "PASS", "summary": "FIND-01 expired OTP"},
             "roles": [{"role": "code-reviewer", "mode": "agent", "assignment": "Challenge the diff", "result": "PASS"}],
             "evaluates": first["record_id"],
         }

@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-review
   kind: skill
   layer: review
-  version: 1.7.0
+  version: 1.7.1
 ---
 
 # Review
@@ -50,7 +50,7 @@ Run the commands from the Hub root.
    Each role receives only its part ([assignment principles](../../.agents/instructions/layered-task-execution.instructions.md#assignment-principles)).
 5. **Business** ([contract](../../.agents/instructions/review.instructions.md#business-prove-or-refute-each-suspicion)): conclude each QG, keep only grounded FINDs, RISKs and BLOCKs, and write the `Business` section.
    **Coding checklist** ([contract](../../.agents/instructions/review.instructions.md#coding-checklist-check-the-code-against-the-checklist)): check each unit of code the diff creates or changes against the [coding checklist](../../.agents/instructions/coding-checklist.instructions.md), write each item that does not hold as a CODE item and set `coding_checklist`, apart from Business.
-6. **Evaluations and self-evaluation.** `process-auditor`, in a separate agent, evaluates the roles of the reviewed Implement run ([Evaluations](../../.agents/instructions/review.instructions.md#evaluations-assessing-implement-roles)) and the Review run itself ([Self-evaluation and improvement](../../.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)), applies improvements and writes the `Evaluations` section.
+6. **Evaluations and self-evaluation.** `process-auditor`, in a separate agent, evaluates the roles of the reviewed Implement run ([Evaluations](../../.agents/instructions/review.instructions.md#evaluations-assessing-implement-roles)) and the Review run itself ([Self-evaluation and improvement](../../.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)), applies improvements and returns each EVAL to `code-reviewer`, which writes the `Evaluations` section.
    The reviewed record, then the rules changed since its run, are found with:
 
    ```powershell

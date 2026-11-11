@@ -24,15 +24,16 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from validate_layer_artifact import (  # noqa: E402
-    IMPLEMENT_STATUSES, REVIEW_STATUSES, VERDICTS, LayerArtifactError, load_roles, resolve_path,
+    CODING_CHECKLIST_RESULTS, IMPLEMENT_STATUSES, REVIEW_STATUSES, VERDICTS, LayerArtifactError, load_roles, resolve_path,
 )
 
 # Every schema ever written stays readable; bump CURRENT when the record shape changes.
 # v2 adds framework_ref.manifest, the version manifest that `start` stored for the run.
 # A v1 record names no version manifest.
+# v3 adds outcome.coding_checklist to a Review record; a stored v1 or v2 record was written without it.
 SCHEMA_WITHOUT_MANIFEST = "pirl-record/v1"
-CURRENT_SCHEMA = "pirl-record/v2"
-READABLE_SCHEMAS = (SCHEMA_WITHOUT_MANIFEST, CURRENT_SCHEMA)
+CURRENT_SCHEMA = "pirl-record/v3"
+READABLE_SCHEMAS = (SCHEMA_WITHOUT_MANIFEST, "pirl-record/v2", CURRENT_SCHEMA)
 RECORDS = ".agents/evals/records"
 # Version manifests of the framework versions that runs applied, one file per version: <id>.json, written by `start`.
 MANIFESTS = RECORDS + "/manifests"
@@ -174,6 +175,8 @@ def validate_record(record: dict[str, Any], others: list[dict[str, Any]], root: 
         errors.append(f"outcome.status: expected one of {', '.join(OUTCOMES[layer])} for layer {layer}")
     if layer == "review" and outcome.get("verdict") not in VERDICTS:
         errors.append("outcome.verdict: expected PASS, FAIL or BLOCKED for a Review record")
+    if layer == "review" and record.get("schema") == CURRENT_SCHEMA and outcome.get("coding_checklist") not in CODING_CHECKLIST_RESULTS:
+        errors.append("outcome.coding_checklist: expected PASS, FAIL or N/A for a Review record")
     _text(outcome.get("summary"), "outcome.summary", errors)
 
     def check_role(name: Any, label: str, usages: set[str] | None) -> None:
