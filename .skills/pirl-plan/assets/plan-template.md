@@ -22,7 +22,7 @@ verification_roles: [<verification-role>]
 - REQ-01 | Source: <Request or file/symbol read> | Requirement: <Business behavior to achieve>
 - Scope: <Work to be done; write exclusions only when needed to avoid misunderstanding>.
 - Allowed paths: `<specific paths of source, documentation and tests under FUT, if any>`.
-- Standalone task outcome: <Output that can be accepted while later/parallel tasks are not yet implemented>.
+- Independent outcome: <Output that can be accepted while later/parallel tasks are not yet implemented>.
   <If the specification has build/test/release goals: one line saying they belong to the user's build/test/release stage>.
 
 ## How to do it

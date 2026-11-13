@@ -3,17 +3,21 @@
 Every notable change to PIRL is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.2.0] - 2026-11-11
 
 ### Added
 
 - A coding checklist for the Implement layer (`.agents/instructions/coding-checklist.instructions.md`), restating the heuristics of *Clean Code* for every language and repository: 30 items on the conventions of the target repository, names, functions, clarity and comments, correctness and error handling, tests under FUT, and additions per implementation role.
   Before writing code, each implementation role reads the conventions of the target repository (its context documentation, the configuration of its formatters and linters, read and not run, and existing units of the same kind), then answers every item that applies to each unit it creates or changes as part of its self-challenge.
-  One verification role owns the check of the diff against the checklist (`code-reviewer`, otherwise the first of `code-analyst` and `ux-designer` in the Plan), and each item that does not hold is a FAIL with the item ID and the line range, under the same two-repair limit as a QG FAIL; the Implementation Record has a new `coding_checklist` field.
+  One verification role owns the check of the diff against the checklist (`code-reviewer`, otherwise the first of `code-analyst` and `ux-designer` in the Plan), and each item that does not hold is a coding checklist violation with the item ID and the line range, fixed under the same two-repair limit as a QG FAIL; the Implementation Record has a new `coding_checklist` field.
 - The router has a "Working rules" section that every assignment copies verbatim, because a delegated agent does not read the router: each framework file and fixed input is read once per run, each image is opened once and what it shows is noted, a search covers the paths already known and searches the whole repository only for what is not yet located, tool calls that do not need each other's result go in one step (calls on the same browser page or file stay in order), and consecutive commands run in one shell call that stops at the first failure.
   In a layer run each agent keeps its notes in its own file under `.tmp/notes/<layer>-<YYYYMMDD-HHmmss>/`, so they survive when the host shortens the conversation; no output refers to them.
 - `layer_record.py start` stores a version manifest (a hash of every framework file and of every section of its Markdown files) in `.agents/evals/records/manifests/<id>.json` and returns its ID as `framework_ref.manifest`; `layer_record.py changed --since <record_id> --now <manifest ID>` lists the files and sections that changed since that run.
   A Review lists the rules changed since the Implement run it evaluates, and records no new issue for a decision whose rule has changed since then when the current rule already leads to the right decision.
+- The Plan settles the decisions that the coding checklist has Implement hand back (items CC-03 and CC-28): `How to do it` names each dependency a task adds that the repository does not have yet, with the REQ that needs it, and for each change to a stored format, a schema or a public contract it states how existing data and callers keep working, or the migration and the task that writes it.
+  Such a decision no longer first appears at Review as a `replan` CODE item.
+- A Review record holds `outcome.coding_checklist` (`PASS`, `FAIL` or `N/A`) next to `outcome.verdict`, so `layer_record.py query` shows a report whose Business is `PASS` while CODE items still wait for a repair run.
+- At Implement, the completion condition of the verification role that owns the coding checklist check covers that check: each unit of code the diff creates or changes has a conclusion against the checklist, returned as the Clean code section says.
 
 ### Changed
 
@@ -24,11 +28,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The assignment principles fix the parts of every assignment, in order: the role file and row, the questions with their check and stop condition, the inputs with the locations already found, the working rules with the agent's notes file, and the form of the result; confirming a conclusion means checking that its cited sources support it.
 - `process-auditor` screens every conclusion and decision of the run itself, in two levels: each conclusion against its evidence and the ranges it cites, then, only for a suspicion, the range that bears on it, each once; it does not trace a path again, rebuild evidence or rerun commands, and the suspicions the coordinator names do not narrow the screening.
   At Review, a verification role of the Implement run is evaluated by comparing its QG conclusions with the report's `Business` conclusions.
-- Records are written as `pirl-record/v2`, which requires `framework_ref.manifest`; stored `pirl-record/v1` records stay readable.
+- Records are written as `pirl-record/v3`: `pirl-record/v2` added the required `framework_ref.manifest`, and v3 adds the required `outcome.coding_checklist` of a Review record; stored `pirl-record/v1` and `pirl-record/v2` records stay readable.
+  The tool of an earlier version rejects a `pirl-record/v3` record, so a Hub that holds one is not moved back to that version.
+- At Review, `process-auditor` returns each EVAL to `code-reviewer`, which writes the `Evaluations` section of the report; `process-auditor` still applies the framework improvements and edits no report itself, as its role file says.
+- The `pirl-review` skill names the fields its record copies from the report (`outcome.verdict` and `outcome.coding_checklist`).
+- The summaries of a Review report in the Review contract and the `pirl-review` skill mention the coding checklist result, and the owner table says the self-evaluation instructions also own how every conclusion of a run is screened.
+- The Plan template labels the outcome a task can be accepted on as `Independent outcome` instead of `Standalone task outcome`, so "standalone task" keeps one meaning: work assigned outside a Plan.
 
 ### Fixed
 
 - `layer_record.py changed` reports a damaged version manifest as an error instead of stopping with a traceback.
+- The Review contract and `AGENTS.md` name the three sections of a report (`Business`, `Coding checklist`, `Evaluations`) where they still named two.
+- The assignment principles no longer contradict the Review contract under `large`: a check that a layer contract assigns as a question of its own is carried out to the extent its row states, including a path the row has the role trace again; every other request to confirm a conclusion still only checks that its cited sources support it.
+- The assignment of a verification after a repair has the parts the assignment principles list, so it still carries the working rules; only its inputs are limited to what the repair concerns.
+- The `pirl-implement` and `pirl-review` skills read their inputs together in one step per the working rules, as the `pirl-plan` skill already did.
+- The Review contract no longer asks for an evaluation owner with a cross-check for each Implement record, which gave one question two owners; `process-auditor` re-evaluates the Implement roles, as its row says.
+- The Implement contract no longer holds the sentence "A repair run replaces the reference with the record of that run itself", which named no field.
+- The `Improvement` field of an EVAL in the Review template also names `repository` as a reason for an improvement that waits for the user, as the router allows.
 
 ### Security
 
@@ -124,6 +140,7 @@ First release on npm.
 - Line endings are compared as LF, so a CRLF checkout on Windows is not reported as a change.
 - The README is a short landing page; the details live in `AGENTS.md`, the router and the skills.
 
+[1.2.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.2.0
 [1.1.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.1.0
 [1.0.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.0.0
 [0.2.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v0.2.0

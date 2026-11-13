@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*,.agents/roles/process-auditor.r
 metadata:
   id: ".agents/instructions/self-evaluation"
   kind: "instruction"
-  version: "1.3.0"
+  version: "1.4.0"
   status: "active"
 ---
 
@@ -103,7 +103,7 @@ That directory is ignored by Git because records describe the user's projects: t
 | `framework_ref` | The value `start` returned at the start of the run, with `manifest`, the ID of the version manifest `start` stored in `.agents/evals/records/manifests/` |
 | `task` | `plan_set`, `task_ids`; Review adds `report_file` |
 | `target_repo` | As in the Plan |
-| `outcome` | `status` (Plan: `ready`, `draft`, `blocked`; Implement: the Implementation Record status; Review: `completed`, `blocked`) and `summary`; Review adds `verdict` |
+| `outcome` | `status` (Plan: `ready`, `draft`, `blocked`; Implement: the Implementation Record status; Review: `completed`, `blocked`) and `summary`; Review adds `verdict` and `coding_checklist` (`PASS`, `FAIL` or `N/A`), each copied from the report's frontmatter, so the record shows a report whose Business is `PASS` while CODE items still wait for a repair run |
 | `roles` | Each participating role: `role`, `mode`, `assignment`, `result` (`PASS`, `FAIL`, `BLOCKED`) |
 | `audit` | `role: process-auditor`, `mode`, `result` (`clean` or `issues`) |
 | `issues` | Each issue: `id` (`ISSUE-NN`), `issue_key`, `role`, `record` (null; or the record in `evaluates` when the issue belongs to the re-evaluated run), `cause`, `decision`, `rule`, `evidence`, `prior_fix` (`<record_id>#FIX-NN`, only for `ineffective_fix`) |
@@ -113,7 +113,7 @@ That directory is ignored by Git because records describe the user's projects: t
 
 A complete record for a Plan run, as the input of `append`.
 Values in `<...>` are placeholders; `framework_ref` is the object `start` returned, copied as is.
-A run with no issues writes `issues: []`, `fixes: []` and `audit.result: "clean"`; a Review record also has `task.report_file` and `outcome.verdict`.
+A run with no issues writes `issues: []`, `fixes: []` and `audit.result: "clean"`; a Review record also has `task.report_file`, `outcome.verdict` and `outcome.coding_checklist`.
 
 ```json
 {
