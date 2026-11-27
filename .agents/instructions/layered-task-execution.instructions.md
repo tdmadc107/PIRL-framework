@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*"
 metadata:
   id: ".agents/instructions/layered-task-execution"
   kind: "instruction"
-  version: "2.8.1"
+  version: "2.8.2"
   status: "active"
 ---
 
@@ -212,7 +212,7 @@ Output issues (product source, Plan, report) are also returned to the owning rol
 The run's final response has a "Self-improvement" section: the `record_id`, then for each applied improvement the issue, cause, file and section edited, old → new version, and a summary of the change; or a single sentence "no issue meets the improvement threshold".
 In `mode: self`, the `record_id` is the maintenance record that supersedes the self-evaluation record.
 An improvement pending the user for reason `safety` is described in the "Self-improvement" section, and the decision about it is one point of "Needs confirmation" per the [Self-evaluation when `mode: self`](self-evaluation.instructions.md#self-evaluation-when-mode-self) section.
-An improvement pending for reason `repository` is described in the "Self-improvement" section and offered as one point of "Proposals" ([CONTEXT.md](../../CONTEXT.md#5-closing-block-needs-confirmation-and-proposals)): the user assigns it as a standalone task in the target repository.
+An improvement pending for reason `repository` is described in the "Self-improvement" section, and whether the user assigns it as a standalone task in the target repository is one point of "Needs confirmation" ([CONTEXT.md](../../CONTEXT.md#5-closing-block-needs-confirmation)).
 
 ## Cleaning up temporary resources before handoff
 

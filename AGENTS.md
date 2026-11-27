@@ -18,7 +18,7 @@ The file structure, the owner of each rule and the role catalog are described in
 
 Always apply the [core rules](#core-rules) on safety, scope and evidence, even when no layer is opened.
 
-Read [CONTEXT.md](CONTEXT.md) before the first answer of each session and apply it to every answer, summary, report and proposal sent to the user, even when no layer is opened.
+Read [CONTEXT.md](CONTEXT.md) before the first answer of each session and apply it to every reply sent to the user, even when no layer is opened.
 
 # Core rules
 
@@ -57,13 +57,13 @@ A change that would loosen a safety rule is not applied: the run records it as p
 
 - Keep work bounded to the user request, the selected layer, the target repository's own context documentation, and the repositories the user authorized.
 - Prefer existing repository patterns over new abstractions unless evidence justifies a change.
-- Before important edits, inspect the relevant source and workspace state: build/package config, the entrypoint or route involved, related domain types, and nearby tests or their absence.
-- Do not silently switch layers, repositories, roles, or delivery modes; state the handoff when another owner is needed.
-- Keep assumptions, deferred work, and genuine blockers explicit.
+- Before editing, inspect the relevant source and workspace state: build/package config, the entrypoint or route involved, related domain types, and nearby tests or their absence.
+- Do not switch layers, repositories, roles or delivery modes on your own; when the request needs another kind of work, that is a point of "Needs confirmation".
+- Keep assumptions, unfinished parts of the requested work and genuine blockers explicit.
 
 ## Evidence
 
-Support important claims with at least one of:
+Support each claim that a conclusion or decision rests on with at least one of:
 
 - file path and symbol;
 - command and summarized result;
@@ -80,7 +80,7 @@ When recording evidence:
 - Back every claim about what the user said, was asked, answered, confirmed or delegated with a source: their message, a Plan, a record or a report.
   When none is found, write that it was not asked or not found; never fill the gap from assumption or from the user's silence.
 - Record the exact command, working directory, status, and relevant output for verification claims.
-- Treat failed or unavailable evidence honestly; include the blocker and next falsification step.
+- Treat failed or unavailable evidence honestly; state the blocker and the check that would settle the claim.
 
 # Workflow
 
@@ -107,13 +107,14 @@ This authorization covers only improvements that touch no safety rule; improveme
    When the user names roles, keep the list and its order; do not ask again about what is already given.
 2. Investigate the sources to resolve information that can be found, including what the user has already said: the decisions they made (confirmations, delegated choices, refusals) live in Plans, Implementation Records, records and reports; the host's session history is only a fallback source when the host keeps it.
    Ask only about missing decisions that change the result, the scope or the permission to act, and do not ask again about something already answered; stop the part that depends on that decision and continue the independent parts that have enough basis.
+   Each such question is one point of ["Needs confirmation"](CONTEXT.md#5-closing-block-needs-confirmation), with its problem and proposed solution.
    A run that acts on the user's answer quotes that answer in its own output (the record's `summary`, the Implementation Record) so later runs can find it without the session history.
 3. If the user only asks for an explanation or an investigation, return a conclusion within that scope; do not turn the question into a handoff package.
    When the request is product delivery, choose the right layer below; do not switch layers just because the current part is done.
 4. A layer opens only when the user's own words ask for the work that layer produces (creating a Plan, implementing a Plan, a review).
    Agreeing to, choosing or confirming an answer to a question the Agent wrote opens only the layer named in the user's words, or the layer the question asked about on its own (one confirmation point asks one decision, and a point about opening a layer names one layer).
    An approved proposal covering several layers settles the direction: a layer that appears only in the Agent's text is not opened, and if the user's words name no layer, ask one question about the first layer.
-   When the requested layer is done, stop and ask separately about the next layer.
+   When the requested layer is done, stop; the reply neither asks about nor proposes the next layer, since a finished layer is no problem to decide.
 
 No slash command, activation token or exact keyword is needed.
 "Create a Plan for this request" is the Plan layer; "Implement Plan T01" is the Implement layer; "Review the implementation of Plan T01" is the Review layer.

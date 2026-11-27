@@ -3,6 +3,25 @@
 Every notable change to PIRL is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-11-27
+
+### Changed
+
+- A reply ends with at most one closing block, "Needs confirmation"; the separate "Proposals" block is gone (`CONTEXT.md`).
+  Each point states its problem in one sentence that reads without the body, asks one decision, proposes the solution and says what stays stopped or at risk while it is not answered.
+  A reply with no point waiting on the user has no closing block, and nothing takes its place.
+- A proposal exists only as the solution to a point of "Needs confirmation", unless the user asks for proposals; replies no longer list next steps, further improvements or ideas that solve no problem they raise.
+- A proposed solution removes the cause of its problem without lowering quality: it holds the core rules, the contract of the work in progress, the coding checklist when it changes code and the conventions of the target repository.
+  It never hides a symptom, weakens a check to get a pass, drops behavior, data or a requirement the user did not ask to drop, loosens a safety rule or adds work beyond the problem; the recommended one is the complete fix with the smallest change that follows the existing patterns.
+- A problem is raised only when evidence backs it and it harms the requested work, the user, the data or the product.
+- Defects, issues and gaps found at Plan or Implement that the task does not handle, and improvements a self-evaluation finds for a target repository's context documentation, are points of "Needs confirmation" with a proposed solution instead of points of "Proposals".
+- A finished layer no longer asks about or proposes the next layer; the next layer still opens only when the user's own words ask for it (`AGENTS.md`).
+- `AGENTS.md` makes every question to the user a point of "Needs confirmation" and replaces wording that agents read too loosely: the source is inspected before every edit, not only "important" ones; every claim a conclusion or decision rests on needs evidence; "deferred work" became the unfinished parts of the requested work; a request that needs another kind of work is a point of "Needs confirmation" instead of a "handoff" statement; a failed check names the check that would settle the claim instead of a "falsification step".
+
+### Fixed
+
+- `CONTEXT.md` had a reply refer back to a point "by section number", which a reply does not have; it now refers by heading or point number.
+
 ## [1.2.0] - 2026-11-11
 
 ### Added
@@ -140,6 +159,7 @@ First release on npm.
 - Line endings are compared as LF, so a CRLF checkout on Windows is not reported as a change.
 - The README is a short landing page; the details live in `AGENTS.md`, the router and the skills.
 
+[1.2.1]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.2.1
 [1.2.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.2.0
 [1.1.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.1.0
 [1.0.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.0.0
