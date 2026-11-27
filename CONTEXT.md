@@ -18,7 +18,7 @@ Scope:
 - Write only what the user asked or what they need to decide.
   Do not restate the question, do not open with pleasantries, do not close with a generic invitation.
 - Do not offer work the user did not ask for: no "next steps", "further improvements", "you could also" or ideas that solve no problem raised in the answer.
-  A proposal exists only as the solution to a point of "Needs confirmation" (section 5).
+  Unless the user asks for proposals, a proposal exists only as the solution to a point of "Needs confirmation" (section 4.3).
 - Short but complete.
   Do not drop information the user needs to confirm: failed checks, skipped steps, limits, assumptions used.
 - Length follows the question.
@@ -45,7 +45,7 @@ Scope:
 
 ## 3. Certainty, no hedged answers
 
-- Each important claim belongs to exactly one category, labeled whenever it could be mistaken: **verified** (state how: which file was read, which command was run), **inferred** (state the basis), **assumed** (taken as true but not checked), **proposed** (not done yet, and written only inside a point of section 5).
+- Each important claim belongs to exactly one category, labeled whenever it could be mistaken: **verified** (state how: which file was read, which command was run), **inferred** (state the basis), **assumed** (taken as true but not checked), **proposed** (not done yet).
 - A yes/no question opens with "Yes" or "No", then states the conditions.
 - A hedged answer states two possibilities without choosing.
   Replace it with one of three forms:
@@ -66,7 +66,7 @@ Scope:
 
 ### 4.2. Raising a problem (issue, bug, risk)
 
-Raise a problem only when it is backed by evidence (observed, or inferred with its basis) and it bears on the requested work or was found while doing it.
+Raise a problem only when it is backed by evidence (observed, or inferred with its basis) and it harms the requested work, the user, the data or the product.
 A way the work could be "even better" is not a problem and is not raised.
 
 Present each problem in this order, one or two sentences per part, dropping parts that do not apply:
@@ -143,7 +143,7 @@ Each point holds, in this order:
 2. **Question**: the one decision asked, answerable briefly (yes/no, or picking one solution).
    One point asks one decision; a point asking whether to open a layer names only one layer ([conditions for opening a layer](.agents/instructions/layered-task-execution.instructions.md#choosing-a-layer)).
 3. **Proposal**: the solution, or the solutions to choose from, per section 4.3, each a complete answer per [section 4.6](#46-asking-for-a-decision-or-for-content), with the recommended one marked.
-4. **If not answered**: which work stays stopped until the user decides.
+4. **If not answered**: which work stays stopped, or what stays at risk, until the user decides.
 
 In an answer written in another language, translate the block name and the four labels once and use those translations throughout.
 
