@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*,.agents/roles/process-auditor.r
 metadata:
   id: ".agents/instructions/self-evaluation"
   kind: "instruction"
-  version: "1.4.0"
+  version: "1.4.1"
   status: "active"
 ---
 
@@ -84,7 +84,7 @@ Improvements that touch no safety rule do not need the user's confirmation ([AGE
 It then writes a new record whose `supersedes` points to the self-evaluation record, with empty `issues` and `fixes`, and a `summary` stating each `issue_key`, the file and section edited, old → new version, the check commands run and a reference to the authorization in `AGENTS.md`.
 The final response reports this in the "Self-improvement" section, without asking.
 
-An improvement that touches a safety rule (loosening, narrowing, removing or working around it) is not applied: the record states `pending_user` with reason `safety`; the final response states the issue, cause, rule, the concrete change and the evidence of that improvement in the "Self-improvement" section, and the user's decision (apply, skip, or re-evaluate with a separate agent) is one point in "Needs confirmation" ([CONTEXT.md](../../CONTEXT.md#5-closing-block-needs-confirmation-and-proposals)); no other separate section is opened for that decision.
+An improvement that touches a safety rule (loosening, narrowing, removing or working around it) is not applied: the record states `pending_user` with reason `safety`; the final response states the issue, cause, rule, the concrete change and the evidence of that improvement in the "Self-improvement" section, and the user's decision (apply, skip, or re-evaluate with a separate agent) is one point in "Needs confirmation" ([CONTEXT.md](../../CONTEXT.md#5-closing-block-needs-confirmation)); no other separate section is opened for that decision.
 The run that carries out that choice writes a new record whose `supersedes` points to the old record.
 
 ## Record

@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/plan.instructions.md"
 metadata:
   id: ".agents/instructions/plan"
   kind: "instruction"
-  version: "2.5.0"
+  version: "2.5.1"
   status: "active"
 ---
 
@@ -203,8 +203,8 @@ When the requested outcome cannot be reached correctly without handling one of t
   Its record has `plan_set: null` and `task_ids: []` ([Record](self-evaluation.instructions.md#record)).
 - State clearly whether the Plan has all decisions or still has unsettled parts, its path (or that no file was written) and the self-improvement result per the router's reporting section.
   Do not call a draft with insufficient input ready for Implement.
-- The final reply answers the [Clean Plan](#clean-plan) questions, one short answer each, with the warnings of question 2 in its body and each point still waiting on the user as one point of "Needs confirmation" ([CONTEXT.md](../../CONTEXT.md#5-closing-block-needs-confirmation-and-proposals)).
+- The final reply answers the [Clean Plan](#clean-plan) questions, one short answer each, with the warnings of question 2 in its body and each point still waiting on the user as one point of "Needs confirmation" ([CONTEXT.md](../../CONTEXT.md#5-closing-block-needs-confirmation)).
   A `blocked` run answers questions 1 and 2.
-  Each defect, issue or gap found while planning and left to the user is presented per [Raising a problem](../../CONTEXT.md#42-raising-a-problem-issue-bug-risk) and offered as one point of "Proposals".
+  Each defect, issue or gap found while planning and left to the user is presented per [Raising a problem](../../CONTEXT.md#42-raising-a-problem-issue-bug-risk) and is one point of "Needs confirmation" with the solution proposed for it.
 - Do not edit product source at Plan.
   Finish and hand off the specific files to the corresponding Implement instruction; do not start the next task on your own.
