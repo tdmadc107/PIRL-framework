@@ -72,7 +72,7 @@
                 "name": "Is it only a code review tool?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. Review is one of three layers. Plan sets the requirements and quality gates, Implement carries out one Plan, and Review checks the result against that Plan."
+                  "text": "No. Review is one of three layers. Plan sets the requirements and quality gates. Implement carries out one Plan. Review checks the result against that Plan."
                 }
               },
               {
@@ -112,7 +112,7 @@
                 "name": "Does it cost anything or need an API key?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. PIRL is free under the MIT license. It calls no model and needs no API key: your agent runs it with the model you already chose."
+                  "text": "No. PIRL is free under the MIT license. It calls no model and needs no API key. Your coding agent runs it with the model you already chose."
                 }
               },
               {
@@ -423,8 +423,8 @@ Framework files changed since install or update: none</span></pre>
       <!-- HOW -->
       <section id="how">
         <div class="wrap">
-          <div class="sec-head tint-salmon"><h2>How PIRL works</h2><span class="hint">3 layers + audit</span></div>
-          <div class="flow" role="img" aria-label="Flow diagram: Plan, then Implement, then Review, then the audit">
+          <div class="sec-head tint-salmon"><h2>How PIRL works</h2><span class="hint">3 layers + self-evaluation</span></div>
+          <div class="flow" role="img" aria-label="Flow diagram: Plan, then Implement, then Review, then self-evaluation">
             <div class="rc">
               <div class="rc-title"><span class="fstep">Layer 1</span></div>
               <div class="rc-body tint-sage">
@@ -437,7 +437,7 @@ Framework files changed since install or update: none</span></pre>
               <div class="rc-title"><span class="fstep">Layer 2</span></div>
               <div class="rc-body tint-peach">
                 <svg class="ficon" width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M14 12L6 20l8 8M26 12l8 8-8 8" stroke="#000" stroke-width="3" stroke-linecap="square"/></svg>
-                <span class="fname">Implement</span><span class="fone">One Plan at a time; a sub-agent checks the quality gates</span>
+                <span class="fname">Implement</span><span class="fone">One Plan at a time, checked by a sub-agent against its quality gates</span>
               </div>
             </div>
             <div class="flow-arr" aria-hidden="true">→</div>
@@ -453,7 +453,7 @@ Framework files changed since install or update: none</span></pre>
               <div class="rc-title"><span class="fstep">After each layer</span></div>
               <div class="rc-body tint-steel">
                 <svg class="ficon" width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M6 10h28M6 20h28M6 30h28" stroke="#000" stroke-width="2"/><circle cx="12" cy="10" r="3" fill="#fcc20f" stroke="#000"/><circle cx="22" cy="20" r="3" fill="#fcc20f" stroke="#000"/><circle cx="16" cy="30" r="3" fill="#fcc20f" stroke="#000"/></svg>
-                <span class="fname">Audit</span><span class="fone">Each role is evaluated and the run is recorded</span>
+                <span class="fname">Self-evaluation</span><span class="fone">Each role is evaluated and the run is recorded</span>
               </div>
             </div>
           </div>
@@ -508,7 +508,7 @@ Framework files changed since install or update: none</span></pre>
               </div>
             </div>
           </div>
-          <div class="team-foot"><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>process-auditor</span><span>runs after every layer in its own sub-agent: it evaluates each role, fixes the cause in PIRL's own instructions when an issue meets its improvement threshold, and writes a record.</span></div>
+          <div class="team-foot"><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>process-auditor</span><span>runs after every layer in its own sub-agent. It evaluates each role, fixes the cause in PIRL's own instructions when an issue meets its improvement threshold, and writes a record.</span></div>
           <div class="legend"><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>role</span><span>runs in a sub-agent, so no role checks its own work</span><span>·</span><span>Each Plan picks the smallest team with the expertise the task needs.</span></div>
         </div>
       </section>
@@ -584,7 +584,7 @@ Framework files changed since install or update: none</span></pre>
           </div>
           <ul class="notes">
             <li><b>Your own files —</b> in a file you already own, PIRL writes only between <code>&lt;!-- pirl:begin --&gt;</code> and <code>&lt;!-- pirl:end --&gt;</code>. It never writes to <code>CLAUDE.md</code>.</li>
-            <li><b>Browser MCP server —</b> for layout checks, a new install registers a browser MCP server in the project MCP file of each coding agent that has one. It needs Node, npm and a browser. GitHub Copilot has no such file: register <code>node .pirl/bin/pirl.mjs mcp</code> as an MCP server yourself. Skip it with <code>--no-mcp</code>.</li>
+            <li><b>Browser MCP server —</b> for layout checks, a new install registers a browser MCP server in the project-level MCP file of each coding agent that has one. It needs Node, npm and a browser. GitHub Copilot has no such file. Register <code>node .pirl/bin/pirl.mjs mcp</code> as an MCP server yourself. Skip it with <code>--no-mcp</code>.</li>
             <li><b>In a script or CI —</b> name the hosts: <code>npx pirl-framework init --host claude,codex</code>.</li>
           </ul>
         </div>
@@ -656,7 +656,7 @@ Framework files changed since install or update: none</span></pre>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>Is it only a code review tool?</h3></div>
-              <div class="rc-body tint-sky"><p>No. Review is one of three layers. Plan sets the requirements and quality gates, Implement carries out one Plan, and Review checks the result against that Plan.</p></div>
+              <div class="rc-body tint-sky"><p>No. Review is one of three layers. Plan sets the requirements and quality gates. Implement carries out one Plan. Review checks the result against that Plan.</p></div>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>Can I use it for work that does not need a Plan?</h3></div>
@@ -676,7 +676,7 @@ Framework files changed since install or update: none</span></pre>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>Does it cost anything or need an API key?</h3></div>
-              <div class="rc-body tint-salmon"><p>No. PIRL is free under the MIT license. It calls no model and needs no API key: your agent runs it with the model you already chose.</p></div>
+              <div class="rc-body tint-salmon"><p>No. PIRL is free under the MIT license. It calls no model and needs no API key. Your coding agent runs it with the model you already chose.</p></div>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>Does it commit, push or deploy for me?</h3></div>
