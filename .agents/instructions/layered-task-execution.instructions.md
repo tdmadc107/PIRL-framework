@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*"
 metadata:
   id: ".agents/instructions/layered-task-execution"
   kind: "instruction"
-  version: "2.8.2"
+  version: "2.8.3"
   status: "active"
 ---
 
@@ -106,6 +106,7 @@ A host without a mechanism to create agents does not block the work: the coordin
 This rule applies to the Plan → Implement → Review chain of development work.
 Work in the chain covers implementing product source code (with accompanying documentation in the target repository), creating/updating the repository's context documentation, and writing, updating and running functional tests under the [FUT rule](#functional-tests-fut-rule) when a REQ/specification needs them.
 Building, running the application/database/browser for acceptance, measuring performance or load, running tests outside FUT, building new harnesses or verification scripts, deploying and releasing belong to the user's build/test/release stage, outside the task lifecycle: that stage produces no evidence for the framework and hands no results back to the task.
+Making a file that only running the application or a browser, or a tool that records, renders or encodes media, can produce (for example a screen recording, a screenshot or a rendered image that the product ships) is work of that stage too, even when the request asks for the file as part of the product: no task produces it, the Plan requests it from the user as content per the [Plan contract](plan.instructions.md#investigating-and-settling-decisions), which the user supplies or assigns as a standalone task, and the task only references it at the path a REQ settles, with QGs that conclude on the source that references it, never on properties measured from the file.
 Defects the user sees there are sent as an independent fix request, which is a new task.
 The only exception is [layout verification with mocks](layout-verification.instructions.md) during an Implement run.
 
@@ -130,7 +131,7 @@ Per layer:
 - Review does not build and does not create or run tests or mocks; it does not open a FIND/RISK/BLOCK because of missing tests, not having built/run, or red/green tests.
   Each conclusion is proven or refuted by reasoning on the source; tests in the diff that violate FUT are a defect to fix under the Review contract.
   For a diff that changes the UI, Review reads Implement's screenshots and layout verification summary per the [layout verification instructions](layout-verification.instructions.md).
-- No layer asks the user for build/test/release results, measurements, screenshots or operational data for a task to be `implemented`, PASS or closed.
+- No layer asks the user for build/test/release results, measurements, screenshots or operational data as evidence for a task to be `implemented`, PASS or closed; a file the product ships that only that stage can make is content, requested per the paragraph on such files above.
   Do not put them in `Authorization condition`, `Next allowed owner/layer`, a confirmation checkpoint, `awaiting_confirmation` or the task's open-items list; do not hold a task or report waiting for them.
   A task ends when its own QGs have been concluded by reasoning.
   Layout screenshots produced by the Implement run itself per the [layout verification instructions](layout-verification.instructions.md) are not data supplied by the user.
