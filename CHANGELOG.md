@@ -10,6 +10,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `landing/`, the landing page published at https://pirl.pages.dev/ and the files its site serves (not-found page, preview image, icons, web manifest, `robots.txt`, `sitemap.xml`), moved here from `pirl-sdk`, which is no longer developed.
   It is not published in the npm package, and the tests list its files among the tracked files that are not framework content.
 
+### Changed
+
+- The landing page now describes this package instead of the paid pirl-sdk download: installing with `npx pirl-framework`, the supported agents and the files written for them, example requests, the commands and a FAQ.
+  The prices, the Gumroad and Agensi links, the ZIP contents and the review statistics from earlier runs are gone.
+
 ## [1.2.1] - 2026-11-27
 
 ### Changed
