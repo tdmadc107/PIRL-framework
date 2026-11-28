@@ -88,7 +88,7 @@
                 "name": "How is it different from prompting the agent yourself?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "The Plan sets quality gates before any code is written, and no role verifies its own output. The review runs in a session that did not write the code, and every conclusion cites its source. When evidence is missing, the verdict is BLOCKED, not a guessed PASS."
+                  "text": "The Plan sets quality gates before any code is written. No role verifies its own output. The review runs in a session that did not write the code. Every conclusion cites its source. When evidence is missing, the verdict is BLOCKED, not a guessed PASS."
                 }
               },
               {
@@ -96,7 +96,7 @@
                 "name": "Which AI coding agents does it work with?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Claude Code, GitHub Copilot, Codex CLI, Cursor, Gemini CLI and Antigravity. The installer writes the instruction and skill files that each of them reads."
+                  "text": "PIRL works with Claude Code, GitHub Copilot, Codex CLI, Cursor, Gemini CLI and Antigravity. The installer writes the instruction and skill files that each of them reads."
                 }
               },
               {
@@ -104,7 +104,7 @@
                 "name": "What do I need to run it?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Node.js 18 or newer for the installer, Python 3.9 or newer for the validator, the record tool and the skill scripts, and a local Git repository. The browser MCP server used for layout checks also needs npm and a browser."
+                  "text": "You need Node.js 18 or newer for the installer, Python 3.9 or newer for the validator, the record tool and the skill scripts, and a local Git repository. The browser MCP server used for layout checks also needs npm and a browser."
                 }
               },
               {
@@ -120,7 +120,7 @@
                 "name": "Does it commit, push or deploy for me?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. PIRL never commits, pushes or deploys unless you ask, and it keeps your uncommitted changes. Plans, Review reports and records stay out of Git."
+                  "text": "No. PIRL never commits, pushes or deploys unless you ask. It keeps your uncommitted changes. Plans, Review reports and records stay out of Git."
                 }
               },
               {
@@ -128,7 +128,7 @@
                 "name": "How do I update or remove it?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Run npx pirl-framework@latest update to update .pirl/ and keep your local improvements. Run npx pirl-framework remove --host <list> to remove a host's adapter files, and delete .pirl/ to uninstall."
+                  "text": "Run npx pirl-framework@latest update to update .pirl/ and keep your local improvements. Run npx pirl-framework remove --host <list> to remove a host's adapter files. Delete .pirl/ to uninstall."
                 }
               }
             ]
@@ -184,7 +184,6 @@
       h1 .q { color: var(--red); }
       h1 .kicker { display: block; font-family: var(--ui); font-weight: 700; font-size: 13px; line-height: 1.35; margin-bottom: 12px; }
       .hero p.lede { font-size: 17px; margin: 0 0 22px; max-width: 30em; }
-
 
       /* verdict stamps — seal style */
       .stamp { display: inline-block; font-family: var(--display); font-weight: 900; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; padding: 4px 12px; border: 3px double currentColor; transform: rotate(-2deg); background: var(--canvas); }
@@ -257,7 +256,6 @@
       .step-body { padding: 14px; flex: 1; text-align: center; }
       .step-body .sicon { display: block; margin: 0 auto 10px; }
       .step-body .sone { font-size: 13px; display: block; }
-      .step-body code { font-family: var(--code); font-size: 12.5px; }
 
       /* WHO — one line */
       .who-line { border: 1px solid var(--ink); background: var(--lime); padding: 18px 20px; font-size: 16px; text-align: center; }
@@ -323,8 +321,7 @@
       .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: 13px; align-items: center; }
 
       /* TREE — files a real install writes */
-      .install-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 24px; align-items: start; }
-      @media (max-width: 900px) { .install-grid { grid-template-columns: 1fr; } }
+      .tree { max-width: 520px; margin-top: 22px; }
       .folderwin-body .note { font-family: var(--body); font-style: italic; font-size: 13px; }
       .folderwin-foot { border-top: 1px solid var(--ink); padding: 6px 12px; font-size: 12px; font-style: italic; }
 
@@ -348,7 +345,7 @@
       .notes { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
       .notes li { border: 1px solid var(--ink); background: var(--canvas); padding: 10px 14px; font-size: 15px; }
       .notes li b { font-family: var(--ui); font-size: 12px; text-transform: uppercase; }
-      .tbl th code { background: transparent; border: 0; color: #fff; padding: 0; text-transform: none; }
+      .tbl th code { background: transparent; border: 0; color: #fff; padding: 0; }
       .sub { font-family: var(--ui); font-weight: 700; font-size: 13px; text-transform: uppercase; margin: 26px 0 10px; }
     </style>
   </head>
@@ -376,7 +373,7 @@
           <div>
             <span class="status-line">Free · MIT license · on npm</span>
             <h1><span class="kicker">PIRL Framework — a Plan · Implement · Review workflow for AI coding agents</span>AI writes your code in minutes. <span class="q">Who plans, verifies and reviews it?</span></h1>
-            <p class="lede">PIRL makes the coding agent you already use plan the work, implement it and then review it in a separate session. It is a set of instruction files installed into your repository: it calls no model and needs no API key.</p>
+            <p class="lede">PIRL makes the coding agent you already use plan the work, implement it and then review it in a separate session. It is a set of instruction files installed into your repository. It calls no model and needs no API key.</p>
             <div class="cmd-row">
               <span class="cmd"><code>npx pirl-framework</code><button type="button" class="copy" data-copy="npx pirl-framework" aria-label="Copy the install command">Copy</button></span>
               <a class="btn" href="https://www.npmjs.com/package/pirl-framework" target="_blank" rel="noopener">See it on npm</a>
@@ -392,7 +389,7 @@
 Hosts: claude, cursor
 Browser MCP server registered in project files: yes (--no-mcp stops it)
 Framework files changed since install or update: none</span></pre>
-            <div class="term-foot">Real output of pirl-framework 1.2.1 in a new Git repository; only the repository path is shortened to ~/shop-api.</div>
+            <div class="term-foot">Real output of pirl-framework 1.2.1 in a new Git repository. Only the repository path is shortened to ~/shop-api.</div>
           </div>
         </div>
       </div>
@@ -407,7 +404,7 @@ Framework files changed since install or update: none</span></pre>
               <div class="rc-body tint-salmon">
                 <div class="vs-flow"><span class="node">Prompt</span><span class="arr">→</span><span class="node">Agent codes</span><span class="arr">→</span><span class="node">Agent checks</span><span class="loop">↺ same agent</span></div>
                 <div class="vs-result"><span class="bubble">“Looks good.”</span><span>— no plan, no gates, no record</span></div>
-                <p class="vs-caption">Nothing defines “done”, and the coding agent that wrote the code is the one that checks it.</p>
+                <p class="vs-caption">Nothing defines “done”. The coding agent that wrote the code is the one that checks it.</p>
               </div>
             </div>
             <div class="vs-badge" aria-hidden="true">VS</div>
@@ -416,7 +413,7 @@ Framework files changed since install or update: none</span></pre>
               <div class="rc-body tint-lime">
                 <div class="vs-flow"><span class="node">Plan</span><span class="arr">→</span><span class="node">Implement</span><span class="arr">→</span><span class="node">Review</span></div>
                 <div class="vs-result"><span class="stamp pass">PASS</span><span class="stamp fail">FAIL</span><span class="stamp blocked">BLOCKED</span></div>
-                <p class="vs-caption">Quality gates are set before the code. A sub-agent verifies the work. A new session reviews it, and every conclusion cites its source.</p>
+                <p class="vs-caption">Quality gates are set before the code. A sub-agent verifies the work. A new session reviews it. Every conclusion cites its source.</p>
               </div>
             </div>
           </div>
@@ -426,8 +423,8 @@ Framework files changed since install or update: none</span></pre>
       <!-- HOW -->
       <section id="how">
         <div class="wrap">
-          <div class="sec-head tint-salmon"><h2>How PIRL works</h2><span class="hint">3 layers + self-evaluation</span></div>
-          <div class="flow" role="img" aria-label="Flow diagram: Plan, then Implement, then Review, then self-evaluation">
+          <div class="sec-head tint-salmon"><h2>How PIRL works</h2><span class="hint">3 layers + audit</span></div>
+          <div class="flow" role="img" aria-label="Flow diagram: Plan, then Implement, then Review, then the audit">
             <div class="rc">
               <div class="rc-title"><span class="fstep">Layer 1</span></div>
               <div class="rc-body tint-sage">
@@ -549,11 +546,11 @@ Framework files changed since install or update: none</span></pre>
               <div class="step-head"><span class="step-num">4</span><h3>Restart</h3></div>
               <div class="step-body tint-periwinkle">
                 <svg class="sicon" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true"><circle cx="22" cy="22" r="15" fill="#fff" stroke="#000" stroke-width="2"/><path d="M18 15l12 7-12 7z" fill="#e91d2a" stroke="#000" stroke-width="1.5"/></svg>
-                <span class="sone">Restart your coding agent at the repository root and approve the browser server if it asks</span>
+                <span class="sone">Restart your coding agent at the repository root and approve the browser MCP server if it asks</span>
               </div>
             </div>
           </div>
-          <div class="install-grid" style="margin-top:22px">
+          <div class="tree">
             <div class="folderwin" aria-label="Files written by the installer for Claude Code and Cursor">
               <div class="folderwin-head"><span><b>~/shop-api</b></span><span>--host claude,cursor</span></div>
               <div class="folderwin-body">
@@ -564,16 +561,11 @@ Framework files changed since install or update: none</span></pre>
                 <span class="dir">.cursor/</span><br />
                 ├─ rules/pirl.mdc<br />
                 ├─ skills/pirl-*/ <span class="cnt">5</span><br />
-                └─ mcp.json <span class="note">browser server</span><br />
-                .mcp.json <span class="note">browser server for Claude Code</span>
+                └─ mcp.json <span class="note">browser MCP server</span><br />
+                .mcp.json <span class="note">browser MCP server for Claude Code</span>
               </div>
               <div class="folderwin-foot">The files a real install wrote for two coding agents. The 5 skills: plan, implement, review, standalone, maintain.</div>
             </div>
-            <ul class="notes" style="margin-top:0">
-              <li><b>In a script or CI —</b> name the hosts: <code>npx pirl-framework init --host claude,codex</code>.</li>
-              <li><b>Your own files —</b> in a file you already own, PIRL writes only between <code>&lt;!-- pirl:begin --&gt;</code> and <code>&lt;!-- pirl:end --&gt;</code>, and it never writes to <code>CLAUDE.md</code>.</li>
-              <li><b>Browser server —</b> for layout checks, a new install registers a browser MCP server in the project MCP file of each coding agent that has one. It needs Node, npm and a browser. GitHub Copilot has no such file: register <code>node .pirl/bin/pirl.mjs mcp</code> as an MCP server yourself. Skip it with <code>--no-mcp</code>.</li>
-            </ul>
           </div>
 
           <p class="sub">Supported coding agents and the adapter files PIRL writes for them</p>
@@ -590,6 +582,11 @@ Framework files changed since install or update: none</span></pre>
               </tbody>
             </table>
           </div>
+          <ul class="notes">
+            <li><b>Your own files —</b> in a file you already own, PIRL writes only between <code>&lt;!-- pirl:begin --&gt;</code> and <code>&lt;!-- pirl:end --&gt;</code>. It never writes to <code>CLAUDE.md</code>.</li>
+            <li><b>Browser MCP server —</b> for layout checks, a new install registers a browser MCP server in the project MCP file of each coding agent that has one. It needs Node, npm and a browser. GitHub Copilot has no such file: register <code>node .pirl/bin/pirl.mjs mcp</code> as an MCP server yourself. Skip it with <code>--no-mcp</code>.</li>
+            <li><b>In a script or CI —</b> name the hosts: <code>npx pirl-framework init --host claude,codex</code>.</li>
+          </ul>
         </div>
       </section>
 
@@ -626,7 +623,7 @@ Framework files changed since install or update: none</span></pre>
             <table class="tbl">
               <thead><tr><th>Command</th><th>What it does</th></tr></thead>
               <tbody>
-                <tr><td><code>npx pirl-framework</code></td><td>Installs PIRL. Once it is installed, shows its status and offers to add, update or remove hosts.</td></tr>
+                <tr><td><code>npx pirl-framework</code></td><td>Installs PIRL. Once it is installed, shows its status and offers to add hosts, update PIRL or remove hosts.</td></tr>
                 <tr><td><code>npx pirl-framework@latest update</code></td><td>Updates <code>.pirl/</code> and keeps your local improvements. On a conflict it changes nothing until you resolve it and run <code>update --continue</code>.</td></tr>
                 <tr><td><code>npx pirl-framework remove --host &lt;list&gt;</code></td><td>Removes those hosts' adapter files. Delete <code>.pirl/</code> to uninstall.</td></tr>
                 <tr><td><code>node .pirl/bin/pirl.mjs sync</code></td><td>Regenerates the adapter files after <code>.pirl/</code> changed.</td></tr>
@@ -634,7 +631,7 @@ Framework files changed since install or update: none</span></pre>
             </table>
           </div>
           <ul class="notes">
-            <li><b>Options —</b> <code>--host &lt;list&gt;</code>, <code>--yes</code>, <code>--dir &lt;folder&gt;</code>, <code>--force</code> (overwrite adapter files edited by hand), <code>--mcp</code> / <code>--no-mcp</code> (register or stop registering the browser server), <code>--help</code>.</li>
+            <li><b>Options —</b> <code>--host &lt;list&gt;</code>, <code>--yes</code>, <code>--dir &lt;folder&gt;</code>, <code>--force</code> (overwrite adapter files edited by hand), <code>--mcp</code> / <code>--no-mcp</code> (register or stop registering the browser MCP server), <code>--help</code>.</li>
           </ul>
         </div>
       </section>
@@ -667,15 +664,15 @@ Framework files changed since install or update: none</span></pre>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>How is it different from prompting the agent yourself?</h3></div>
-              <div class="rc-body tint-lime"><p>The Plan sets quality gates before any code is written, and no role verifies its own output. The review runs in a session that did not write the code, and every conclusion cites its source. When evidence is missing, the verdict is BLOCKED, not a guessed PASS.</p></div>
+              <div class="rc-body tint-lime"><p>The Plan sets quality gates before any code is written. No role verifies its own output. The review runs in a session that did not write the code. Every conclusion cites its source. When evidence is missing, the verdict is BLOCKED, not a guessed PASS.</p></div>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>Which AI coding agents does it work with?</h3></div>
-              <div class="rc-body tint-steel"><p>Claude Code, GitHub Copilot, Codex CLI, Cursor, Gemini CLI and Antigravity. The installer writes the instruction and skill files that each of them reads.</p></div>
+              <div class="rc-body tint-steel"><p>PIRL works with Claude Code, GitHub Copilot, Codex CLI, Cursor, Gemini CLI and Antigravity. The installer writes the instruction and skill files that each of them reads.</p></div>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>What do I need to run it?</h3></div>
-              <div class="rc-body tint-periwinkle"><p>Node.js 18 or newer for the installer, Python 3.9 or newer for the validator, the record tool and the skill scripts, and a local Git repository. The browser MCP server used for layout checks also needs npm and a browser.</p></div>
+              <div class="rc-body tint-periwinkle"><p>You need Node.js 18 or newer for the installer, Python 3.9 or newer for the validator, the record tool and the skill scripts, and a local Git repository. The browser MCP server used for layout checks also needs npm and a browser.</p></div>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>Does it cost anything or need an API key?</h3></div>
@@ -683,11 +680,11 @@ Framework files changed since install or update: none</span></pre>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>Does it commit, push or deploy for me?</h3></div>
-              <div class="rc-body tint-olive"><p>No. PIRL never commits, pushes or deploys unless you ask, and it keeps your uncommitted changes. Plans, Review reports and records stay out of Git.</p></div>
+              <div class="rc-body tint-olive"><p>No. PIRL never commits, pushes or deploys unless you ask. It keeps your uncommitted changes. Plans, Review reports and records stay out of Git.</p></div>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>How do I update or remove it?</h3></div>
-              <div class="rc-body tint-sage"><p>Run <code>npx pirl-framework@latest update</code> to update <code>.pirl/</code> and keep your local improvements. Run <code>npx pirl-framework remove --host &lt;list&gt;</code> to remove a host's adapter files, and delete <code>.pirl/</code> to uninstall.</p></div>
+              <div class="rc-body tint-sage"><p>Run <code>npx pirl-framework@latest update</code> to update <code>.pirl/</code> and keep your local improvements. Run <code>npx pirl-framework remove --host &lt;list&gt;</code> to remove a host's adapter files. Delete <code>.pirl/</code> to uninstall.</p></div>
             </div>
           </div>
         </div>
