@@ -104,7 +104,7 @@
                 "name": "What do I need to run it?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "You need Node.js 18 or newer for the installer, Python 3.9 or newer for the validator, the record tool and the skill scripts, and a local Git repository. The browser MCP server used for layout checks also needs npm and a browser."
+                  "text": "You need Node.js 18 or newer for the installer, Python 3.9 or newer for the validator, the record tool and the skill scripts, and a local Git repository. The browser MCP server used for layout verification also needs npm and a browser."
                 }
               },
               {
@@ -335,6 +335,23 @@
       .copy-note { font-size: 13px; font-style: italic; min-height: 1em; }
       .notes code, .tbl code, .step-body code, .faq code { font-family: var(--code); font-size: 12.5px; background: rgba(255,255,255,.7); border: 1px solid var(--ink); padding: 0 4px; }
 
+      /* RUN — excerpts of the real Plan, Implement and Review run of this page */
+      .run-intro, .run-outro { font-size: 16px; margin: 0 0 18px; max-width: 46em; }
+      .run-outro { margin: 18px 0 0; }
+      .run-steps { display: grid; gap: 20px; }
+      .video { margin: 0 0 26px; border: 1px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); background: var(--ink); }
+      .video video { display: block; width: 100%; height: auto; }
+      .video figcaption { background: var(--canvas); border-top: 1px solid var(--ink); padding: 6px 12px; font-size: 13px; font-style: italic; }
+      .run-step { display: grid; grid-template-columns: .7fr 1.3fr; gap: 20px; align-items: start; }
+      @media (max-width: 860px) { .run-step { grid-template-columns: 1fr; } }
+      .run-left { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+      .run-left p { margin: 0; font-size: 15px; }
+      .session { font-family: var(--ui); font-weight: 700; font-size: 11px; text-transform: uppercase; border: 1px solid var(--ink); background: var(--yellow); padding: 3px 8px; }
+      .doc { border: 1px solid var(--ink); background: var(--canvas); box-shadow: 4px 4px 0 var(--ink); min-width: 0; }
+      .doc-head { background: var(--ink); color: #fff; font-family: var(--code); font-size: 12px; padding: 7px 10px; word-break: break-all; }
+      .doc-head b { color: var(--yellow); font-family: var(--ui); font-size: 10px; text-transform: uppercase; display: block; margin-bottom: 2px; }
+      .doc-body { margin: 0; padding: 12px 14px; font-family: var(--code); font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+
       /* TABLES */
       .tbl-wrap { border: 1px solid var(--ink); background: var(--canvas); overflow-x: auto; }
       .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -357,6 +374,7 @@
         <a class="brand" href="#top"><b>PIRL Framework</b><span>MIT</span></a>
         <nav class="links">
           <a class="navlink" href="#how">How it works</a>
+          <a class="navlink" href="#example">Real run</a>
           <a class="navlink" href="#install">Install</a>
           <a class="navlink" href="#use">Use</a>
           <a class="navlink" href="#commands">Commands</a>
@@ -371,7 +389,7 @@
       <div class="hero">
         <div class="wrap hero-grid">
           <div>
-            <span class="status-line">Free · MIT license · on npm</span>
+            <span class="status-line">A free MIT package on npm</span>
             <h1><span class="kicker">PIRL Framework — a Plan · Implement · Review workflow for AI coding agents</span>AI writes your code in minutes. <span class="q">Who plans, verifies and reviews it?</span></h1>
             <p class="lede">PIRL makes the coding agent you already use plan the work, implement it and then review it in a separate session. It is a set of instruction files installed into your repository. It calls no model and needs no API key.</p>
             <div class="cmd-row">
@@ -403,13 +421,13 @@ Framework files changed since install or update: none</span></pre>
               <div class="rc-title"><h3>One prompt, one agent</h3><span class="stamp grey">“Looks good”</span></div>
               <div class="rc-body tint-salmon">
                 <div class="vs-flow"><span class="node">Prompt</span><span class="arr">→</span><span class="node">Agent codes</span><span class="arr">→</span><span class="node">Agent checks</span><span class="loop">↺ same agent</span></div>
-                <div class="vs-result"><span class="bubble">“Looks good.”</span><span>— no plan, no gates, no record</span></div>
+                <div class="vs-result"><span class="bubble">“Looks good.”</span><span>— no plan, no quality gates, no record</span></div>
                 <p class="vs-caption">Nothing defines “done”. The coding agent that wrote the code is the one that checks it.</p>
               </div>
             </div>
             <div class="vs-badge" aria-hidden="true">VS</div>
             <div class="rc">
-              <div class="rc-title"><h3>With PIRL</h3><span class="stamp fail">Can say FAIL</span></div>
+              <div class="rc-title"><h3>With PIRL</h3><span class="stamp fail">A possible FAIL</span></div>
               <div class="rc-body tint-lime">
                 <div class="vs-flow"><span class="node">Plan</span><span class="arr">→</span><span class="node">Implement</span><span class="arr">→</span><span class="node">Review</span></div>
                 <div class="vs-result"><span class="stamp pass">PASS</span><span class="stamp fail">FAIL</span><span class="stamp blocked">BLOCKED</span></div>
@@ -445,25 +463,25 @@ Framework files changed since install or update: none</span></pre>
               <div class="rc-title"><span class="fstep">Layer 3</span></div>
               <div class="rc-body tint-periwinkle">
                 <svg class="ficon" width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="17" cy="17" r="10" fill="#fff" stroke="#000" stroke-width="2"/><path d="M25 25l9 9" stroke="#000" stroke-width="3"/></svg>
-                <span class="fname">Review</span><span class="fone">In a new session that did not write the code</span>
+                <span class="fname">Review</span><span class="fone">A new session that did not write the code</span>
               </div>
             </div>
             <div class="flow-arr" aria-hidden="true">→</div>
             <div class="rc">
-              <div class="rc-title"><span class="fstep">After each layer</span></div>
+              <div class="rc-title"><span class="fstep">End of each layer</span></div>
               <div class="rc-body tint-steel">
                 <svg class="ficon" width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M6 10h28M6 20h28M6 30h28" stroke="#000" stroke-width="2"/><circle cx="12" cy="10" r="3" fill="#fcc20f" stroke="#000"/><circle cx="22" cy="20" r="3" fill="#fcc20f" stroke="#000"/><circle cx="16" cy="30" r="3" fill="#fcc20f" stroke="#000"/></svg>
-                <span class="fname">Self-evaluation</span><span class="fone">Each role is evaluated and the run is recorded</span>
+                <span class="fname">Self-evaluation</span><span class="fone">An evaluation of each role and a record of the run</span>
               </div>
             </div>
           </div>
           <div class="stamps-row">
             <span class="slabel">Review can say:</span>
             <span class="stamp pass">✓ Pass</span><span class="stamp fail">✕ Fail</span><span class="stamp blocked">■ Blocked</span>
-            <span class="snote">Missing evidence → BLOCKED, never a guessed PASS.</span>
+            <span class="snote">Missing evidence gives BLOCKED, never a guessed PASS.</span>
           </div>
           <div class="stamps-row">
-            <span class="slabel">After every layer:</span>
+            <span class="slabel">Self-evaluation:</span>
             <span class="snote">The process-auditor role evaluates each role, fixes the cause in PIRL's own instructions when an issue meets its improvement threshold, writes a record and tells you what it changed.</span>
           </div>
           <div class="stamps-row">
@@ -471,7 +489,7 @@ Framework files changed since install or update: none</span></pre>
             <span class="snote">Each layer runs only when you ask for it. A finished layer does not start the next one.</span>
           </div>
           <div class="stamps-row">
-            <span class="slabel">Outside a Plan:</span>
+            <span class="slabel">Work outside a Plan:</span>
             <span class="snote">Standalone tasks — documentation, an investigation or a small fix you assign directly — are done within the scope you set, checked by the coding agent and reported under the same core rules.</span>
           </div>
         </div>
@@ -483,7 +501,7 @@ Framework files changed since install or update: none</span></pre>
           <div class="sec-head tint-peach"><h2>Your coding agent becomes a team</h2><span class="hint">9 roles</span></div>
           <div class="team">
             <div class="rc">
-              <div class="rc-title"><h3>Plan</h3><span class="stamp grey">before code</span></div>
+              <div class="rc-title"><h3>Plan</h3><span class="stamp grey">No code yet</span></div>
               <div class="rc-body tint-sage">
                 <span class="grp">Settle what to build</span>
                 <span class="chips"><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>business-analyst</span><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>solution-architect</span><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>code-analyst</span><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>ux-designer</span></span>
@@ -503,13 +521,96 @@ Framework files changed since install or update: none</span></pre>
               <div class="rc-body tint-periwinkle">
                 <span class="grp">Challenge the diff and check the layout</span>
                 <span class="chips"><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>code-reviewer</span><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>ux-designer</span></span>
-                <span class="grp">Join by diff size and the risks found, in a sub-agent</span>
+                <span class="grp">Roles that join by <code>volume</code> or for RISKs and BLOCKs, in a sub-agent</span>
                 <span class="chips"><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>code-analyst</span><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>solution-architect</span><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>business-analyst</span></span>
               </div>
             </div>
           </div>
           <div class="team-foot"><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>process-auditor</span><span>runs after every layer in its own sub-agent. It evaluates each role, fixes the cause in PIRL's own instructions when an issue meets its improvement threshold, and writes a record.</span></div>
-          <div class="legend"><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>role</span><span>runs in a sub-agent, so no role checks its own work</span><span>·</span><span>Each Plan picks the smallest team with the expertise the task needs.</span></div>
+          <div class="legend"><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>role</span><span>Marked roles run in a sub-agent. No role checks its own work.</span><span>·</span><span>Each Plan picks the smallest team with the expertise the task needs.</span></div>
+        </div>
+      </section>
+
+      <!-- RUN -->
+      <section id="example">
+        <div class="wrap">
+          <div class="sec-head tint-sky"><h2>This page, built with PIRL</h2><span class="hint">A real run</span></div>
+          <p class="run-intro">This page was rewritten through PIRL's three layers. The excerpts below are copied from the files of that run. Each excerpt leaves out whole lines only. A “…” line marks each gap.</p>
+          <figure class="video">
+            <video controls playsinline muted preload="none" poster="pirl-demo-poster.png" width="1280" height="720">
+              <source src="pirl-demo.mp4" type="video/mp4" />
+            </video>
+            <figcaption>A 64-second recording of this page: the install replay, the layers, the team and this real run.</figcaption>
+          </figure>
+          <div class="run-steps">
+            <div class="run-step">
+              <div class="run-left">
+                <span class="step-num">1</span>
+                <h3>Plan</h3>
+                <span class="session">Session 1</span>
+                <p>The request became one Plan task with six requirements and seven quality gates.</p>
+              </div>
+              <div class="doc"><div class="doc-head"><b>Plan file</b>landing-page-real-data_20261128-151843/01-plan-usage-guide-20261128-151843.md</div><pre class="doc-body">schema: pirl-plan/v1
+…
+task_id: T01
+title: &quot;Make the landing page a sourced usage guide with real illustrations&quot;
+…
+implementation_roles: [frontend-developer]
+verification_roles: [code-analyst, ux-designer, code-reviewer]
+…
+- REQ-03 | Source: user&#x27;s words &quot;kiểm tra từng từ để xem câu có ý nghĩa không&quot; (check every word to see whether each sentence means something) | Requirement: each visible sentence, heading, label and FAQ answer states one idea in a complete sentence or a noun phrase, names things as the sources name them, uses no vague quantifier or hedge (&quot;some&quot;, &quot;usually&quot;, &quot;seems&quot;) where a number or a source exists, and each factual claim in it traces to one source location; the `FAQPage` answers in the JSON-LD are the same text as the visible FAQ answers.</pre></div>
+            </div>
+            <div class="run-step">
+              <div class="run-left">
+                <span class="step-num">2</span>
+                <h3>Implement</h3>
+                <span class="session">Session 1</span>
+                <p>A sub-agent checked the quality gates in three rounds. One gate still failed after the two repairs PIRL allows.</p>
+              </div>
+              <div class="doc"><div class="doc-head"><b>Implementation Record, in the Plan file</b>landing-page-real-data_20261128-151843/01-plan-usage-guide-20261128-151843.md</div><pre class="doc-body">## Implementation Record
+- status: failed
+…
+- quality_gate_results: QG-01=PASS; QG-02=PASS; QG-03=FAIL; QG-04=PASS; QG-05=BLOCKED; QG-06=PASS; QG-07=PASS
+…
+- residual_risk: QG-03 still FAILs after the two repairs allowed for one cause: round 3 found &quot;Each role is evaluated and the run is recorded&quot; (landing/index.html:456, two clauses), &quot;no gates&quot; (:406, short for &quot;quality gates&quot;), and two labels that are neither sentences nor noun phrases, &quot;Can say FAIL&quot; (:412) and &quot;In a new session that did not write the code&quot; (:448); the layout of the changed page is not captured</pre></div>
+            </div>
+            <div class="run-step">
+              <div class="run-left">
+                <span class="step-num">3</span>
+                <h3>Review</h3>
+                <span class="session">A separate cloud session</span>
+                <p>A session that did not write the page reviewed it. The review named all 17 sentences that still broke the wording gate. The layout gate stayed BLOCKED, because neither host had browser tools.</p>
+              </div>
+              <div class="doc"><div class="doc-head"><b>Review report, round 1</b>landing-page-real-data_20261128-151843/t01-usage-guide/round-01-review-usage-guide-20261128-162832.md</div><pre class="doc-body">business_verdict: FAIL
+verdict: FAIL
+coding_checklist: PASS
+…
+#### FIND-01
+…
+| QG | QG-03 |
+| Impact | A visitor reads 17 labels and sentences that miss a subject or a verb, join two clauses or use a name the sources do not use; the page does not meet the user&#x27;s request &quot;kiểm tra từng từ để xem câu có ý nghĩa không&quot; (REQ-03). |
+…
+| Disposition | repair |
+…
+#### BLOCK-01
+…
+| Cause | Caused by the environment: the hosts of both runs expose no browser MCP tools, so no Implement run could capture; the layout verification instructions (&quot;Browser tools&quot;) make the layout part BLOCKED with the user as owner in that case (`review.instructions.md` 2.6.3, &quot;AI Agent roles at the Review layer&quot;). |
+…
+| Disposition | escalate |</pre></div>
+            </div>
+          </div>
+          <p class="sub">Self-evaluation: the rule each layer fixed in PIRL itself</p>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Layer</th><th>Record</th><th>Issue</th><th>File fixed</th></tr></thead>
+              <tbody>
+                <tr><td>Plan</td><td><code>plan-20261128-152623-T01</code></td><td><code>product-file-made-by-running-app</code></td><td><code>.agents/instructions/layered-task-execution.instructions.md</code>, <code>.agents/instructions/plan.instructions.md</code></td></tr>
+                <tr><td>Implement</td><td><code>implement-20261128-161914-T01</code></td><td><code>set-qg-fail-names-only-some-members</code></td><td><code>.agents/instructions/layered-task-execution.instructions.md</code></td></tr>
+                <tr><td>Review</td><td><code>review-20261128-163941-T01</code></td><td><code>review-block-cause-outside-diff-and-plan</code></td><td><code>.agents/instructions/review.instructions.md</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="run-outro">This version of the page rewrites the 17 sentences of the review's FIND-01.</p>
         </div>
       </section>
 
@@ -556,7 +657,7 @@ Framework files changed since install or update: none</span></pre>
               <div class="folderwin-body">
                 <span class="dir">.pirl/</span> <span class="note">PIRL itself: rules, roles, skills, scripts</span><br />
                 <span class="dir">.claude/</span><br />
-                ├─ rules/pirl.md <span class="note">loaded in every session</span><br />
+                ├─ rules/pirl.md <span class="note">instructions for every session</span><br />
                 └─ skills/pirl-*/ <span class="cnt">5</span><br />
                 <span class="dir">.cursor/</span><br />
                 ├─ rules/pirl.mdc<br />
@@ -584,8 +685,8 @@ Framework files changed since install or update: none</span></pre>
           </div>
           <ul class="notes">
             <li><b>Your own files —</b> in a file you already own, PIRL writes only between <code>&lt;!-- pirl:begin --&gt;</code> and <code>&lt;!-- pirl:end --&gt;</code>. It never writes to <code>CLAUDE.md</code>.</li>
-            <li><b>Browser MCP server —</b> for layout checks, a new install registers a browser MCP server in the project-level MCP file of each coding agent that has one. It needs Node, npm and a browser. GitHub Copilot has no such file. Register <code>node .pirl/bin/pirl.mjs mcp</code> as an MCP server yourself. Skip it with <code>--no-mcp</code>.</li>
-            <li><b>In a script or CI —</b> name the hosts: <code>npx pirl-framework init --host claude,codex</code>.</li>
+            <li><b>Browser MCP server —</b> for layout verification, a new install registers a browser MCP server in the project-level MCP file of each coding agent that has one. It needs Node, npm and a browser. GitHub Copilot has no such file. Register <code>node .pirl/bin/pirl.mjs mcp</code> as an MCP server yourself. Skip it with <code>--no-mcp</code>.</li>
+            <li><b>Scripts and CI —</b> name the hosts: <code>npx pirl-framework init --host claude,codex</code>.</li>
           </ul>
         </div>
       </section>
@@ -639,7 +740,7 @@ Framework files changed since install or update: none</span></pre>
       <!-- WHO -->
       <section id="who" style="padding-top:28px;padding-bottom:28px;">
         <div class="wrap">
-          <p class="who-line"><b>For you if —</b> you build with AI coding agents and want the work planned, verified and reviewed with evidence, by a review that can say “no”.</p>
+          <p class="who-line"><b>Who it is for —</b> developers who build with AI coding agents and want the work planned, verified and reviewed with evidence, by a review that can say “no”.</p>
         </div>
       </section>
 
@@ -672,7 +773,7 @@ Framework files changed since install or update: none</span></pre>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>What do I need to run it?</h3></div>
-              <div class="rc-body tint-periwinkle"><p>You need Node.js 18 or newer for the installer, Python 3.9 or newer for the validator, the record tool and the skill scripts, and a local Git repository. The browser MCP server used for layout checks also needs npm and a browser.</p></div>
+              <div class="rc-body tint-periwinkle"><p>You need Node.js 18 or newer for the installer, Python 3.9 or newer for the validator, the record tool and the skill scripts, and a local Git repository. The browser MCP server used for layout verification also needs npm and a browser.</p></div>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>Does it cost anything or need an API key?</h3></div>
@@ -711,7 +812,7 @@ Framework files changed since install or update: none</span></pre>
       <div class="wrap foot-in">
         <span>PIRL Framework — Plan · Implement · Review · MIT license</span>
         <span class="foot-nav">
-          <a href="#how">How</a><a href="#install">Install</a><a href="#use">Use</a><a href="#commands">Commands</a><a href="#faq">FAQ</a>
+          <a href="#how">How</a><a href="#example">Real run</a><a href="#install">Install</a><a href="#use">Use</a><a href="#commands">Commands</a><a href="#faq">FAQ</a>
         </span>
         <span>Install from <a href="https://www.npmjs.com/package/pirl-framework" target="_blank" rel="noopener">npm</a></span>
       </div>
