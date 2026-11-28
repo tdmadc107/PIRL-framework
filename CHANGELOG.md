@@ -3,6 +3,13 @@
 Every notable change to PIRL is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `landing/`, the landing page published at https://pirl.pages.dev/ and the files its site serves (not-found page, preview image, icons, web manifest, `robots.txt`, `sitemap.xml`), moved here from `pirl-sdk`, which is no longer developed.
+  It is not published in the npm package, and the tests list its files among the tracked files that are not framework content.
+
 ## [1.2.1] - 2026-11-27
 
 ### Changed

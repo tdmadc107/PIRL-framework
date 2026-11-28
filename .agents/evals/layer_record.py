@@ -56,7 +56,10 @@ FRAMEWORK_PATHS = ("AGENTS.md", "CONTEXT.md", ".agents/instructions", ".agents/r
 # a test fails when a new path appears in neither, so adding one is a decision, not an accident.
 # Written by the installer into a copy of the framework inside a workspace: the installed version and file hashes.
 MANIFEST = "manifest.json"
-NOT_FRAMEWORK_TRACKED = (".gitignore", "CHANGELOG.md", "LICENSE", "README.md", "package.json", MANIFEST)
+# The landing page and the files its site serves, published from this repository and not shipped in the package.
+LANDING = tuple("landing/" + name for name in ("404.html", "favicon.ico", "favicon.png", "favicon.svg", "icon-512.png", "index.html",
+                                               "og.png", "robots.txt", "site.webmanifest", "sitemap.xml"))
+NOT_FRAMEWORK_TRACKED = (".gitignore", "CHANGELOG.md", "LICENSE", "README.md", "package.json", MANIFEST) + LANDING
 # Inside FRAMEWORK_PATHS but not framework content: the records themselves and Python caches.
 NOT_FRAMEWORK = (RECORDS + "/", "__pycache__/")
 KEBAB = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
