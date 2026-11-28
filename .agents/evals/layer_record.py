@@ -58,7 +58,8 @@ FRAMEWORK_PATHS = ("AGENTS.md", "CONTEXT.md", ".agents/instructions", ".agents/r
 MANIFEST = "manifest.json"
 # The landing page and the files its site serves, published from this repository and not shipped in the package.
 LANDING = tuple("landing/" + name for name in ("404.html", "favicon.ico", "favicon.png", "favicon.svg", "icon-512.png", "index.html",
-                                               "og.png", "pirl-install-poster.png", "pirl-install.mp4", "robots.txt", "site.webmanifest",
+                                               "og.png", "pirl-install-poster.png", "pirl-install.mp4",
+                                               "pirl-layers-poster.png", "pirl-layers.mp4", "robots.txt", "site.webmanifest",
                                                "sitemap.xml"))
 NOT_FRAMEWORK_TRACKED = (".gitignore", "CHANGELOG.md", "LICENSE", "README.md", "package.json", MANIFEST) + LANDING
 # Inside FRAMEWORK_PATHS but not framework content: the records themselves and Python caches.
