@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*"
 metadata:
   id: ".agents/instructions/layered-task-execution"
   kind: "instruction"
-  version: "2.8.3"
+  version: "2.8.4"
   status: "active"
 ---
 
@@ -111,6 +111,7 @@ Defects the user sees there are sent as an independent fix request, which is a n
 The only exception is [layout verification with mocks](layout-verification.instructions.md) during an Implement run.
 
 Verifying an implementation result is the agent's reasoning: read the diff and the source, trace the execution path from the entrypoint through callers, guards and write/read operations to the final state, check each `Required logic` of the QG, pick a counterexample or failure branch that could refute it, challenge competing explanations, then conclude `PASS|FAIL|BLOCKED` with sources.
+When a `Required logic` applies to each member of a set (for example each statement, sentence, element, file or line in the QG's scope), the role reads every member of the set before concluding, and a FAIL names every member that violates a clause, each with its location and the clause it violates, so that one repair can address them all; a condition such as "FAIL on the first member that …" states when the verdict is FAIL, not where the reading stops.
 Reading files, diffs, git history or searching gathers sources for the reasoning; it is not a verification run.
 Test/build/run results, whether already in the repository, CI, an old report or from the test run under FUT, are not a baseline or PASS/FAIL evidence for a QG: a red test must be explained from the source, and a green test only proves the cases it ran.
 
