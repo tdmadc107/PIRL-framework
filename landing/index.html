@@ -536,12 +536,6 @@ Framework files changed since install or update: none</span></pre>
         <div class="wrap">
           <div class="sec-head tint-sky"><h2>This page, built with PIRL</h2><span class="hint">A real run</span></div>
           <p class="run-intro">This page was rewritten through PIRL's three layers. The excerpts below are copied from the files of that run. Each excerpt leaves out whole lines only. A “…” line marks each gap.</p>
-          <figure class="video">
-            <video controls playsinline muted preload="none" poster="pirl-demo-poster.png" width="1280" height="720">
-              <source src="pirl-demo.mp4" type="video/mp4" />
-            </video>
-            <figcaption>A 64-second recording of this page: the install replay, the layers, the team and this real run.</figcaption>
-          </figure>
           <div class="run-steps">
             <div class="run-step">
               <div class="run-left">
@@ -618,6 +612,12 @@ coding_checklist: PASS
       <section id="install">
         <div class="wrap">
           <div class="sec-head tint-lime"><h2>Install</h2><span class="hint">4 steps</span></div>
+          <figure class="video">
+            <video controls playsinline muted preload="none" poster="pirl-install-poster.png" width="1280" height="720">
+              <source src="pirl-install.mp4" type="video/mp4" />
+            </video>
+            <figcaption>A 23-second recording of a real install in a new Git repository: npx pirl-framework, choosing Claude Code and Cursor, the files it writes and the commit.</figcaption>
+          </figure>
           <div class="steps" role="img" aria-label="Install steps: check the requirements, run npx pirl-framework, commit the files, restart your coding agent">
             <div class="step">
               <div class="step-head"><span class="step-num">1</span><h3>Check</h3></div>
@@ -694,7 +694,7 @@ coding_checklist: PASS
       <!-- USE -->
       <section id="use">
         <div class="wrap">
-          <div class="sec-head tint-sky"><h2>Ask in plain words</h2><span class="hint">No slash commands</span></div>
+          <div class="sec-head tint-sky"><h2>Ask in plain words</h2><span class="hint">Or call a skill</span></div>
           <div class="tbl-wrap">
             <table class="tbl">
               <thead><tr><th>You want to</th><th>Example request</th></tr></thead>
@@ -709,6 +709,7 @@ coding_checklist: PASS
             </table>
           </div>
           <ul class="notes">
+            <li><b>Skills —</b> the installer writes the skills <code>pirl-plan</code>, <code>pirl-implement</code>, <code>pirl-review</code>, <code>pirl-standalone</code> and <code>pirl-maintain</code> into the skill folder of each coding agent you choose. You can also call each skill with that coding agent's slash command, for example <code>/pirl-plan</code> in Claude Code.</li>
             <li><b>Review in a new session —</b> ask for the Review in a session that did not run the Implement layer. In the same session, PIRL does not start it and asks you to open a new one.</li>
             <li><b>Where the output goes —</b> Plans and Review reports go into <code>.pirl/</code> unless you name another folder. They stay out of Git.</li>
             <li><b>Which repository —</b> PIRL works on the repository it is installed in. To work on another one, name it in your request.</li>

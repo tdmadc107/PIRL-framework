@@ -17,7 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Making a file that only running the application or a browser, or a media tool, can produce (a screen recording, a screenshot or a rendered image the product ships) is work of the user's stage: the Plan requests it from the user as content, and the task only references it (router "Verification by reasoning", Plan contract "Scope of work").
 - A Review risk or blocker can be caused by the environment, such as a host without the tools a required capture needs; `code-reviewer` escalates it to the user without the review agent (Review contract "AI Agent roles at the Review layer").
 - When a quality gate's required logic applies to each member of a set (each statement, sentence, element, file or line), the verifying role reads every member, and a FAIL names every member that violates it, so one repair can address them all (router "Verification by reasoning").
-- The landing page shows the real Plan, Implement and Review run of its own rewrite, with excerpts of its files, the rule each layer fixed in PIRL, and a 64-second video (`landing/pirl-demo.mp4`).
+- The landing page shows the real Plan, Implement and Review run of its own rewrite, with excerpts of its files and the rule each layer fixed in PIRL; a 23-second recording of a real install (`landing/pirl-install.mp4`); and a note that each coding agent can call the `pirl-*` skills with its own slash command.
 - The landing page shows how PIRL works with illustrations: a replay of the real output of `npx pirl-framework`, the roles of each layer and the files an install writes.
 
 ## [1.2.1] - 2026-11-27
