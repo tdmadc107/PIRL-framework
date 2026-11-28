@@ -15,7 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The landing page now describes this package instead of the paid pirl-sdk download: installing with `npx pirl-framework`, the supported agents and the files written for them, example requests, the commands and a FAQ.
   The prices, the Gumroad and Agensi links, the ZIP contents and the review statistics from earlier runs are gone.
 - Making a file that only running the application or a browser, or a media tool, can produce (a screen recording, a screenshot or a rendered image the product ships) is work of the user's stage: the Plan requests it from the user as content, and the task only references it (router "Verification by reasoning", Plan contract "Scope of work").
-- The landing page shows how PIRL works with illustrations: a replay of the real output of `npx pirl-framework`, the roles of each layer, a step-by-step example from Plan to a passing Review, and the files an install writes.
+- The landing page shows how PIRL works with illustrations: a replay of the real output of `npx pirl-framework`, the roles of each layer and the files an install writes.
 
 ## [1.2.1] - 2026-11-27
 

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
-    <meta name="description" content="PIRL Framework makes AI coding agents like Claude Code, Copilot and Cursor plan, implement and review work: quality gates, separate verification, a review in a new session. Free, MIT, one npx command." />
+    <meta name="description" content="PIRL Framework makes AI coding agents like Claude Code, GitHub Copilot and Cursor plan, implement and review work: quality gates, separate verification, a review in a new session. Free, MIT, one npx command." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="google-site-verification" content="aG88k6jywBHI8U4Hje_onl6sSszww5mUFQI2IY33r00" />
     <link rel="canonical" href="https://pirl.pages.dev/" />
@@ -64,7 +64,7 @@
                 "name": "What is PIRL Framework?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "PIRL (Plan – Implement – Review Layer) is a set of instruction files that coordinates software development work for AI coding agents. It plans a request with quality gates, implements one Plan and has a separate agent verify it, reviews the result in a new session, and evaluates every run."
+                  "text": "PIRL (Plan – Implement – Review Layer) is a set of instruction files that coordinates software development work for AI coding agents. It plans a request with quality gates, implements one Plan and has a sub-agent verify it, reviews the result in a new session, and evaluates every layer run."
                 }
               },
               {
@@ -96,7 +96,7 @@
                 "name": "Which AI coding agents does it work with?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Claude Code, GitHub Copilot, Codex CLI, Cursor, Gemini CLI and Antigravity. The installer writes the instruction and skill files each of them reads."
+                  "text": "Claude Code, GitHub Copilot, Codex CLI, Cursor, Gemini CLI and Antigravity. The installer writes the instruction and skill files that each of them reads."
                 }
               },
               {
@@ -104,7 +104,7 @@
                 "name": "What do I need to run it?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Node.js 18 or newer for the installer, Python 3.9 or newer for the validator and record scripts, and a local Git repository. The browser MCP server used for layout checks also needs npm and a browser."
+                  "text": "Node.js 18 or newer for the installer, Python 3.9 or newer for the validator, the record tool and the skill scripts, and a local Git repository. The browser MCP server used for layout checks also needs npm and a browser."
                 }
               },
               {
@@ -128,7 +128,7 @@
                 "name": "How do I update or remove it?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Run npx pirl-framework@latest update to update .pirl/ and keep your local improvements. Run npx pirl-framework remove --host <list> to remove a host's files, and delete .pirl/ to uninstall."
+                  "text": "Run npx pirl-framework@latest update to update .pirl/ and keep your local improvements. Run npx pirl-framework remove --host <list> to remove a host's adapter files, and delete .pirl/ to uninstall."
                 }
               }
             ]
@@ -152,6 +152,7 @@
       body { margin: 0; background: var(--ink); color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.4; }
       ::selection { background: var(--yellow); color: var(--ink); }
       a { color: var(--link); text-decoration: underline; }
+      code { text-transform: none; }
       a:focus-visible, button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
       /* Dell-1996 page frame: thick black border wrapping the whole page.
          The top edge merges into the black header bar. */
@@ -173,7 +174,6 @@
       .btn:hover { text-decoration: underline; }
       .btn.small { padding: 8px 14px; }
       .btn.sticker { background: var(--yellow); color: var(--ink); border: 1px solid var(--ink); box-shadow: 2px 2px 0 var(--purple); }
-      .btn.on-red { background: var(--ink); color: #ffffff; border-color: var(--ink); box-shadow: 3px 3px 0 rgba(0,0,0,.45); }
 
       /* HERO */
       .hero { padding: 48px 0 52px; }
@@ -184,17 +184,7 @@
       h1 .q { color: var(--red); }
       h1 .kicker { display: block; font-family: var(--ui); font-weight: 700; font-size: 13px; line-height: 1.35; margin-bottom: 12px; }
       .hero p.lede { font-size: 17px; margin: 0 0 22px; max-width: 30em; }
-      .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
-      .cta-note { font-size: 14px; } .cta-note b { font-weight: 700; }
 
-      .record { border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: var(--canvas); }
-      .record-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--canvas); border-bottom: 1px solid var(--ink); padding: 8px 12px; font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; }
-      .record-body { background: var(--steel); padding: 14px 16px; font-size: 14px; }
-      .record-body .row { display: flex; gap: 10px; margin-bottom: 6px; align-items: center; }
-      .record-body .k { font-family: var(--ui); font-weight: 700; font-size: 11px; text-transform: uppercase; flex: none; width: 84px; }
-      .record .finding { background: var(--canvas); border: 1px solid var(--ink); padding: 10px 12px; margin: 12px 0 0; }
-      .record .finding b { font-family: var(--ui); font-size: 12px; text-transform: uppercase; }
-      .record .dim { font-style: italic; }
 
       /* verdict stamps — seal style */
       .stamp { display: inline-block; font-family: var(--display); font-weight: 900; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; padding: 4px 12px; border: 3px double currentColor; transform: rotate(-2deg); background: var(--canvas); }
@@ -245,31 +235,17 @@
       .flow .fname { font-family: var(--display); font-weight: 900; font-size: 19px; text-transform: uppercase; display: block; margin-bottom: 6px; }
       .flow .fone { font-size: 13px; display: block; }
       .flow .fstep { font-family: var(--ui); font-weight: 700; font-size: 11px; text-transform: uppercase; }
-      .scripts-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
-      .scripts-row code { font-family: var(--code); font-size: 12px; background: var(--canvas); border: 1px solid var(--ink); padding: 1px 6px; }
       .stamps-row { margin-top: 18px; border: 1px solid var(--ink); background: var(--canvas); padding: 12px 16px; display: flex; align-items: center; gap: 14px 20px; flex-wrap: wrap; }
       .stamps-row .slabel { font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; }
       .stamps-row .snote { font-size: 13px; font-style: italic; }
 
-      /* INSIDE — visual */
-      .inside-top { display: grid; grid-template-columns: .9fr 1.1fr; gap: 24px; align-items: start; margin-bottom: 20px; }
-      @media (max-width: 860px) { .inside-top { grid-template-columns: 1fr; } }
+      /* FILE TREE — the window that holds it */
       .folderwin { border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: var(--canvas); }
       .folderwin-head { background: var(--ink); color: #fff; padding: 7px 12px; font-family: var(--code); font-size: 13px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
       .folderwin-head b { color: var(--yellow); }
       .folderwin-body { background: var(--sky); padding: 16px; font-family: var(--code); font-size: 13.5px; line-height: 1.9; }
       .folderwin-body .dir { font-weight: 700; background: var(--yellow); border: 1px solid var(--ink); padding: 0 6px; }
       .folderwin-body .cnt { background: var(--canvas); border: 1px solid var(--ink); padding: 0 6px; font-size: 12px; }
-      .counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-      .counts-2 { grid-template-columns: repeat(2, 1fr); }
-      @media (max-width: 900px) { .counts { grid-template-columns: repeat(2, 1fr); } }
-      @media (max-width: 460px) { .counts, .counts-2 { grid-template-columns: 1fr; } }
-      .count-card { border: 1px solid var(--ink); background: var(--canvas); }
-      .count-card .cb { padding: 12px 14px 14px; }
-      .count-card .big { font-family: var(--display); font-weight: 900; font-size: 38px; line-height: 1; display: block; }
-      .count-card .what { font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; display: block; margin: 8px 0 4px; }
-      .count-card .one { font-size: 13px; display: block; }
-      .count-card code { font-family: var(--code); font-size: 12px; background: rgba(255,255,255,.6); border: 1px solid var(--ink); padding: 0 4px; }
 
       /* INSTALL — step diagram */
       .steps { display: grid; grid-template-columns: 1fr 28px 1fr 28px 1fr 28px 1.25fr; align-items: stretch; }
@@ -282,10 +258,6 @@
       .step-body .sicon { display: block; margin: 0 auto 10px; }
       .step-body .sone { font-size: 13px; display: block; }
       .step-body code { font-family: var(--code); font-size: 12.5px; }
-      .path-chip { display: block; text-align: left; background: var(--ink); color: #fff; font-family: var(--code); font-size: 12px; padding: 7px 9px; margin-top: 8px; word-break: break-all; }
-      .path-chip b { color: var(--yellow); font-family: var(--ui); font-size: 10px; text-transform: uppercase; display: block; margin-bottom: 2px; }
-      .install-note { margin-top: 16px; display: flex; gap: 10px 22px; flex-wrap: wrap; align-items: center; font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; }
-      .install-note .clock { background: var(--yellow); border: 1px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); padding: 5px 10px; }
 
       /* WHO — one line */
       .who-line { border: 1px solid var(--ink); background: var(--lime); padding: 18px 20px; font-size: 16px; text-align: center; }
@@ -350,42 +322,6 @@
       .team-foot { margin-top: 16px; border: 1px solid var(--ink); background: var(--steel); padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: 15px; }
       .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: 13px; align-items: center; }
 
-      /* DEMO — one request, step by step */
-      .demo { border: 1px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); background: var(--canvas); }
-      .demo-steps { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--ink); }
-      @media (max-width: 760px) { .demo-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); } .demo-steps .lbl { display: none; } }
-      .demo-steps button { position: relative; font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; text-align: left; background: var(--canvas); color: var(--ink); border: 0; border-right: 1px solid var(--ink); padding: 10px 12px 14px; cursor: pointer; }
-      .demo-steps button:last-child { border-right: 0; }
-      .demo-steps button .n { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; background: var(--ink); color: #fff; margin-right: 8px; font-family: var(--display); }
-      .demo-steps button[aria-selected="true"] { background: var(--yellow); }
-      .demo-steps .bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: var(--red); }
-      .demo-frame { display: grid; grid-template-columns: .8fr 1.2fr; }
-      @media (max-width: 860px) { .demo-frame { grid-template-columns: 1fr; } }
-      .demo-frame[hidden] { display: none; }
-      .demo-left { padding: 20px; border-right: 1px solid var(--ink); display: flex; flex-direction: column; gap: 14px; }
-      @media (max-width: 860px) { .demo-left { border-right: 0; border-bottom: 1px solid var(--ink); } }
-      .who { font-family: var(--ui); font-weight: 700; font-size: 11px; text-transform: uppercase; display: block; margin-bottom: 4px; }
-      .bubble-you { align-self: flex-start; max-width: 100%; background: var(--ink); color: #fff; padding: 10px 14px; font-size: 16px; border: 1px solid var(--ink); }
-      .bubble-you .who { color: var(--yellow); }
-      .session { font-family: var(--ui); font-weight: 700; font-size: 11px; text-transform: uppercase; border: 1px dashed var(--ink); padding: 4px 8px; align-self: flex-start; }
-      .session.new { background: var(--yellow); border-style: solid; }
-      .demo-left p { margin: 0; font-size: 15px; }
-      .demo-right { background: var(--sky); padding: 20px; }
-      .doc { border: 1px solid var(--ink); background: var(--canvas); box-shadow: 4px 4px 0 var(--ink); }
-      .doc-head { background: var(--ink); color: #fff; font-family: var(--code); font-size: 12px; padding: 7px 10px; word-break: break-all; }
-      .doc-head b { color: var(--yellow); font-family: var(--ui); font-size: 10px; text-transform: uppercase; display: block; margin-bottom: 2px; }
-      .doc-body { margin: 0; padding: 12px 14px; font-family: var(--code); font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
-      .doc-body .k { color: #6a26a4; font-weight: 700; }
-      .doc-body .h { font-weight: 700; }
-      .doc-body .pass { background: var(--lime); font-weight: 700; padding: 0 3px; }
-      .doc-body .fail { background: var(--salmon); font-weight: 700; padding: 0 3px; }
-      .doc-body .mut { color: #555; }
-      .demo-ctrl { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--ink); padding: 8px 12px; font-size: 13px; }
-      .demo-ctrl .btns { display: flex; gap: 8px; }
-      .demo-ctrl button { font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; background: var(--canvas); color: var(--ink); border: 1px solid var(--ink); padding: 6px 12px; cursor: pointer; }
-      .demo-ctrl button.play { background: var(--ink); color: #fff; }
-      .demo-note { font-style: italic; }
-
       /* TREE — files a real install writes */
       .install-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 24px; align-items: start; }
       @media (max-width: 900px) { .install-grid { grid-template-columns: 1fr; } }
@@ -400,10 +336,7 @@
       .cmd button:hover { text-decoration: underline; }
       .cmd-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 12px; }
       .copy-note { font-size: 13px; font-style: italic; min-height: 1em; }
-      .quick { list-style: none; margin: 0; padding: 0; counter-reset: q; }
-      .quick li { counter-increment: q; display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; }
-      .quick li::before { content: counter(q); font-family: var(--display); font-weight: 900; font-size: 13px; background: var(--ink); color: #fff; width: 22px; height: 22px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
-      .quick code, .notes code, .tbl code, .step-body code, .faq code { font-family: var(--code); font-size: 12.5px; background: rgba(255,255,255,.7); border: 1px solid var(--ink); padding: 0 4px; }
+      .notes code, .tbl code, .step-body code, .faq code { font-family: var(--code); font-size: 12.5px; background: rgba(255,255,255,.7); border: 1px solid var(--ink); padding: 0 4px; }
 
       /* TABLES */
       .tbl-wrap { border: 1px solid var(--ink); background: var(--canvas); overflow-x: auto; }
@@ -415,19 +348,18 @@
       .notes { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
       .notes li { border: 1px solid var(--ink); background: var(--canvas); padding: 10px 14px; font-size: 15px; }
       .notes li b { font-family: var(--ui); font-size: 12px; text-transform: uppercase; }
-      .install-note code { text-transform: none; font-family: var(--code); font-size: 13px; }
       .tbl th code { background: transparent; border: 0; color: #fff; padding: 0; text-transform: none; }
       .sub { font-family: var(--ui); font-weight: 700; font-size: 13px; text-transform: uppercase; margin: 26px 0 10px; }
     </style>
   </head>
   <body>
+   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="person" viewBox="0 0 12 12"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></symbol></svg>
    <div class="frame">
     <header class="site">
       <div class="wrap site-in">
         <a class="brand" href="#top"><b>PIRL Framework</b><span>MIT</span></a>
         <nav class="links">
           <a class="navlink" href="#how">How it works</a>
-          <a class="navlink" href="#example">Example</a>
           <a class="navlink" href="#install">Install</a>
           <a class="navlink" href="#use">Use</a>
           <a class="navlink" href="#commands">Commands</a>
@@ -460,7 +392,7 @@
 Hosts: claude, cursor
 Browser MCP server registered in project files: yes (--no-mcp stops it)
 Framework files changed since install or update: none</span></pre>
-            <div class="term-foot">Real output of pirl-framework 1.2.1 in a new Git repository.</div>
+            <div class="term-foot">Real output of pirl-framework 1.2.1 in a new Git repository; only the repository path is shortened to ~/shop-api.</div>
           </div>
         </div>
       </div>
@@ -475,16 +407,16 @@ Framework files changed since install or update: none</span></pre>
               <div class="rc-body tint-salmon">
                 <div class="vs-flow"><span class="node">Prompt</span><span class="arr">→</span><span class="node">Agent codes</span><span class="arr">→</span><span class="node">Agent checks</span><span class="loop">↺ same agent</span></div>
                 <div class="vs-result"><span class="bubble">“Looks good.”</span><span>— no plan, no gates, no record</span></div>
-                <p class="vs-caption">Nothing defines “done”, and the agent grades its own work. Bad code ships with a thumbs-up.</p>
+                <p class="vs-caption">Nothing defines “done”, and the coding agent that wrote the code is the one that checks it.</p>
               </div>
             </div>
             <div class="vs-badge" aria-hidden="true">VS</div>
             <div class="rc">
-              <div class="rc-title"><h3>With PIRL</h3><span class="stamp fail">FAIL</span></div>
+              <div class="rc-title"><h3>With PIRL</h3><span class="stamp fail">Can say FAIL</span></div>
               <div class="rc-body tint-lime">
                 <div class="vs-flow"><span class="node">Plan</span><span class="arr">→</span><span class="node">Implement</span><span class="arr">→</span><span class="node">Review</span></div>
                 <div class="vs-result"><span class="stamp pass">PASS</span><span class="stamp fail">FAIL</span><span class="stamp blocked">BLOCKED</span></div>
-                <p class="vs-caption">Quality gates are set before the code. A separate agent verifies the work. A new session reviews it, and every conclusion cites its source.</p>
+                <p class="vs-caption">Quality gates are set before the code. A sub-agent verifies the work. A new session reviews it, and every conclusion cites its source.</p>
               </div>
             </div>
           </div>
@@ -508,7 +440,7 @@ Framework files changed since install or update: none</span></pre>
               <div class="rc-title"><span class="fstep">Layer 2</span></div>
               <div class="rc-body tint-peach">
                 <svg class="ficon" width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M14 12L6 20l8 8M26 12l8 8-8 8" stroke="#000" stroke-width="3" stroke-linecap="square"/></svg>
-                <span class="fname">Implement</span><span class="fone">One Plan at a time; a separate agent checks the quality gates</span>
+                <span class="fname">Implement</span><span class="fone">One Plan at a time; a sub-agent checks the quality gates</span>
               </div>
             </div>
             <div class="flow-arr" aria-hidden="true">→</div>
@@ -535,7 +467,7 @@ Framework files changed since install or update: none</span></pre>
           </div>
           <div class="stamps-row">
             <span class="slabel">After every layer:</span>
-            <span class="snote">The process-auditor role evaluates each role, fixes the cause in PIRL's own instructions when an issue is serious enough, writes a record and tells you what it changed.</span>
+            <span class="snote">The process-auditor role evaluates each role, fixes the cause in PIRL's own instructions when an issue meets its improvement threshold, writes a record and tells you what it changed.</span>
           </div>
           <div class="stamps-row">
             <span class="slabel">You stay in charge:</span>
@@ -543,7 +475,7 @@ Framework files changed since install or update: none</span></pre>
           </div>
           <div class="stamps-row">
             <span class="slabel">Outside a Plan:</span>
-            <span class="snote">Standalone tasks — documentation, an investigation or a small fix you assign directly — are done within the scope you set, checked by the agent and reported under the same rules.</span>
+            <span class="snote">Standalone tasks — documentation, an investigation or a small fix you assign directly — are done within the scope you set, checked by the coding agent and reported under the same core rules.</span>
           </div>
         </div>
       </section>
@@ -551,144 +483,36 @@ Framework files changed since install or update: none</span></pre>
       <!-- TEAM -->
       <section id="team">
         <div class="wrap">
-          <div class="sec-head tint-peach"><h2>Your agent becomes a team</h2><span class="hint">9 roles</span></div>
+          <div class="sec-head tint-peach"><h2>Your coding agent becomes a team</h2><span class="hint">9 roles</span></div>
           <div class="team">
             <div class="rc">
               <div class="rc-title"><h3>Plan</h3><span class="stamp grey">before code</span></div>
               <div class="rc-body tint-sage">
                 <span class="grp">Settle what to build</span>
-                <span class="chips"><span class="chip"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></svg>business-analyst</span><span class="chip"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></svg>solution-architect</span><span class="chip"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></svg>code-analyst</span><span class="chip"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></svg>ux-designer</span></span>
+                <span class="chips"><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>business-analyst</span><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>solution-architect</span><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>code-analyst</span><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>ux-designer</span></span>
               </div>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>Implement</h3><span class="stamp grey">one Plan</span></div>
               <div class="rc-body tint-peach">
                 <span class="grp">Write the change</span>
-                <span class="chips"><span class="chip"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></svg>backend-developer</span><span class="chip"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></svg>frontend-developer</span><span class="chip"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></svg>technical-writer</span></span>
-                <span class="grp">Check it, in a separate agent</span>
-                <span class="chips"><span class="chip check"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></svg>code-reviewer</span><span class="chip check"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></svg>code-analyst</span><span class="chip check"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></svg>ux-designer</span></span>
+                <span class="chips"><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>backend-developer</span><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>frontend-developer</span><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>technical-writer</span></span>
+                <span class="grp">Check it, in a sub-agent</span>
+                <span class="chips"><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>code-reviewer</span><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>code-analyst</span><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>ux-designer</span></span>
               </div>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>Review</h3><span class="stamp grey">new session</span></div>
               <div class="rc-body tint-periwinkle">
-                <span class="grp">Challenge the diff</span>
-                <span class="chips"><span class="chip"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></svg>code-reviewer</span></span>
-                <span class="grp">Check its conclusions, in a separate agent</span>
-                <span class="chips"><span class="chip check"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></svg>business-analyst</span><span class="chip check"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></svg>solution-architect</span><span class="chip check"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></svg>code-analyst</span><span class="chip check"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></svg>ux-designer</span></span>
+                <span class="grp">Challenge the diff and check the layout</span>
+                <span class="chips"><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>code-reviewer</span><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>ux-designer</span></span>
+                <span class="grp">Join by diff size and the risks found, in a sub-agent</span>
+                <span class="chips"><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>code-analyst</span><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>solution-architect</span><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>business-analyst</span></span>
               </div>
             </div>
           </div>
-          <div class="team-foot"><span class="chip check"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></svg>process-auditor</span><span>runs after every layer in its own agent: it evaluates each role, fixes the cause in PIRL's own instructions and writes a record.</span></div>
-          <div class="legend"><span class="chip check"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></svg>role</span><span>runs in a separate agent, so no role checks its own work</span><span>·</span><span>Each Plan picks the smallest team with the expertise the task needs.</span></div>
-        </div>
-      </section>
-
-      <!-- DEMO -->
-      <section id="example">
-        <div class="wrap">
-          <div class="sec-head tint-sky"><h2>One request, start to finish</h2><span class="hint">Example</span></div>
-          <div class="demo" id="demo">
-            <div class="demo-steps" role="tablist" aria-label="Steps of the example"><button type="button" role="tab" id="dtab0" aria-selected="true" aria-controls="dframe0"><span class="n">1</span><span class="lbl">Plan</span><span class="bar"></span></button><button type="button" role="tab" id="dtab1" aria-selected="false" aria-controls="dframe1"><span class="n">2</span><span class="lbl">Implement</span><span class="bar"></span></button><button type="button" role="tab" id="dtab2" aria-selected="false" aria-controls="dframe2"><span class="n">3</span><span class="lbl">Review</span><span class="bar"></span></button><button type="button" role="tab" id="dtab3" aria-selected="false" aria-controls="dframe3"><span class="n">4</span><span class="lbl">Fix</span><span class="bar"></span></button><button type="button" role="tab" id="dtab4" aria-selected="false" aria-controls="dframe4"><span class="n">5</span><span class="lbl">Pass</span><span class="bar"></span></button></div>
-            <div class="demo-frame" role="tabpanel" id="dframe0" aria-labelledby="dtab0">
-              <div class="demo-left">
-                <span class="session">Session 1</span>
-                <div class="bubble-you"><span class="who">You ask</span>“Create a Plan: customers get an email when an order is cancelled”</div>
-                <p>The planning roles read the code first, then write the requirement and the quality gate that will decide if the change is right. No code is changed yet.</p>
-              </div>
-              <div class="demo-right">
-                <div class="doc"><div class="doc-head"><b>Plan file</b>.pirl/order-cancel-email_20261128-101500/01-plan-cancel-email-20261128-101500.md</div><pre class="doc-body"><span class="mut">---</span>
-<span class="k">schema:</span> pirl-plan/v1
-<span class="k">task_id:</span> T01
-<span class="k">title:</span> "Email the customer when an order is cancelled"
-<span class="k">implementation_roles:</span> [backend-developer]
-<span class="k">verification_roles:</span> [code-reviewer]
-<span class="mut">---</span>
-<span class="h">## What to do</span>
-- REQ-01 | Requirement: the customer gets one email
-  when their order is cancelled
-<span class="h">## Required quality gates</span>
-- QG-01 | Requirement: REQ-01 | Required logic:
-  cancel request → OrderService.cancel → order is
-  cancelled → exactly one email is queued;
-  no email when the cancel fails</pre></div>
-              </div>
-            </div>
-            <div class="demo-frame" role="tabpanel" id="dframe1" aria-labelledby="dtab1" hidden>
-              <div class="demo-left">
-                <span class="session">Session 1</span>
-                <div class="bubble-you"><span class="who">You ask</span>“Implement Plan T01”</div>
-                <p>backend-developer writes the change and its tests. code-reviewer, in a separate agent, checks QG-01 on the diff and records the result in the Plan file.</p>
-              </div>
-              <div class="demo-right">
-                <div class="doc"><div class="doc-head"><b>Implementation Record, added to the Plan file</b>.pirl/order-cancel-email_20261128-101500/01-plan-cancel-email-20261128-101500.md</div><pre class="doc-body"><span class="h">## Implementation Record</span>
-- <span class="k">status:</span> implemented
-- <span class="k">changed_paths:</span> [src/orders/cancel.ts,
-  test/orders/cancel.test.ts]
-- <span class="k">execution_mode:</span> backend-developer performed
-  by the coordinator, code-reviewer in one
-  verification agent
-- <span class="k">quality_gate_results:</span> QG-01=<span class="pass">PASS</span>
-- <span class="k">residual_risk:</span> none</pre></div>
-              </div>
-            </div>
-            <div class="demo-frame" role="tabpanel" id="dframe2" aria-labelledby="dtab2" hidden>
-              <div class="demo-left">
-                <span class="session new">Session 2 · new</span>
-                <div class="bubble-you"><span class="who">You ask</span>“Review the implementation of Plan T01”</div>
-                <p>A session that did not write the code traces it again and finds what the implementer missed: when the cancel is retried, the email is sent twice.</p>
-              </div>
-              <div class="demo-right">
-                <div class="doc"><div class="doc-head"><b>Review report, round 1</b>.pirl/order-cancel-email_20261128-101500/t01-cancel-email/round-01-review-cancel-email-20261128-143000.md</div><pre class="doc-body"><span class="k">business_verdict:</span> <span class="fail">FAIL</span>
-<span class="h">## Business</span>
-<span class="h">### Quality gates</span>
-| QG-01 | <span class="fail">FAIL</span> | cancel.ts: a retried cancel
-|       |      | queues the email again |
-<span class="h">#### FIND-01</span>
-| Impact      | the customer gets two emails |
-| Source      | src/orders/cancel.ts, cancelOrder |
-| Cause       | the email is queued before the
-|             | status change is checked |
-| Disposition | repair |</pre></div>
-              </div>
-            </div>
-            <div class="demo-frame" role="tabpanel" id="dframe3" aria-labelledby="dtab3" hidden>
-              <div class="demo-left">
-                <span class="session">Session 1</span>
-                <div class="bubble-you"><span class="who">You ask</span>“Fix per report round-01-review-cancel-email-20261128-143000.md”</div>
-                <p>Implement repairs exactly what the report names, then records how each finding was closed.</p>
-              </div>
-              <div class="demo-right">
-                <div class="doc"><div class="doc-head"><b>Implementation Record, repair run</b>.pirl/order-cancel-email_20261128-101500/01-plan-cancel-email-20261128-101500.md</div><pre class="doc-body">- <span class="k">status:</span> implemented
-- <span class="k">role_selection_source:</span>
-  t01-cancel-email/round-01-review-…md
-- <span class="k">review_item_disposition:</span>
-  FIND-01=resolved: the email is queued only
-  when the status changes to cancelled
-- <span class="k">quality_gate_results:</span> QG-01=<span class="pass">PASS</span></pre></div>
-              </div>
-            </div>
-            <div class="demo-frame" role="tabpanel" id="dframe4" aria-labelledby="dtab4" hidden>
-              <div class="demo-left">
-                <span class="session new">Session 2</span>
-                <div class="bubble-you"><span class="who">You ask</span>“Review the implementation of Plan T01”</div>
-                <p>Round 2 checks the repair and the gate again. Then process-auditor records the run and fixes PIRL&#x27;s own instructions if a role went wrong.</p>
-              </div>
-              <div class="demo-right">
-                <div class="doc"><div class="doc-head"><b>Review report, round 2</b>.pirl/order-cancel-email_20261128-101500/t01-cancel-email/round-02-review-cancel-email-20261128-161000.md</div><pre class="doc-body"><span class="k">review_round:</span> 2
-<span class="k">business_verdict:</span> <span class="pass">PASS</span>
-<span class="h">### Quality gates</span>
-| QG-01 | <span class="pass">PASS</span> | cancelOrder queues the email
-|       |      | once, after the status change |
-<span class="h">### Findings</span>
-None.</pre></div>
-              </div>
-            </div>
-            <div class="demo-ctrl">
-              <span class="demo-note">The files, fields and paths follow PIRL's real formats; the project and its content are made up for this example, and the files are shortened.</span>
-              <span class="btns"><button type="button" id="demoPrev">‹ Prev</button><button type="button" class="play" id="demoPlay">Pause</button><button type="button" id="demoNext">Next ›</button></span>
-            </div>
-          </div>
+          <div class="team-foot"><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>process-auditor</span><span>runs after every layer in its own sub-agent: it evaluates each role, fixes the cause in PIRL's own instructions when an issue meets its improvement threshold, and writes a record.</span></div>
+          <div class="legend"><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>role</span><span>runs in a sub-agent, so no role checks its own work</span><span>·</span><span>Each Plan picks the smallest team with the expertise the task needs.</span></div>
         </div>
       </section>
 
@@ -696,7 +520,7 @@ None.</pre></div>
       <section id="install">
         <div class="wrap">
           <div class="sec-head tint-lime"><h2>Install</h2><span class="hint">4 steps</span></div>
-          <div class="steps" role="img" aria-label="Install steps: check the requirements, run npx pirl-framework, commit the files, restart your agent">
+          <div class="steps" role="img" aria-label="Install steps: check the requirements, run npx pirl-framework, commit the files, restart your coding agent">
             <div class="step">
               <div class="step-head"><span class="step-num">1</span><h3>Check</h3></div>
               <div class="step-body tint-sky">
@@ -709,7 +533,7 @@ None.</pre></div>
               <div class="step-head"><span class="step-num">2</span><h3>Run</h3></div>
               <div class="step-body tint-sage">
                 <svg class="sicon" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true"><rect x="6" y="8" width="32" height="28" fill="#fff" stroke="#000" stroke-width="2"/><path d="M12 18l6 4-6 4M21 28h10" stroke="#000" stroke-width="2.5"/></svg>
-                <span class="sone">At the repository root:<br /><code>npx pirl-framework</code><br />then choose your agents</span>
+                <span class="sone">At the repository root:<br /><code>npx pirl-framework</code><br />then choose your coding agents</span>
               </div>
             </div>
             <div class="steps-arr" aria-hidden="true">→</div>
@@ -717,7 +541,7 @@ None.</pre></div>
               <div class="step-head"><span class="step-num">3</span><h3>Commit</h3></div>
               <div class="step-body tint-peach">
                 <svg class="sicon" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true"><rect x="6" y="10" width="20" height="24" fill="#fff" stroke="#000" stroke-width="2"/><rect x="18" y="6" width="20" height="24" fill="#b3bd95" stroke="#000" stroke-width="2"/></svg>
-                <span class="sone"><code>.pirl/</code> and the agent files it wrote, so your team shares the same rules</span>
+                <span class="sone"><code>.pirl/</code> and the adapter files it wrote for your coding agents, so your team shares the same rules</span>
               </div>
             </div>
             <div class="steps-arr" aria-hidden="true">→</div>
@@ -725,17 +549,17 @@ None.</pre></div>
               <div class="step-head"><span class="step-num">4</span><h3>Restart</h3></div>
               <div class="step-body tint-periwinkle">
                 <svg class="sicon" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true"><circle cx="22" cy="22" r="15" fill="#fff" stroke="#000" stroke-width="2"/><path d="M18 15l12 7-12 7z" fill="#e91d2a" stroke="#000" stroke-width="1.5"/></svg>
-                <span class="sone">Open your agent at the repository root and approve the browser server if it asks</span>
+                <span class="sone">Restart your coding agent at the repository root and approve the browser server if it asks</span>
               </div>
             </div>
           </div>
           <div class="install-grid" style="margin-top:22px">
-            <div class="folderwin" aria-label="Files written by the installer">
+            <div class="folderwin" aria-label="Files written by the installer for Claude Code and Cursor">
               <div class="folderwin-head"><span><b>~/shop-api</b></span><span>--host claude,cursor</span></div>
               <div class="folderwin-body">
                 <span class="dir">.pirl/</span> <span class="note">PIRL itself: rules, roles, skills, scripts</span><br />
                 <span class="dir">.claude/</span><br />
-                ├─ rules/pirl.md <span class="note">read in every session</span><br />
+                ├─ rules/pirl.md <span class="note">loaded in every session</span><br />
                 └─ skills/pirl-*/ <span class="cnt">5</span><br />
                 <span class="dir">.cursor/</span><br />
                 ├─ rules/pirl.mdc<br />
@@ -743,19 +567,19 @@ None.</pre></div>
                 └─ mcp.json <span class="note">browser server</span><br />
                 .mcp.json <span class="note">browser server for Claude Code</span>
               </div>
-              <div class="folderwin-foot">The files a real install wrote for two agents. The 5 skills: plan, implement, review, standalone, maintain.</div>
+              <div class="folderwin-foot">The files a real install wrote for two coding agents. The 5 skills: plan, implement, review, standalone, maintain.</div>
             </div>
             <ul class="notes" style="margin-top:0">
-              <li><b>In a script or CI —</b> name the agents: <code>npx pirl-framework init --host claude,codex</code>.</li>
+              <li><b>In a script or CI —</b> name the hosts: <code>npx pirl-framework init --host claude,codex</code>.</li>
               <li><b>Your own files —</b> in a file you already own, PIRL writes only between <code>&lt;!-- pirl:begin --&gt;</code> and <code>&lt;!-- pirl:end --&gt;</code>, and it never writes to <code>CLAUDE.md</code>.</li>
-              <li><b>Browser server —</b> for layout checks, a new install registers a browser MCP server in the project MCP file of each agent that has one. It needs npm and a browser. GitHub Copilot has no such file: register <code>node .pirl/bin/pirl.mjs mcp</code> as an MCP server yourself. Skip it with <code>--no-mcp</code>.</li>
+              <li><b>Browser server —</b> for layout checks, a new install registers a browser MCP server in the project MCP file of each coding agent that has one. It needs Node, npm and a browser. GitHub Copilot has no such file: register <code>node .pirl/bin/pirl.mjs mcp</code> as an MCP server yourself. Skip it with <code>--no-mcp</code>.</li>
             </ul>
           </div>
 
-          <p class="sub">Supported agents and the files PIRL writes for them</p>
+          <p class="sub">Supported coding agents and the adapter files PIRL writes for them</p>
           <div class="tbl-wrap">
             <table class="tbl">
-              <thead><tr><th>Agent</th><th><code>--host</code></th><th>Instructions read in every session</th><th>Skills</th></tr></thead>
+              <thead><tr><th>Coding agent</th><th><code>--host</code></th><th>Instructions loaded in every session</th><th>Skills</th></tr></thead>
               <tbody>
                 <tr><td>Claude Code</td><td><code>claude</code></td><td><code>.claude/rules/pirl.md</code></td><td><code>.claude/skills/pirl-*/</code></td></tr>
                 <tr><td>GitHub Copilot</td><td><code>copilot</code></td><td><code>.github/instructions/pirl.instructions.md</code></td><td><code>.github/skills/pirl-*/</code></td></tr>
@@ -782,7 +606,7 @@ None.</pre></div>
                 <tr><td>Review</td><td class="say">“Review the implementation of Plan T01”</td></tr>
                 <tr><td>Fix per a Review</td><td class="say">“Fix per report &lt;report path&gt;”</td></tr>
                 <tr><td>Work outside a Plan</td><td class="say">“Update the AGENTS.md of this repository”</td></tr>
-                <tr><td>Change PIRL itself</td><td class="say">“Fix the cleanup rule in the router”</td></tr>
+                <tr><td>Change the framework</td><td class="say">“Fix the cleanup rule in the router”</td></tr>
               </tbody>
             </table>
           </div>
@@ -804,13 +628,13 @@ None.</pre></div>
               <tbody>
                 <tr><td><code>npx pirl-framework</code></td><td>Installs PIRL. Once it is installed, shows its status and offers to add, update or remove hosts.</td></tr>
                 <tr><td><code>npx pirl-framework@latest update</code></td><td>Updates <code>.pirl/</code> and keeps your local improvements. On a conflict it changes nothing until you resolve it and run <code>update --continue</code>.</td></tr>
-                <tr><td><code>npx pirl-framework remove --host &lt;list&gt;</code></td><td>Removes those hosts' files. Delete <code>.pirl/</code> to uninstall.</td></tr>
-                <tr><td><code>node .pirl/bin/pirl.mjs sync</code></td><td>Regenerates the host files after <code>.pirl/</code> changed.</td></tr>
+                <tr><td><code>npx pirl-framework remove --host &lt;list&gt;</code></td><td>Removes those hosts' adapter files. Delete <code>.pirl/</code> to uninstall.</td></tr>
+                <tr><td><code>node .pirl/bin/pirl.mjs sync</code></td><td>Regenerates the adapter files after <code>.pirl/</code> changed.</td></tr>
               </tbody>
             </table>
           </div>
           <ul class="notes">
-            <li><b>Options —</b> <code>--host &lt;list&gt;</code>, <code>--yes</code>, <code>--dir &lt;folder&gt;</code>, <code>--force</code> (overwrite agent files edited by hand), <code>--mcp</code> / <code>--no-mcp</code> (register or stop registering the browser server), <code>--help</code>.</li>
+            <li><b>Options —</b> <code>--host &lt;list&gt;</code>, <code>--yes</code>, <code>--dir &lt;folder&gt;</code>, <code>--force</code> (overwrite adapter files edited by hand), <code>--mcp</code> / <code>--no-mcp</code> (register or stop registering the browser server), <code>--help</code>.</li>
           </ul>
         </div>
       </section>
@@ -831,7 +655,7 @@ None.</pre></div>
           <div class="faq">
             <div class="rc">
               <div class="rc-title"><h3>What is PIRL Framework?</h3></div>
-              <div class="rc-body tint-sage"><p>PIRL (Plan – Implement – Review Layer) is a set of instruction files that coordinates software development work for AI coding agents. It plans a request with quality gates, implements one Plan and has a separate agent verify it, reviews the result in a new session, and evaluates every run.</p></div>
+              <div class="rc-body tint-sage"><p>PIRL (Plan – Implement – Review Layer) is a set of instruction files that coordinates software development work for AI coding agents. It plans a request with quality gates, implements one Plan and has a sub-agent verify it, reviews the result in a new session, and evaluates every layer run.</p></div>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>Is it only a code review tool?</h3></div>
@@ -847,11 +671,11 @@ None.</pre></div>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>Which AI coding agents does it work with?</h3></div>
-              <div class="rc-body tint-steel"><p>Claude Code, GitHub Copilot, Codex CLI, Cursor, Gemini CLI and Antigravity. The installer writes the instruction and skill files each of them reads.</p></div>
+              <div class="rc-body tint-steel"><p>Claude Code, GitHub Copilot, Codex CLI, Cursor, Gemini CLI and Antigravity. The installer writes the instruction and skill files that each of them reads.</p></div>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>What do I need to run it?</h3></div>
-              <div class="rc-body tint-periwinkle"><p>Node.js 18 or newer for the installer, Python 3.9 or newer for the validator and record scripts, and a local Git repository. The browser MCP server used for layout checks also needs npm and a browser.</p></div>
+              <div class="rc-body tint-periwinkle"><p>Node.js 18 or newer for the installer, Python 3.9 or newer for the validator, the record tool and the skill scripts, and a local Git repository. The browser MCP server used for layout checks also needs npm and a browser.</p></div>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>Does it cost anything or need an API key?</h3></div>
@@ -863,7 +687,7 @@ None.</pre></div>
             </div>
             <div class="rc">
               <div class="rc-title"><h3>How do I update or remove it?</h3></div>
-              <div class="rc-body tint-sage"><p>Run <code>npx pirl-framework@latest update</code> to update <code>.pirl/</code> and keep your local improvements. Run <code>npx pirl-framework remove --host &lt;list&gt;</code> to remove a host's files, and delete <code>.pirl/</code> to uninstall.</p></div>
+              <div class="rc-body tint-sage"><p>Run <code>npx pirl-framework@latest update</code> to update <code>.pirl/</code> and keep your local improvements. Run <code>npx pirl-framework remove --host &lt;list&gt;</code> to remove a host's adapter files, and delete <code>.pirl/</code> to uninstall.</p></div>
             </div>
           </div>
         </div>
@@ -890,7 +714,7 @@ None.</pre></div>
       <div class="wrap foot-in">
         <span>PIRL Framework — Plan · Implement · Review · MIT license</span>
         <span class="foot-nav">
-          <a href="#how">How</a><a href="#example">Example</a><a href="#install">Install</a><a href="#use">Use</a><a href="#commands">Commands</a><a href="#faq">FAQ</a>
+          <a href="#how">How</a><a href="#install">Install</a><a href="#use">Use</a><a href="#commands">Commands</a><a href="#faq">FAQ</a>
         </span>
         <span>Install from <a href="https://www.npmjs.com/package/pirl-framework" target="_blank" rel="noopener">npm</a></span>
       </div>
@@ -944,41 +768,11 @@ None.</pre></div>
             }
             next();
           }
-          if (!reduce) whenVisible(term, play);
-          document.getElementById("termReplay").addEventListener("click", play);
+          var replay = document.getElementById("termReplay");
+          if (reduce) { replay.hidden = true; }
+          else { whenVisible(term, play); replay.addEventListener("click", play); }
         }
 
-        /* Example: steps advance on their own; tabs, Prev, Next and Pause control it. */
-        var demo = document.getElementById("demo");
-        if (demo) {
-          var tabs = demo.querySelectorAll("[role=tab]"), frames = demo.querySelectorAll(".demo-frame");
-          var playBtn = document.getElementById("demoPlay"), idx = 0, playing = !reduce, start = 0, raf = null, DUR = 7000;
-          function show(n) {
-            idx = (n + tabs.length) % tabs.length;
-            for (var j = 0; j < tabs.length; j++) {
-              tabs[j].setAttribute("aria-selected", j === idx ? "true" : "false");
-              frames[j].hidden = j !== idx;
-              tabs[j].querySelector(".bar").style.width = j < idx ? "100%" : "0";
-            }
-            start = performance.now();
-          }
-          function tick(t) {
-            if (playing) {
-              var p = Math.min(1, (t - start) / DUR);
-              tabs[idx].querySelector(".bar").style.width = (p * 100) + "%";
-              if (p >= 1) show(idx + 1);
-            }
-            raf = requestAnimationFrame(tick);
-          }
-          function setPlaying(on) { playing = on; playBtn.textContent = on ? "Pause" : "Play"; if (on) start = performance.now() - (parseFloat(tabs[idx].querySelector(".bar").style.width) || 0) / 100 * DUR; }
-          Array.prototype.forEach.call(tabs, function (t, j) { t.addEventListener("click", function () { setPlaying(false); show(j); }); });
-          document.getElementById("demoPrev").addEventListener("click", function () { setPlaying(false); show(idx - 1); });
-          document.getElementById("demoNext").addEventListener("click", function () { setPlaying(false); show(idx + 1); });
-          playBtn.addEventListener("click", function () { setPlaying(!playing); });
-          setPlaying(playing);
-          show(0);
-          if (!reduce) whenVisible(demo, function () { start = performance.now(); raf = requestAnimationFrame(tick); });
-        }
       })();
     </script>
   </body>
