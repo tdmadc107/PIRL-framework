@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*"
 metadata:
   id: ".agents/instructions/layered-task-execution"
   kind: "instruction"
-  version: "2.8.2"
+  version: "2.8.6"
   status: "active"
 ---
 
@@ -106,10 +106,12 @@ A host without a mechanism to create agents does not block the work: the coordin
 This rule applies to the Plan → Implement → Review chain of development work.
 Work in the chain covers implementing product source code (with accompanying documentation in the target repository), creating/updating the repository's context documentation, and writing, updating and running functional tests under the [FUT rule](#functional-tests-fut-rule) when a REQ/specification needs them.
 Building, running the application/database/browser for acceptance, measuring performance or load, running tests outside FUT, building new harnesses or verification scripts, deploying and releasing belong to the user's build/test/release stage, outside the task lifecycle: that stage produces no evidence for the framework and hands no results back to the task.
+Making a file that only running the application or a browser, or a tool that records, renders or encodes media, can produce (for example a screen recording, a screenshot or a rendered image that the product ships) is work of that stage too, even when the request asks for the file as part of the product: no task produces it, the Plan requests it from the user as content per the [Plan contract](plan.instructions.md#investigating-and-settling-decisions), which the user supplies or assigns as a standalone task, and the task only references it at the path a REQ settles, with QGs that conclude on the source that references it, never on properties measured from the file.
 Defects the user sees there are sent as an independent fix request, which is a new task.
 The only exception is [layout verification with mocks](layout-verification.instructions.md) during an Implement run.
 
 Verifying an implementation result is the agent's reasoning: read the diff and the source, trace the execution path from the entrypoint through callers, guards and write/read operations to the final state, check each `Required logic` of the QG, pick a counterexample or failure branch that could refute it, challenge competing explanations, then conclude `PASS|FAIL|BLOCKED` with sources.
+When a `Required logic` applies to each member of a set (for example each statement, sentence, element, file or line in the QG's scope), the role reads every member of the set before concluding, and a FAIL names every member that violates a clause, each with its location and the clause it violates, so that one repair can address them all; a condition such as "FAIL on the first member that …" states when the verdict is FAIL, not where the reading stops.
 Reading files, diffs, git history or searching gathers sources for the reasoning; it is not a verification run.
 Test/build/run results, whether already in the repository, CI, an old report or from the test run under FUT, are not a baseline or PASS/FAIL evidence for a QG: a red test must be explained from the source, and a green test only proves the cases it ran.
 
@@ -130,7 +132,7 @@ Per layer:
 - Review does not build and does not create or run tests or mocks; it does not open a FIND/RISK/BLOCK because of missing tests, not having built/run, or red/green tests.
   Each conclusion is proven or refuted by reasoning on the source; tests in the diff that violate FUT are a defect to fix under the Review contract.
   For a diff that changes the UI, Review reads Implement's screenshots and layout verification summary per the [layout verification instructions](layout-verification.instructions.md).
-- No layer asks the user for build/test/release results, measurements, screenshots or operational data for a task to be `implemented`, PASS or closed.
+- No layer asks the user for build/test/release results, measurements, screenshots or operational data as evidence for a task to be `implemented`, PASS or closed; a file the product ships that only that stage can make is content, requested per the paragraph on such files above.
   Do not put them in `Authorization condition`, `Next allowed owner/layer`, a confirmation checkpoint, `awaiting_confirmation` or the task's open-items list; do not hold a task or report waiting for them.
   A task ends when its own QGs have been concluded by reasoning.
   Layout screenshots produced by the Implement run itself per the [layout verification instructions](layout-verification.instructions.md) are not data supplied by the user.
@@ -195,7 +197,7 @@ Asking the user for a decision or for content is not a handoff: the run pauses a
 - After the layer's output is settled and before cleanup, [`process-auditor`](../roles/process-auditor.role.md) evaluates the run: every role that took part and the coordinator itself (choosing the team, assigning work, merging results).
   At Review, `process-auditor` also re-evaluates the roles of the reviewed Implement run per the [Evaluations section](review.instructions.md#evaluations-assessing-implement-roles).
 - Delegate `process-auditor` to a separate agent per the [assignment principles](#assignment-principles) and record `mode: agent`.
-  Its assignment lists exactly its inputs: `framework_ref`; the paths of the run's output (Plan files, the Implementation Record, the report); for each role, its `mode`, the part assigned, its result and the sources it cited as paths with line ranges; the user's answers quoted; each contractual command run (validators, `layer_record.py`, tests under FUT) with its result; at Review, also the record of the reviewed Implement run.
+  Its assignment lists exactly its inputs: `framework_ref`; the paths of the run's output (Plan files, the Implementation Record, the report); for each role, its `mode`, the part assigned, its result and the sources it cited as paths with line ranges; the user's answers quoted; each contractual command run (validators, `layer_record.py`, tests under FUT) with its result; at Review, also the record of the reviewed Implement run; after a fix that changes the run's output, also the inputs that [Issues, improvements and the record](#issues-improvements-and-the-record) adds.
   Its question is the screening of every conclusion and decision of the run, in the two levels of [Screening every conclusion](self-evaluation.instructions.md#screening-every-conclusion), which also limit what it reads beyond those inputs.
   The coordinator may name suspicions of its own in the assignment; `process-auditor` settles them as suspicions of the second level, and they do not narrow the screening.
   Only when the host has no tool to create sub-agents or the call fails does the coordinator self-evaluate, record `mode: self` and state that reason in `summary`.
@@ -205,6 +207,13 @@ Asking the user for a decision or for content is not a handoff: the run pauses a
 `process-auditor` classifies each issue by cause, applies the improvements and writes the run's record per the [self-evaluation instructions](self-evaluation.instructions.md), which it reads in full; the coordinator reads them only when it self-evaluates in `mode: self`.
 
 Output issues (product source, Plan, report) are also returned to the owning role to fix within the run, under the layer's contract and limits (for example Implement's two-repair limit).
+When such a fix changes the run's output (for example a repair of the product, an edit of the Plan, the Implementation Record or the report, or a new verification conclusion), the record is appended only after the output is settled again: fixed, or recorded as failed or blocked under the layer's limits.
+Before the record, the coordinator runs again each contractual command whose input the fix changed (for example the validator), then gives `process-auditor` the changed ranges, the user's answer that settled the fix, if any, the conclusions of the verification that followed, if any, and the results of those commands.
+`process-auditor` screens each new or changed conclusion at the first level of [Screening every conclusion](self-evaluation.instructions.md#screening-every-conclusion) and settles the suspicions they raise at the second level, and the record's `outcome` and `roles` describe the output after the fix.
+The coordinator gives those inputs to the same `process-auditor` agent that screened the run, by continuing that agent with a message instead of creating a new one: that agent already holds the screening of the rest of the run, so it reads only what the fix changed.
+The rule that a verification after a repair runs in a new agent ([Implement contract](implement.instructions.md#verifying-quality-gates-by-reasoning)) does not apply to `process-auditor`, which did not produce the fix it screens.
+Only when the host cannot continue an agent does the coordinator create a new `process-auditor` agent, whose assignment adds to the inputs of [Timing and evaluator](#timing-and-evaluator) the issues and improvements that the first agent reported and the inputs above.
+A record appended before such a fix is corrected by a new record whose `supersedes` points to it and that carries every role of the run, including the verification that followed the fix.
 `process-auditor` only edits framework files.
 
 ### Reporting

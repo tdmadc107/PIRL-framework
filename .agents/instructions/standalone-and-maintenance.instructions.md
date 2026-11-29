@@ -104,11 +104,12 @@ bin/
   pirl-review/    Review skill: same layout
   pirl-standalone/ standalone task skill: SKILL.md only
   pirl-maintain/  framework maintenance skill: SKILL.md only
+landing/          landing page and the files its site serves: index.html, 404.html, og.png, the install and layers videos with their posters, icons, site.webmanifest, robots.txt, sitemap.xml (source repository only, not published)
 .tmp/             temporary output, ignored by Git (layout snapshots, the notes of a layer run's agents, tool logs, an update waiting for its conflicts to be resolved)
 <plan-set>/       Plan package and its Review reports, created at the Hub root unless the user names another directory (ignored by Git)
 ```
 
-Installed into a workspace, the Hub is the `.pirl/` folder with the tree above, minus `package.json` and plus `manifest.json`; the adapter files sit in the workspace, where each host looks for them:
+Installed into a workspace, the Hub is the `.pirl/` folder with the tree above, minus `package.json` and `landing/` and plus `manifest.json`; the adapter files sit in the workspace, where each host looks for them:
 
 ```text
 <workspace>/

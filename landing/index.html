@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="PIRL Framework makes AI coding agents like Claude Code, GitHub Copilot and Cursor plan, implement and review work: quality gates, separate verification, a review in a new session. Free, MIT, one npx command." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="google-site-verification" content="aG88k6jywBHI8U4Hje_onl6sSszww5mUFQI2IY33r00" />
+    <link rel="canonical" href="https://pirl.pages.dev/" />
+    <link rel="icon" href="favicon.ico" sizes="48x48" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="favicon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="PIRL Framework" />
+    <meta property="og:title" content="PIRL Framework — Plan · Implement · Review for AI coding agents" />
+    <meta property="og:description" content="A Plan · Implement · Review workflow for AI coding agents: quality gates before the code, separate verification, a review in a new session. Install with npx pirl-framework." />
+    <meta property="og:url" content="https://pirl.pages.dev/" />
+    <meta property="og:image" content="https://pirl.pages.dev/og.png" />
+    <meta property="og:image:secure_url" content="https://pirl.pages.dev/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PIRL Framework: AI writes your code in minutes. Who plans, verifies and reviews it?" />
+    <title>PIRL Framework — Plan · Implement · Review for AI coding agents</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://pirl.pages.dev/#website",
+            "url": "https://pirl.pages.dev/",
+            "name": "PIRL Framework",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://pirl.pages.dev/#software",
+            "name": "PIRL Framework",
+            "alternateName": "PIRL (Plan – Implement – Review Layer)",
+            "description": "A Plan · Implement · Review workflow for AI coding agents: quality gates before the code, separate verification, a review in a new session. Install with npx pirl-framework.",
+            "url": "https://pirl.pages.dev/",
+            "image": "https://pirl.pages.dev/og.png",
+            "applicationCategory": "DeveloperApplication",
+            "license": "https://opensource.org/licenses/MIT",
+            "downloadUrl": "https://www.npmjs.com/package/pirl-framework",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://pirl.pages.dev/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is PIRL Framework?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "PIRL (Plan – Implement – Review Layer) is a set of instruction files that coordinates software development work for AI coding agents. It plans a request with quality gates, implements one Plan and has a sub-agent verify it, reviews the result in a new session, and evaluates every layer run."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is it only a code review tool?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Review is one of three layers. Plan sets the requirements and quality gates. Implement carries out one Plan. Review checks the result against that Plan."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I use it for work that does not need a Plan?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. A standalone task is work you assign directly, such as writing or updating documentation, an investigation or a small fix. PIRL does it within the scope you set, checks its own output and reports what was done, how it was checked and what remains unknown."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How is it different from prompting the agent yourself?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The Plan sets quality gates before any code is written. No role verifies its own output. The review runs in a session that did not write the code. Every conclusion cites its source. When evidence is missing, the verdict is BLOCKED, not a guessed PASS."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which AI coding agents does it work with?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "PIRL works with Claude Code, GitHub Copilot, Codex CLI, Cursor, Gemini CLI and Antigravity. The installer writes the instruction and skill files that each of them reads."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What do I need to run it?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "You need Node.js 18 or newer for the installer, Python 3.9 or newer for the validator, the record tool and the skill scripts, and a local Git repository. The browser MCP server used for layout verification also needs npm and a browser."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does it cost anything or need an API key?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. PIRL is free under the MIT license. It calls no model and needs no API key. Your coding agent runs it with the model you already chose."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does it commit, push or deploy for me?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. PIRL never commits, pushes or deploys unless you ask. It keeps your uncommitted changes. Plans, Review reports and records stay out of Git."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I update or remove it?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Run npx pirl-framework@latest update to update .pirl/ and keep your local improvements. Run npx pirl-framework remove --host <list> to remove a host's adapter files. Delete .pirl/ to uninstall."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <style>
+      :root {
+        --red: #e91d2a; --yellow: #fcc20f; --purple: #6a26a4; --link: #0000ee;
+        --canvas: #ffffff; --ink: #000000;
+        --olive: #8e8a25; --sage: #b3bd95; --salmon: #d77a7a; --peach: #e6915d;
+        --lime: #c0d4a7; --sky: #9ab6c8; --steel: #a5b8c0; --periwinkle: #8c9ae0;
+        --display: "Arial Black", "Arial Bold", Helvetica, Arial, sans-serif;
+        --ui: Helvetica, Arial, sans-serif;
+        --body: "Times New Roman", Times, serif;
+        --code: "Courier New", Courier, monospace;
+      }
+      * { box-sizing: border-box; border-radius: 0 !important; }
+      html { scroll-behavior: smooth; background: var(--ink); }
+      body { margin: 0; background: var(--ink); color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.4; }
+      ::selection { background: var(--yellow); color: var(--ink); }
+      a { color: var(--link); text-decoration: underline; }
+      code { text-transform: none; }
+      a:focus-visible, button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+      /* Dell-1996 page frame: thick black border wrapping the whole page.
+         The top edge merges into the black header bar. */
+      .frame { background: var(--canvas); min-height: 100vh; border: 8px solid var(--ink); }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+      @media (max-width: 600px) { .wrap { padding: 0 16px; } }
+
+      header.site { position: sticky; top: 0; z-index: 20; background: var(--ink); color: var(--canvas); border-bottom: 1px solid var(--ink); }
+      .site-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding-top: 8px; padding-bottom: 8px; flex-wrap: wrap; }
+      .brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--canvas); }
+      .brand b { font-family: var(--ui); font-weight: 700; font-size: 16px; text-transform: uppercase; color: var(--canvas); }
+      .brand span { font-family: var(--ui); font-weight: 700; font-size: 12px; color: var(--red); }
+      nav.links { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+      nav.links a.navlink { color: var(--canvas); text-decoration: none; font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; }
+      nav.links a.navlink:hover { text-decoration: underline; }
+      @media (max-width: 820px) { nav.links a.navlink { display: none; } }
+
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--ink); color: #ffffff; font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; text-decoration: none; padding: 10px 20px; border: 1px solid var(--ink); }
+      .btn:hover { text-decoration: underline; }
+      .btn.small { padding: 8px 14px; }
+      .btn.sticker { background: var(--yellow); color: var(--ink); border: 1px solid var(--ink); box-shadow: 2px 2px 0 var(--purple); }
+
+      /* HERO */
+      .hero { padding: 48px 0 52px; }
+      .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: start; }
+      @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 28px; } .hero { padding: 28px 0; } }
+      .status-line { display: inline-block; font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; color: var(--ink); background: var(--yellow); border: 1px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); padding: 6px 12px; margin-bottom: 22px; }
+      h1 { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(28px, 4.6vw, 44px); line-height: 1.0; margin: 0 0 16px; }
+      h1 .q { color: var(--red); }
+      h1 .kicker { display: block; font-family: var(--ui); font-weight: 700; font-size: 13px; line-height: 1.35; margin-bottom: 12px; }
+      .hero p.lede { font-size: 17px; margin: 0 0 22px; max-width: 30em; }
+
+      /* verdict stamps — seal style */
+      .stamp { display: inline-block; font-family: var(--display); font-weight: 900; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; padding: 4px 12px; border: 3px double currentColor; transform: rotate(-2deg); background: var(--canvas); }
+      .stamp.fail { color: var(--red); border-color: var(--red); background: #fff; }
+      .stamp.pass { color: #2e5b1e; border-color: #2e5b1e; background: var(--lime); transform: rotate(1.5deg); }
+      .stamp.blocked { color: #6b4e00; border-color: #6b4e00; background: var(--yellow); transform: rotate(-1deg); }
+      .stamp.grey { color: #555; border-color: #555; background: #eee; font-family: var(--ui); font-weight: 700; border-style: solid; border-width: 1px; transform: rotate(2deg); }
+
+      /* SECTIONS — no divider lines between sections at all: the tinted
+         ribbon header of each section is the separator, and generous
+         vertical breathing room keeps the page reading as one flow
+         instead of a stack of cut-apart blocks. */
+      section { padding: 60px 0 64px; }
+      @media (max-width: 600px) { section { padding: 46px 0 50px; } }
+      .sec-head { border: 1px solid var(--ink); padding: 20px 16px; margin-bottom: 18px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+      .sec-head h2 { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(22px, 3.4vw, 34px); line-height: 1.0; margin: 0; }
+      .sec-head .hint { font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; background: var(--canvas); border: 1px solid var(--ink); padding: 4px 10px; white-space: nowrap; }
+      .tint-olive { background: var(--olive); } .tint-sage { background: var(--sage); } .tint-salmon { background: var(--salmon); }
+      .tint-peach { background: var(--peach); } .tint-lime { background: var(--lime); } .tint-sky { background: var(--sky); }
+      .tint-steel { background: var(--steel); } .tint-periwinkle { background: var(--periwinkle); }
+      h3 { font-family: var(--ui); font-weight: 700; font-size: 14px; text-transform: uppercase; margin: 0; line-height: 1.2; }
+      .rc { border: 1px solid var(--ink); background: var(--canvas); display: flex; flex-direction: column; }
+      .rc-title { background: var(--canvas); border-bottom: 1px solid var(--ink); padding: 6px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+      .rc-body { padding: 14px 16px; flex: 1; }
+      .rc-body p { margin: 0; }
+
+      /* PROBLEM — visual contrast */
+      .vs-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: stretch; }
+      @media (max-width: 760px) { .vs-grid { grid-template-columns: 1fr; } .vs-badge { margin: 0 auto; } }
+      .vs-badge { align-self: center; font-family: var(--display); font-weight: 900; font-size: 18px; background: var(--ink); color: #fff; border: 1px solid var(--ink); width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; }
+      .vs-flow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; font-family: var(--ui); font-weight: 700; font-size: 11px; text-transform: uppercase; }
+      .vs-flow .node { background: var(--canvas); border: 1px solid var(--ink); padding: 5px 9px; }
+      .vs-flow .arr { font-size: 16px; }
+      .vs-flow .loop { border: 1px dashed var(--ink); padding: 5px 9px; background: rgba(255,255,255,.55); }
+      .vs-result { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .vs-result .bubble { font-style: italic; font-size: 16px; }
+      .vs-caption { margin-top: 12px !important; font-size: 13px; }
+
+      /* HOW — flow diagram */
+      .flow { display: grid; grid-template-columns: 1fr 28px 1fr 28px 1fr 28px 1fr; align-items: stretch; }
+      .flow-arr { display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 20px; }
+      @media (max-width: 860px) {
+        .flow { grid-template-columns: 1fr; }
+        .flow-arr { padding: 6px 0; transform: rotate(90deg); }
+      }
+      .flow .rc-body { text-align: center; padding: 16px 12px; }
+      .flow .ficon { display: block; margin: 0 auto 10px; }
+      .flow .fname { font-family: var(--display); font-weight: 900; font-size: 19px; text-transform: uppercase; display: block; margin-bottom: 6px; }
+      .flow .fone { font-size: 13px; display: block; }
+      .flow .fstep { font-family: var(--ui); font-weight: 700; font-size: 11px; text-transform: uppercase; }
+      .stamps-row { margin-top: 18px; border: 1px solid var(--ink); background: var(--canvas); padding: 12px 16px; display: flex; align-items: center; gap: 14px 20px; flex-wrap: wrap; }
+      .stamps-row .slabel { font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; }
+      .stamps-row .snote { font-size: 13px; font-style: italic; }
+
+      /* FILE TREE — the window that holds it */
+      .folderwin { border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: var(--canvas); }
+      .folderwin-head { background: var(--ink); color: #fff; padding: 7px 12px; font-family: var(--code); font-size: 13px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .folderwin-head b { color: var(--yellow); }
+      .folderwin-body { background: var(--sky); padding: 16px; font-family: var(--code); font-size: 13.5px; line-height: 1.9; }
+      .folderwin-body .dir { font-weight: 700; background: var(--yellow); border: 1px solid var(--ink); padding: 0 6px; }
+      .folderwin-body .cnt { background: var(--canvas); border: 1px solid var(--ink); padding: 0 6px; font-size: 12px; }
+
+      /* INSTALL — step diagram */
+      .steps { display: grid; grid-template-columns: 1fr 28px 1fr 28px 1fr 28px 1.25fr; align-items: stretch; }
+      .steps-arr { display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 20px; }
+      @media (max-width: 900px) { .steps { grid-template-columns: 1fr; } .steps-arr { padding: 6px 0; transform: rotate(90deg); } }
+      .step { border: 1px solid var(--ink); background: var(--canvas); display: flex; flex-direction: column; }
+      .step-head { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--ink); padding: 6px 12px; background: var(--canvas); }
+      .step-num { font-family: var(--display); font-weight: 900; font-size: 20px; background: var(--ink); color: #fff; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; flex: none; }
+      .step-body { padding: 14px; flex: 1; text-align: center; }
+      .step-body .sicon { display: block; margin: 0 auto 10px; }
+      .step-body .sone { font-size: 13px; display: block; }
+
+      /* WHO — one line */
+      .who-line { border: 1px solid var(--ink); background: var(--lime); padding: 18px 20px; font-size: 16px; text-align: center; }
+      .who-line b { font-family: var(--ui); text-transform: uppercase; font-size: 13px; }
+
+      /* FAQ */
+      .faq { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      @media (max-width: 760px) { .faq { grid-template-columns: 1fr; } }
+      .faq .rc-title { padding: 10px 12px; }
+      .faq .rc-body p { font-size: 15px; }
+
+      /* ACCENT DIVIDER — used sparingly, only at the two key transitions:
+         before the FAQ and above the footer. A thin rule that
+         stays inside the content column, fades out at both ends, and
+         carries a small yellow diamond at its centre. */
+      .accent-divider { position: relative; height: 1px; background: linear-gradient(90deg, transparent, rgba(0,0,0,.5) 18%, rgba(0,0,0,.5) 82%, transparent); }
+      .accent-divider::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; background: var(--yellow); border: 1px solid var(--ink); transform: translate(-50%, -50%) rotate(45deg); }
+
+      /* SHARE */
+      .share { padding: 26px 0 30px; }
+      .share-row { border: 1px solid var(--ink); background: var(--canvas); padding: 14px 16px; display: flex; align-items: center; gap: 12px 14px; flex-wrap: wrap; }
+      .share-row .slabel { font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; margin-right: 6px; }
+      .share-row .btn { cursor: pointer; }
+      .share-row .btn.light { background: var(--canvas); color: var(--ink); }
+      .share-row .only-touch { display: none; }
+      @media (hover: none) and (pointer: coarse) { .share-row .only-touch { display: inline-flex; } }
+      .share-row .snote { font-size: 13px; font-style: italic; }
+
+      footer.site { background: var(--canvas); padding: 28px 0 36px; }
+      .foot-in { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; font-size: 12px; align-items: baseline; }
+      .foot-nav { display: flex; gap: 18px; flex-wrap: wrap; }
+      .foot-nav a { font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; color: var(--ink); text-decoration: none; }
+      .foot-nav a:hover { text-decoration: underline; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    
+      /* TERMINAL — replays a real install */
+      .term { border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: #111; color: #e8e8e8; }
+      .term-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--canvas); color: var(--ink); border-bottom: 1px solid var(--ink); padding: 7px 12px; font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; }
+      .term-head .dots { display: inline-flex; gap: 6px; margin-right: 10px; vertical-align: middle; }
+      .term-head .dots i { width: 10px; height: 10px; border: 1px solid var(--ink); display: inline-block; }
+      .term-head .dots i:nth-child(1) { background: var(--red); } .term-head .dots i:nth-child(2) { background: var(--yellow); } .term-head .dots i:nth-child(3) { background: var(--lime); }
+      .term-head button { font: inherit; background: var(--yellow); color: var(--ink); border: 1px solid var(--ink); padding: 3px 10px; cursor: pointer; }
+      .term-body { margin: 0; padding: 14px 16px; min-height: 330px; font-family: var(--code); font-size: 13px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+      .term-body .ln { display: block; }
+      .term-body .p { color: var(--yellow); }
+      .term-body .c { color: #fff; font-weight: 700; }
+      .term-body .ok { color: #b8e08a; }
+      .term-body .dim { color: #9aa4a8; }
+      .term-body .cur { display: inline-block; width: 8px; height: 1.1em; background: var(--yellow); vertical-align: text-bottom; animation: blink 1s steps(1) infinite; }
+      @keyframes blink { 50% { opacity: 0; } }
+      .term-foot { background: var(--canvas); color: var(--ink); border-top: 1px solid var(--ink); padding: 6px 12px; font-size: 12px; font-style: italic; }
+
+      /* TEAM — roles per layer */
+      .team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      @media (max-width: 860px) { .team { grid-template-columns: 1fr; } }
+      .team .rc-body { display: flex; flex-direction: column; gap: 10px; }
+      .team .grp { font-family: var(--ui); font-weight: 700; font-size: 11px; text-transform: uppercase; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--code); font-size: 12.5px; font-weight: 700; background: var(--canvas); border: 1px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); padding: 3px 8px; }
+      .chip svg { flex: none; }
+      .chip.check { background: var(--yellow); }
+      .team-foot { margin-top: 16px; border: 1px solid var(--ink); background: var(--steel); padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: 15px; }
+      .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: 13px; align-items: center; }
+
+      /* TREE — files a real install writes */
+      .tree { max-width: 520px; margin-top: 22px; }
+      .folderwin-body .note { font-family: var(--body); font-style: italic; font-size: 13px; }
+      .folderwin-foot { border-top: 1px solid var(--ink); padding: 6px 12px; font-size: 12px; font-style: italic; }
+
+      /* COMMAND — a copyable shell command */
+      .cmd { display: inline-flex; align-items: stretch; border: 1px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); background: var(--ink); max-width: 100%; }
+      .cmd code { font-family: var(--code); font-size: 16px; font-weight: 700; color: #fff; padding: 10px 14px; white-space: nowrap; overflow-x: auto; }
+      .cmd code::before { content: "$ "; color: var(--yellow); }
+      .cmd button { font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; background: var(--yellow); color: var(--ink); border: 0; border-left: 1px solid var(--ink); padding: 0 14px; cursor: pointer; }
+      .cmd button:hover { text-decoration: underline; }
+      .cmd-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 12px; }
+      .copy-note { font-size: 13px; font-style: italic; min-height: 1em; }
+      .notes code, .tbl code, .step-body code, .faq code { font-family: var(--code); font-size: 12.5px; background: rgba(255,255,255,.7); border: 1px solid var(--ink); padding: 0 4px; }
+
+      /* RUN — excerpts of the real Plan, Implement and Review run of this page */
+      .run-intro, .run-outro { font-size: 16px; margin: 0 0 18px; max-width: 46em; }
+      .run-outro { margin: 18px 0 0; }
+      .run-steps { display: grid; gap: 20px; }
+      .video { margin: 0 0 26px; border: 1px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); background: var(--ink); }
+      .video video { display: block; width: 100%; height: auto; }
+      .video figcaption { background: var(--canvas); border-top: 1px solid var(--ink); padding: 6px 12px; font-size: 13px; font-style: italic; }
+      .run-step { display: grid; grid-template-columns: .7fr 1.3fr; gap: 20px; align-items: start; }
+      @media (max-width: 860px) { .run-step { grid-template-columns: 1fr; } }
+      .run-left { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+      .run-left p { margin: 0; font-size: 15px; }
+      .session { font-family: var(--ui); font-weight: 700; font-size: 11px; text-transform: uppercase; border: 1px solid var(--ink); background: var(--yellow); padding: 3px 8px; }
+      .doc { border: 1px solid var(--ink); background: var(--canvas); box-shadow: 4px 4px 0 var(--ink); min-width: 0; }
+      .doc-head { background: var(--ink); color: #fff; font-family: var(--code); font-size: 12px; padding: 7px 10px; word-break: break-all; }
+      .doc-head b { color: var(--yellow); font-family: var(--ui); font-size: 10px; text-transform: uppercase; display: block; margin-bottom: 2px; }
+      .doc-body { margin: 0; padding: 12px 14px; font-family: var(--code); font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+
+      /* TABLES */
+      .tbl-wrap { border: 1px solid var(--ink); background: var(--canvas); overflow-x: auto; }
+      .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+      .tbl th { font-family: var(--ui); font-weight: 700; font-size: 11px; text-transform: uppercase; text-align: left; background: var(--ink); color: #fff; padding: 8px 12px; }
+      .tbl td { border-top: 1px solid var(--ink); padding: 8px 12px; vertical-align: top; }
+      .tbl td:first-child { font-family: var(--ui); font-weight: 700; font-size: 13px; }
+      .tbl td.say { font-style: italic; font-size: 15px; }
+      .notes { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+      .notes li { border: 1px solid var(--ink); background: var(--canvas); padding: 10px 14px; font-size: 15px; }
+      .notes li b { font-family: var(--ui); font-size: 12px; text-transform: uppercase; }
+      .tbl th code { background: transparent; border: 0; color: #fff; padding: 0; }
+      .sub { font-family: var(--ui); font-weight: 700; font-size: 13px; text-transform: uppercase; margin: 26px 0 10px; }
+    </style>
+  </head>
+  <body>
+   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="person" viewBox="0 0 12 12"><circle cx="6" cy="3.5" r="2.5" fill="#000"/><path d="M1 12c0-3 2.2-5 5-5s5 2 5 5z" fill="#000"/></symbol></svg>
+   <div class="frame">
+    <header class="site">
+      <div class="wrap site-in">
+        <a class="brand" href="#top"><b>PIRL Framework</b><span>MIT</span></a>
+        <nav class="links">
+          <a class="navlink" href="#how">How it works</a>
+          <a class="navlink" href="#example">Real run</a>
+          <a class="navlink" href="#install">Install</a>
+          <a class="navlink" href="#use">Use</a>
+          <a class="navlink" href="#commands">Commands</a>
+          <a class="navlink" href="#faq">FAQ</a>
+          <a class="btn small sticker" href="#install">Install</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- HERO -->
+      <div class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <span class="status-line">A free MIT package on npm</span>
+            <h1><span class="kicker">PIRL Framework — a Plan · Implement · Review workflow for AI coding agents</span>AI writes your code in minutes. <span class="q">Who plans, verifies and reviews it?</span></h1>
+            <p class="lede">PIRL makes the coding agent you already use plan the work, implement it and then review it in a separate session. It is a set of instruction files installed into your repository. It calls no model and needs no API key.</p>
+            <div class="cmd-row">
+              <span class="cmd"><code>npx pirl-framework</code><button type="button" class="copy" data-copy="npx pirl-framework" aria-label="Copy the install command">Copy</button></span>
+              <a class="btn" href="https://www.npmjs.com/package/pirl-framework" target="_blank" rel="noopener">See it on npm</a>
+            </div>
+            <p class="copy-note" role="status" aria-live="polite">Run it at the root of your repository.</p>
+          </div>
+          <div class="term" aria-label="Terminal: installing PIRL in a repository">
+            <div class="term-head"><span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Install in one command</span><button type="button" id="termReplay">Replay</button></div>
+            <pre class="term-body" id="term"><span class="ln" data-k="cmd"><span class="p">~/shop-api $ </span><span class="c">npx pirl-framework init --host claude,cursor --yes</span></span><span class="ln ok" data-k="out">Installed PIRL 1.2.1 in .pirl/; hosts: claude, cursor; 14 adapter file(s) written.</span><span class="ln dim" data-k="out">Commit .pirl/ and the adapter files with your repository; Git keeps Plans, reports and records out through .pirl/.gitignore.</span><span class="ln" data-k="cmd"><span class="p">~/shop-api $ </span><span class="c">git status --short</span></span><span class="ln dim" data-k="out">?? .claude/
+?? .cursor/
+?? .mcp.json
+?? .pirl/</span><span class="ln" data-k="cmd"><span class="p">~/shop-api $ </span><span class="c">npx pirl-framework status</span></span><span class="ln dim" data-k="out">PIRL 1.2.1 in ~/shop-api/.pirl
+Hosts: claude, cursor
+Browser MCP server registered in project files: yes (--no-mcp stops it)
+Framework files changed since install or update: none</span></pre>
+            <div class="term-foot">Real output of pirl-framework 1.2.1 in a new Git repository. Only the repository path is shortened to ~/shop-api.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROBLEM -->
+      <section id="problem">
+        <div class="wrap">
+          <div class="sec-head tint-olive"><h2>One agent plans, codes &amp; grades itself</h2><span class="hint">The problem</span></div>
+          <div class="vs-grid">
+            <div class="rc">
+              <div class="rc-title"><h3>One prompt, one agent</h3><span class="stamp grey">“Looks good”</span></div>
+              <div class="rc-body tint-salmon">
+                <div class="vs-flow"><span class="node">Prompt</span><span class="arr">→</span><span class="node">Agent codes</span><span class="arr">→</span><span class="node">Agent checks</span><span class="loop">↺ same agent</span></div>
+                <div class="vs-result"><span class="bubble">“Looks good.”</span><span>— no plan, no quality gates, no record</span></div>
+                <p class="vs-caption">Nothing defines “done”. The coding agent that wrote the code is the one that checks it.</p>
+              </div>
+            </div>
+            <div class="vs-badge" aria-hidden="true">VS</div>
+            <div class="rc">
+              <div class="rc-title"><h3>With PIRL</h3><span class="stamp fail">A possible FAIL</span></div>
+              <div class="rc-body tint-lime">
+                <div class="vs-flow"><span class="node">Plan</span><span class="arr">→</span><span class="node">Implement</span><span class="arr">→</span><span class="node">Review</span></div>
+                <div class="vs-result"><span class="stamp pass">PASS</span><span class="stamp fail">FAIL</span><span class="stamp blocked">BLOCKED</span></div>
+                <p class="vs-caption">Quality gates are set before the code. A sub-agent verifies the work. A new session reviews it. Every conclusion cites its source.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW -->
+      <section id="how">
+        <div class="wrap">
+          <div class="sec-head tint-salmon"><h2>How PIRL works</h2><span class="hint">3 layers + self-evaluation</span></div>
+          <div class="flow" role="img" aria-label="Flow diagram: Plan, then Implement, then Review, then self-evaluation">
+            <div class="rc">
+              <div class="rc-title"><span class="fstep">Layer 1</span></div>
+              <div class="rc-body tint-sage">
+                <svg class="ficon" width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="8" y="4" width="24" height="32" fill="#fff" stroke="#000" stroke-width="2"/><path d="M13 13h14M13 20h14M13 27h9" stroke="#000" stroke-width="2"/></svg>
+                <span class="fname">Plan</span><span class="fone">Requirements, roles and quality gates, written before any code</span>
+              </div>
+            </div>
+            <div class="flow-arr" aria-hidden="true">→</div>
+            <div class="rc">
+              <div class="rc-title"><span class="fstep">Layer 2</span></div>
+              <div class="rc-body tint-peach">
+                <svg class="ficon" width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M14 12L6 20l8 8M26 12l8 8-8 8" stroke="#000" stroke-width="3" stroke-linecap="square"/></svg>
+                <span class="fname">Implement</span><span class="fone">One Plan at a time, checked by a sub-agent against its quality gates</span>
+              </div>
+            </div>
+            <div class="flow-arr" aria-hidden="true">→</div>
+            <div class="rc">
+              <div class="rc-title"><span class="fstep">Layer 3</span></div>
+              <div class="rc-body tint-periwinkle">
+                <svg class="ficon" width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="17" cy="17" r="10" fill="#fff" stroke="#000" stroke-width="2"/><path d="M25 25l9 9" stroke="#000" stroke-width="3"/></svg>
+                <span class="fname">Review</span><span class="fone">A new session that did not write the code</span>
+              </div>
+            </div>
+            <div class="flow-arr" aria-hidden="true">→</div>
+            <div class="rc">
+              <div class="rc-title"><span class="fstep">End of each layer</span></div>
+              <div class="rc-body tint-steel">
+                <svg class="ficon" width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M6 10h28M6 20h28M6 30h28" stroke="#000" stroke-width="2"/><circle cx="12" cy="10" r="3" fill="#fcc20f" stroke="#000"/><circle cx="22" cy="20" r="3" fill="#fcc20f" stroke="#000"/><circle cx="16" cy="30" r="3" fill="#fcc20f" stroke="#000"/></svg>
+                <span class="fname">Self-evaluation</span><span class="fone">An evaluation of each role and a record of the run</span>
+              </div>
+            </div>
+          </div>
+          <div class="stamps-row">
+            <span class="slabel">Review can say:</span>
+            <span class="stamp pass">✓ Pass</span><span class="stamp fail">✕ Fail</span><span class="stamp blocked">■ Blocked</span>
+            <span class="snote">Missing evidence gives BLOCKED, never a guessed PASS.</span>
+          </div>
+          <div class="stamps-row">
+            <span class="slabel">Self-evaluation:</span>
+            <span class="snote">The process-auditor role evaluates each role, fixes the cause in PIRL's own instructions when an issue meets its improvement threshold, writes a record and tells you what it changed.</span>
+          </div>
+          <div class="stamps-row">
+            <span class="slabel">You stay in charge:</span>
+            <span class="snote">Each layer runs only when you ask for it. A finished layer does not start the next one.</span>
+          </div>
+          <div class="stamps-row">
+            <span class="slabel">Work outside a Plan:</span>
+            <span class="snote">Standalone tasks — documentation, an investigation or a small fix you assign directly — are done within the scope you set, checked by the coding agent and reported under the same core rules.</span>
+          </div>
+          <figure class="video" style="margin:22px 0 0">
+            <video controls playsinline muted preload="none" poster="pirl-layers-poster.png" width="1280" height="720">
+              <source src="pirl-layers.mp4" type="video/mp4" />
+            </video>
+            <figcaption>A 3-minute recording of real Claude Code sessions running PIRL on a small demo repository: a Plan, its implementation, and a Review in a new session. Long waits are sped up, as the video marks.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- TEAM -->
+      <section id="team">
+        <div class="wrap">
+          <div class="sec-head tint-peach"><h2>Your coding agent becomes a team</h2><span class="hint">9 roles</span></div>
+          <div class="team">
+            <div class="rc">
+              <div class="rc-title"><h3>Plan</h3><span class="stamp grey">No code yet</span></div>
+              <div class="rc-body tint-sage">
+                <span class="grp">Settle what to build</span>
+                <span class="chips"><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>business-analyst</span><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>solution-architect</span><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>code-analyst</span><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>ux-designer</span></span>
+              </div>
+            </div>
+            <div class="rc">
+              <div class="rc-title"><h3>Implement</h3><span class="stamp grey">one Plan</span></div>
+              <div class="rc-body tint-peach">
+                <span class="grp">Write the change</span>
+                <span class="chips"><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>backend-developer</span><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>frontend-developer</span><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>technical-writer</span></span>
+                <span class="grp">Check it, in a sub-agent</span>
+                <span class="chips"><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>code-reviewer</span><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>code-analyst</span><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>ux-designer</span></span>
+              </div>
+            </div>
+            <div class="rc">
+              <div class="rc-title"><h3>Review</h3><span class="stamp grey">new session</span></div>
+              <div class="rc-body tint-periwinkle">
+                <span class="grp">Challenge the diff and check the layout</span>
+                <span class="chips"><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>code-reviewer</span><span class="chip"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>ux-designer</span></span>
+                <span class="grp">Roles that join by <code>volume</code> or for RISKs and BLOCKs, in a sub-agent</span>
+                <span class="chips"><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>code-analyst</span><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>solution-architect</span><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>business-analyst</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="team-foot"><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>process-auditor</span><span>runs after every layer in its own sub-agent. It evaluates each role, fixes the cause in PIRL's own instructions when an issue meets its improvement threshold, and writes a record.</span></div>
+          <div class="legend"><span class="chip check"><svg width="12" height="12" aria-hidden="true"><use href="#person"/></svg>role</span><span>Marked roles run in a sub-agent. No role checks its own work.</span><span>·</span><span>Each Plan picks the smallest team with the expertise the task needs.</span></div>
+        </div>
+      </section>
+
+      <!-- RUN -->
+      <section id="example">
+        <div class="wrap">
+          <div class="sec-head tint-sky"><h2>This page, built with PIRL</h2><span class="hint">A real run</span></div>
+          <p class="run-intro">This page was rewritten through PIRL's three layers. The excerpts below are copied from the files of that run. Each excerpt leaves out whole lines only. A “…” line marks each gap.</p>
+          <div class="run-steps">
+            <div class="run-step">
+              <div class="run-left">
+                <span class="step-num">1</span>
+                <h3>Plan</h3>
+                <span class="session">Session 1</span>
+                <p>The request became one Plan task with six requirements and seven quality gates.</p>
+              </div>
+              <div class="doc"><div class="doc-head"><b>Plan file</b>landing-page-real-data_20261128-151843/01-plan-usage-guide-20261128-151843.md</div><pre class="doc-body">schema: pirl-plan/v1
+…
+task_id: T01
+title: &quot;Make the landing page a sourced usage guide with real illustrations&quot;
+…
+implementation_roles: [frontend-developer]
+verification_roles: [code-analyst, ux-designer, code-reviewer]
+…
+- REQ-03 | Source: user&#x27;s words &quot;kiểm tra từng từ để xem câu có ý nghĩa không&quot; (check every word to see whether each sentence means something) | Requirement: each visible sentence, heading, label and FAQ answer states one idea in a complete sentence or a noun phrase, names things as the sources name them, uses no vague quantifier or hedge (&quot;some&quot;, &quot;usually&quot;, &quot;seems&quot;) where a number or a source exists, and each factual claim in it traces to one source location; the `FAQPage` answers in the JSON-LD are the same text as the visible FAQ answers.</pre></div>
+            </div>
+            <div class="run-step">
+              <div class="run-left">
+                <span class="step-num">2</span>
+                <h3>Implement</h3>
+                <span class="session">Session 1</span>
+                <p>A sub-agent checked the quality gates in three rounds. One gate still failed after the two repairs PIRL allows.</p>
+              </div>
+              <div class="doc"><div class="doc-head"><b>Implementation Record, in the Plan file</b>landing-page-real-data_20261128-151843/01-plan-usage-guide-20261128-151843.md</div><pre class="doc-body">## Implementation Record
+- status: failed
+…
+- quality_gate_results: QG-01=PASS; QG-02=PASS; QG-03=FAIL; QG-04=PASS; QG-05=BLOCKED; QG-06=PASS; QG-07=PASS
+…
+- residual_risk: QG-03 still FAILs after the two repairs allowed for one cause: round 3 found &quot;Each role is evaluated and the run is recorded&quot; (landing/index.html:456, two clauses), &quot;no gates&quot; (:406, short for &quot;quality gates&quot;), and two labels that are neither sentences nor noun phrases, &quot;Can say FAIL&quot; (:412) and &quot;In a new session that did not write the code&quot; (:448); the layout of the changed page is not captured</pre></div>
+            </div>
+            <div class="run-step">
+              <div class="run-left">
+                <span class="step-num">3</span>
+                <h3>Review</h3>
+                <span class="session">A separate cloud session</span>
+                <p>A session that did not write the page reviewed it. The review named all 17 sentences that still broke the wording gate. The layout gate stayed BLOCKED, because neither host had browser tools.</p>
+              </div>
+              <div class="doc"><div class="doc-head"><b>Review report, round 1</b>landing-page-real-data_20261128-151843/t01-usage-guide/round-01-review-usage-guide-20261128-162832.md</div><pre class="doc-body">business_verdict: FAIL
+verdict: FAIL
+coding_checklist: PASS
+…
+#### FIND-01
+…
+| QG | QG-03 |
+| Impact | A visitor reads 17 labels and sentences that miss a subject or a verb, join two clauses or use a name the sources do not use; the page does not meet the user&#x27;s request &quot;kiểm tra từng từ để xem câu có ý nghĩa không&quot; (REQ-03). |
+…
+| Disposition | repair |
+…
+#### BLOCK-01
+…
+| Cause | Caused by the environment: the hosts of both runs expose no browser MCP tools, so no Implement run could capture; the layout verification instructions (&quot;Browser tools&quot;) make the layout part BLOCKED with the user as owner in that case (`review.instructions.md` 2.6.3, &quot;AI Agent roles at the Review layer&quot;). |
+…
+| Disposition | escalate |</pre></div>
+            </div>
+          </div>
+          <p class="sub">Self-evaluation: the rule each layer fixed in PIRL itself</p>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Layer</th><th>Record</th><th>Issue</th><th>File fixed</th></tr></thead>
+              <tbody>
+                <tr><td>Plan</td><td><code>plan-20261128-152623-T01</code></td><td><code>product-file-made-by-running-app</code></td><td><code>.agents/instructions/layered-task-execution.instructions.md</code>, <code>.agents/instructions/plan.instructions.md</code></td></tr>
+                <tr><td>Implement</td><td><code>implement-20261128-161914-T01</code></td><td><code>set-qg-fail-names-only-some-members</code></td><td><code>.agents/instructions/layered-task-execution.instructions.md</code></td></tr>
+                <tr><td>Review</td><td><code>review-20261128-163941-T01</code></td><td><code>review-block-cause-outside-diff-and-plan</code></td><td><code>.agents/instructions/review.instructions.md</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="run-outro">This version of the page rewrites the 17 sentences of the review's FIND-01.</p>
+        </div>
+      </section>
+
+      <!-- INSTALL -->
+      <section id="install">
+        <div class="wrap">
+          <div class="sec-head tint-lime"><h2>Install</h2><span class="hint">4 steps</span></div>
+          <figure class="video">
+            <video controls playsinline muted preload="none" poster="pirl-install-poster.png" width="1280" height="720">
+              <source src="pirl-install.mp4" type="video/mp4" />
+            </video>
+            <figcaption>A 23-second recording of a real install in a new Git repository: npx pirl-framework, choosing Claude Code and Cursor, the files it writes and the commit.</figcaption>
+          </figure>
+          <div class="steps" role="img" aria-label="Install steps: check the requirements, run npx pirl-framework, commit the files, restart your coding agent">
+            <div class="step">
+              <div class="step-head"><span class="step-num">1</span><h3>Check</h3></div>
+              <div class="step-body tint-sky">
+                <svg class="sicon" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true"><rect x="8" y="8" width="28" height="28" fill="#fff" stroke="#000" stroke-width="2"/><path d="M14 22l6 6 10-12" stroke="#000" stroke-width="2.5"/></svg>
+                <span class="sone">Node.js 18+<br />Python 3.9+<br />A Git repository</span>
+              </div>
+            </div>
+            <div class="steps-arr" aria-hidden="true">→</div>
+            <div class="step">
+              <div class="step-head"><span class="step-num">2</span><h3>Run</h3></div>
+              <div class="step-body tint-sage">
+                <svg class="sicon" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true"><rect x="6" y="8" width="32" height="28" fill="#fff" stroke="#000" stroke-width="2"/><path d="M12 18l6 4-6 4M21 28h10" stroke="#000" stroke-width="2.5"/></svg>
+                <span class="sone">At the repository root:<br /><code>npx pirl-framework</code><br />then choose your coding agents</span>
+              </div>
+            </div>
+            <div class="steps-arr" aria-hidden="true">→</div>
+            <div class="step">
+              <div class="step-head"><span class="step-num">3</span><h3>Commit</h3></div>
+              <div class="step-body tint-peach">
+                <svg class="sicon" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true"><rect x="6" y="10" width="20" height="24" fill="#fff" stroke="#000" stroke-width="2"/><rect x="18" y="6" width="20" height="24" fill="#b3bd95" stroke="#000" stroke-width="2"/></svg>
+                <span class="sone"><code>.pirl/</code> and the adapter files it wrote for your coding agents, so your team shares the same rules</span>
+              </div>
+            </div>
+            <div class="steps-arr" aria-hidden="true">→</div>
+            <div class="step">
+              <div class="step-head"><span class="step-num">4</span><h3>Restart</h3></div>
+              <div class="step-body tint-periwinkle">
+                <svg class="sicon" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true"><circle cx="22" cy="22" r="15" fill="#fff" stroke="#000" stroke-width="2"/><path d="M18 15l12 7-12 7z" fill="#e91d2a" stroke="#000" stroke-width="1.5"/></svg>
+                <span class="sone">Restart your coding agent at the repository root and approve the browser MCP server if it asks</span>
+              </div>
+            </div>
+          </div>
+          <div class="tree">
+            <div class="folderwin" aria-label="Files written by the installer for Claude Code and Cursor">
+              <div class="folderwin-head"><span><b>~/shop-api</b></span><span>--host claude,cursor</span></div>
+              <div class="folderwin-body">
+                <span class="dir">.pirl/</span> <span class="note">PIRL itself: rules, roles, skills, scripts</span><br />
+                <span class="dir">.claude/</span><br />
+                ├─ rules/pirl.md <span class="note">instructions for every session</span><br />
+                └─ skills/pirl-*/ <span class="cnt">5</span><br />
+                <span class="dir">.cursor/</span><br />
+                ├─ rules/pirl.mdc<br />
+                ├─ skills/pirl-*/ <span class="cnt">5</span><br />
+                └─ mcp.json <span class="note">browser MCP server</span><br />
+                .mcp.json <span class="note">browser MCP server for Claude Code</span>
+              </div>
+              <div class="folderwin-foot">The files a real install wrote for two coding agents. The 5 skills: plan, implement, review, standalone, maintain.</div>
+            </div>
+          </div>
+
+          <p class="sub">Supported coding agents and the adapter files PIRL writes for them</p>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Coding agent</th><th><code>--host</code></th><th>Instructions loaded in every session</th><th>Skills</th></tr></thead>
+              <tbody>
+                <tr><td>Claude Code</td><td><code>claude</code></td><td><code>.claude/rules/pirl.md</code></td><td><code>.claude/skills/pirl-*/</code></td></tr>
+                <tr><td>GitHub Copilot</td><td><code>copilot</code></td><td><code>.github/instructions/pirl.instructions.md</code></td><td><code>.github/skills/pirl-*/</code></td></tr>
+                <tr><td>Codex CLI</td><td><code>codex</code></td><td>A marked block in <code>AGENTS.md</code></td><td><code>.agents/skills/pirl-*/</code></td></tr>
+                <tr><td>Cursor</td><td><code>cursor</code></td><td><code>.cursor/rules/pirl.mdc</code></td><td><code>.cursor/skills/pirl-*/</code></td></tr>
+                <tr><td>Gemini CLI</td><td><code>gemini</code></td><td>A marked block in <code>GEMINI.md</code></td><td><code>.gemini/skills/pirl-*/</code></td></tr>
+                <tr><td>Antigravity</td><td><code>antigravity</code></td><td><code>.agents/rules/pirl.md</code></td><td><code>.agents/skills/pirl-*/</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="notes">
+            <li><b>Your own files —</b> in a file you already own, PIRL writes only between <code>&lt;!-- pirl:begin --&gt;</code> and <code>&lt;!-- pirl:end --&gt;</code>. It never writes to <code>CLAUDE.md</code>.</li>
+            <li><b>Browser MCP server —</b> for layout verification, a new install registers a browser MCP server in the project-level MCP file of each coding agent that has one. It needs Node, npm and a browser. GitHub Copilot has no such file. Register <code>node .pirl/bin/pirl.mjs mcp</code> as an MCP server yourself. Skip it with <code>--no-mcp</code>.</li>
+            <li><b>Scripts and CI —</b> name the hosts: <code>npx pirl-framework init --host claude,codex</code>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- USE -->
+      <section id="use">
+        <div class="wrap">
+          <div class="sec-head tint-sky"><h2>Ask in plain words</h2><span class="hint">Or call a skill</span></div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>You want to</th><th>Example request</th></tr></thead>
+              <tbody>
+                <tr><td>Plan</td><td class="say">“Create a Plan: customers get an email when an order is cancelled”</td></tr>
+                <tr><td>Implement</td><td class="say">“Implement Plan T01”</td></tr>
+                <tr><td>Review</td><td class="say">“Review the implementation of Plan T01”</td></tr>
+                <tr><td>Fix per a Review</td><td class="say">“Fix per report &lt;report path&gt;”</td></tr>
+                <tr><td>Work outside a Plan</td><td class="say">“Update the AGENTS.md of this repository”</td></tr>
+                <tr><td>Change the framework</td><td class="say">“Fix the cleanup rule in the router”</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="notes">
+            <li><b>Skills —</b> the installer writes the skills <code>pirl-plan</code>, <code>pirl-implement</code>, <code>pirl-review</code>, <code>pirl-standalone</code> and <code>pirl-maintain</code> into the skill folder of each coding agent you choose. You can also call each skill with that coding agent's slash command, for example <code>/pirl-plan</code> in Claude Code.</li>
+            <li><b>Review in a new session —</b> ask for the Review in a session that did not run the Implement layer. In the same session, PIRL does not start it and asks you to open a new one.</li>
+            <li><b>Where the output goes —</b> Plans and Review reports go into <code>.pirl/</code> unless you name another folder. They stay out of Git.</li>
+            <li><b>Which repository —</b> PIRL works on the repository it is installed in. To work on another one, name it in your request.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- COMMANDS -->
+      <section id="commands">
+        <div class="wrap">
+          <div class="sec-head tint-steel"><h2>Commands</h2><span class="hint">Install · update · remove</span></div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+              <tbody>
+                <tr><td><code>npx pirl-framework</code></td><td>Installs PIRL. Once it is installed, shows its status and offers to add hosts, update PIRL or remove hosts.</td></tr>
+                <tr><td><code>npx pirl-framework@latest update</code></td><td>Updates <code>.pirl/</code> and keeps your local improvements. On a conflict it changes nothing until you resolve it and run <code>update --continue</code>.</td></tr>
+                <tr><td><code>npx pirl-framework remove --host &lt;list&gt;</code></td><td>Removes those hosts' adapter files. Delete <code>.pirl/</code> to uninstall.</td></tr>
+                <tr><td><code>node .pirl/bin/pirl.mjs sync</code></td><td>Regenerates the adapter files after <code>.pirl/</code> changed.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="notes">
+            <li><b>Options —</b> <code>--host &lt;list&gt;</code>, <code>--yes</code>, <code>--dir &lt;folder&gt;</code>, <code>--force</code> (overwrite adapter files edited by hand), <code>--mcp</code> / <code>--no-mcp</code> (register or stop registering the browser MCP server), <code>--help</code>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- WHO -->
+      <section id="who" style="padding-top:28px;padding-bottom:28px;">
+        <div class="wrap">
+          <p class="who-line"><b>Who it is for —</b> developers who build with AI coding agents and want the work planned, verified and reviewed with evidence, by a review that can say “no”.</p>
+        </div>
+      </section>
+
+      <div class="wrap" aria-hidden="true"><div class="accent-divider"></div></div>
+
+      <!-- FAQ -->
+      <section id="faq">
+        <div class="wrap">
+          <div class="sec-head tint-sage"><h2>Questions</h2><span class="hint">FAQ</span></div>
+          <div class="faq">
+            <div class="rc">
+              <div class="rc-title"><h3>What is PIRL Framework?</h3></div>
+              <div class="rc-body tint-sage"><p>PIRL (Plan – Implement – Review Layer) is a set of instruction files that coordinates software development work for AI coding agents. It plans a request with quality gates, implements one Plan and has a sub-agent verify it, reviews the result in a new session, and evaluates every layer run.</p></div>
+            </div>
+            <div class="rc">
+              <div class="rc-title"><h3>Is it only a code review tool?</h3></div>
+              <div class="rc-body tint-sky"><p>No. Review is one of three layers. Plan sets the requirements and quality gates. Implement carries out one Plan. Review checks the result against that Plan.</p></div>
+            </div>
+            <div class="rc">
+              <div class="rc-title"><h3>Can I use it for work that does not need a Plan?</h3></div>
+              <div class="rc-body tint-peach"><p>Yes. A standalone task is work you assign directly, such as writing or updating documentation, an investigation or a small fix. PIRL does it within the scope you set, checks its own output and reports what was done, how it was checked and what remains unknown.</p></div>
+            </div>
+            <div class="rc">
+              <div class="rc-title"><h3>How is it different from prompting the agent yourself?</h3></div>
+              <div class="rc-body tint-lime"><p>The Plan sets quality gates before any code is written. No role verifies its own output. The review runs in a session that did not write the code. Every conclusion cites its source. When evidence is missing, the verdict is BLOCKED, not a guessed PASS.</p></div>
+            </div>
+            <div class="rc">
+              <div class="rc-title"><h3>Which AI coding agents does it work with?</h3></div>
+              <div class="rc-body tint-steel"><p>PIRL works with Claude Code, GitHub Copilot, Codex CLI, Cursor, Gemini CLI and Antigravity. The installer writes the instruction and skill files that each of them reads.</p></div>
+            </div>
+            <div class="rc">
+              <div class="rc-title"><h3>What do I need to run it?</h3></div>
+              <div class="rc-body tint-periwinkle"><p>You need Node.js 18 or newer for the installer, Python 3.9 or newer for the validator, the record tool and the skill scripts, and a local Git repository. The browser MCP server used for layout verification also needs npm and a browser.</p></div>
+            </div>
+            <div class="rc">
+              <div class="rc-title"><h3>Does it cost anything or need an API key?</h3></div>
+              <div class="rc-body tint-salmon"><p>No. PIRL is free under the MIT license. It calls no model and needs no API key. Your coding agent runs it with the model you already chose.</p></div>
+            </div>
+            <div class="rc">
+              <div class="rc-title"><h3>Does it commit, push or deploy for me?</h3></div>
+              <div class="rc-body tint-olive"><p>No. PIRL never commits, pushes or deploys unless you ask. It keeps your uncommitted changes. Plans, Review reports and records stay out of Git.</p></div>
+            </div>
+            <div class="rc">
+              <div class="rc-title"><h3>How do I update or remove it?</h3></div>
+              <div class="rc-body tint-sage"><p>Run <code>npx pirl-framework@latest update</code> to update <code>.pirl/</code> and keep your local improvements. Run <code>npx pirl-framework remove --host &lt;list&gt;</code> to remove a host's adapter files. Delete <code>.pirl/</code> to uninstall.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SHARE -->
+    <div class="share" id="share">
+      <div class="wrap">
+        <div class="share-row">
+          <span class="slabel">Share this page:</span>
+          <a class="btn small" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fpirl.pages.dev%2F" target="_blank" rel="noopener">Facebook</a>
+          <a class="btn small" href="https://www.threads.com/intent/post?text=PIRL%20Framework%20%E2%80%94%20a%20Plan%20%C2%B7%20Implement%20%C2%B7%20Review%20workflow%20for%20AI%20coding%20agents&amp;url=https%3A%2F%2Fpirl.pages.dev%2F" target="_blank" rel="noopener">Threads</a>
+          <a class="btn small only-touch" href="fb-messenger://share?link=https%3A%2F%2Fpirl.pages.dev%2F">Messenger</a>
+          <button class="btn small light copy" type="button" data-copy="https://pirl.pages.dev/" data-note="shareNote">Copy link</button>
+          <span class="snote" id="shareNote" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap" aria-hidden="true"><div class="accent-divider"></div></div>
+
+    <footer class="site">
+      <div class="wrap foot-in">
+        <span>PIRL Framework — Plan · Implement · Review · MIT license</span>
+        <span class="foot-nav">
+          <a href="#how">How</a><a href="#example">Real run</a><a href="#install">Install</a><a href="#use">Use</a><a href="#commands">Commands</a><a href="#faq">FAQ</a>
+        </span>
+        <span>Install from <a href="https://www.npmjs.com/package/pirl-framework" target="_blank" rel="noopener">npm</a></span>
+      </div>
+    </footer>
+   </div>
+
+    <script>
+      (function () {
+        Array.prototype.forEach.call(document.querySelectorAll("button.copy"), function (btn) {
+          btn.addEventListener("click", function () {
+            var text = btn.getAttribute("data-copy");
+            var id = btn.getAttribute("data-note");
+            var note = id ? document.getElementById(id) : document.querySelector(".copy-note");
+            function done(ok) { note.textContent = ok ? "Copied." : "Copy this: " + text; }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+            } else { done(false); }
+          });
+        });
+      })();
+    </script>
+
+    <script>
+      (function () {
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function whenVisible(el, fn) {
+          if (!("IntersectionObserver" in window)) { fn(); return; }
+          var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); fn(); } }, { threshold: 0.3 });
+          io.observe(el);
+        }
+
+        /* Terminal: types each command, then shows its output. */
+        var term = document.getElementById("term");
+        if (term) {
+          var lines = Array.prototype.map.call(term.querySelectorAll(".ln"), function (l) { return { el: l, kind: l.getAttribute("data-k"), text: l.getAttribute("data-k") === "cmd" ? l.childNodes[1].textContent : "" }; });
+          var timer = null, cur = document.createElement("span"); cur.className = "cur";
+          function play() {
+            clearTimeout(timer);
+            lines.forEach(function (l) { l.el.style.display = "none"; if (l.kind === "cmd") l.el.childNodes[1].textContent = ""; });
+            var i = 0;
+            function next() {
+              if (i >= lines.length) { term.appendChild(cur); return; }
+              var l = lines[i++]; l.el.style.display = "";
+              if (l.kind === "cmd") {
+                var c = 0; l.el.appendChild(cur);
+                (function type() {
+                  l.el.childNodes[1].textContent = l.text.slice(0, ++c);
+                  if (c < l.text.length) timer = setTimeout(type, 28); else timer = setTimeout(next, 450);
+                })();
+              } else { timer = setTimeout(next, 260); }
+            }
+            next();
+          }
+          var replay = document.getElementById("termReplay");
+          if (reduce) { replay.hidden = true; }
+          else { whenVisible(term, play); replay.addEventListener("click", play); }
+        }
+
+      })();
+    </script>
+  </body>
+</html>

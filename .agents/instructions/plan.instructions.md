@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/plan.instructions.md"
 metadata:
   id: ".agents/instructions/plan"
   kind: "instruction"
-  version: "2.5.1"
+  version: "2.5.2"
   status: "active"
 ---
 
@@ -87,7 +87,7 @@ No planning role is an independent challenge of another, so the Plan does not cl
 
 Per the [router](layered-task-execution.instructions.md#verification-by-reasoning), a task covers implementing product source code (with accompanying documentation in the target repository), creating/updating the target repository's context documentation ([AGENTS.md](../../AGENTS.md#target-repository)), and functional tests under the [FUT rule](layered-task-execution.instructions.md#functional-tests-fut-rule) when a REQ/specification needs them.
 
-- Never create a task, a `How to do it` step, a REQ, a QG, a `Done when` or `Allowed paths` for building, running the application/database/browser for acceptance, measuring performance, new harnesses or verification scripts, deploying or releasing.
+- Never create a task, a `How to do it` step, a REQ, a QG, a `Done when` or `Allowed paths` for building, running the application/database/browser for acceptance, measuring performance, new harnesses or verification scripts, deploying or releasing, or for making a file that only that work can produce, which the Plan requests from the user as content per the [router](layered-task-execution.instructions.md#verification-by-reasoning).
   [Layout verification with mocks](implement.instructions.md#layout-verification-with-mocks) is something Implement does on its own when the diff changes the UI: the Plan creates no task, step or QG for it, including a numbered step assigning the implementation role to capture layout.
   UI QGs are still written as layout/state logic.
   That section fixes the patterns, the viewports and the languages to capture, so the Plan lists no capture matrix of its own and adds a viewport or a display condition only when the user's request names it.
