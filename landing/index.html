@@ -275,7 +275,7 @@
       .accent-divider { position: relative; height: 1px; background: linear-gradient(90deg, transparent, rgba(0,0,0,.5) 18%, rgba(0,0,0,.5) 82%, transparent); }
       .accent-divider::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; background: var(--yellow); border: 1px solid var(--ink); transform: translate(-50%, -50%) rotate(45deg); }
 
-      /* SHARE */
+      /* SUPPORT — a note from the maintainer with the QR code */
       .support-note { box-shadow: 4px 4px 0 var(--ink); }
       .support-pay { display: flex; gap: 32px; align-items: center; padding: 24px 28px; }
       .note-text { flex: 1; }
@@ -286,6 +286,8 @@
       .support-pay .qr { flex: none; width: 220px; border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: var(--canvas); }
       .support-pay .qr img { display: block; width: 100%; height: auto; }
       @media (max-width: 640px) { .support-pay { flex-direction: column; align-items: stretch; padding: 18px 16px; gap: 22px; } .support-pay .qr { width: 240px; max-width: 100%; align-self: center; } }
+
+      /* SHARE */
       .share { padding: 26px 0 30px; }
       .share-row { border: 1px solid var(--ink); background: var(--canvas); padding: 14px 16px; display: flex; align-items: center; gap: 12px 14px; flex-wrap: wrap; }
       .share-row .slabel { font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; margin-right: 6px; }
@@ -428,7 +430,7 @@
       .has-js .to-top:not(.show) { opacity: 0; visibility: hidden; translate: 0 18px; }
       @media (max-width: 600px) { .to-top { right: 14px; bottom: 14px; width: 44px; height: 44px; } }
       @media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
-      @media print { .to-top, .progress { display: none; } .motion .rv { opacity: 1 !important; animation: none !important; } }
+      @media print { .to-top, .progress { display: none; } .motion .rv, .motion .stamp, .motion .qr { opacity: 1 !important; animation: none !important; } }
     </style>
   </head>
   <body>
@@ -1018,12 +1020,12 @@ coding_checklist: PASS
         els.forEach(function (el) {
           var i = 0, p = el.previousElementSibling;
           while (p) { if (p.classList.contains("rv")) i++; p = p.previousElementSibling; }
-          if (i) el.style.setProperty("--d", (Math.min(i, 6) * 0.09) + "s");
+          el.style.setProperty("--d", (Math.min(i, 6) * 0.09) + "s");
         });
         Array.prototype.forEach.call(document.querySelectorAll(".stamp"), function (st) {
           var i = 0, p = st.previousElementSibling;
           while (p) { if (p.classList.contains("stamp")) i++; p = p.previousElementSibling; }
-          if (i) st.style.setProperty("--s", (i * 0.12) + "s");
+          st.style.setProperty("--s", (i * 0.12) + "s");
         });
         var io = new IntersectionObserver(function (entries) {
           entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
