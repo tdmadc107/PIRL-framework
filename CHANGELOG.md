@@ -3,6 +3,13 @@
 Every notable change to PIRL is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The landing page moves to its own domain, https://pirl.dagaz.io.vn/: the canonical URL, Open Graph tags, JSON-LD, share links, `robots.txt`, `sitemap.xml` and the domain printed on `og.png` name it.
+- Commands, record IDs and paths on the landing page no longer break across lines, the self-evaluation table names each fixed file by its name, and the install file tree sits beside its notes.
+
 ## [1.2.2] - 2026-11-29
 
 ### Added

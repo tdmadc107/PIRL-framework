@@ -7,7 +7,7 @@
     <meta name="description" content="PIRL Framework makes AI coding agents like Claude Code, GitHub Copilot and Cursor plan, implement and review work: quality gates, separate verification, a review in a new session. Free, MIT, one npx command." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="google-site-verification" content="aG88k6jywBHI8U4Hje_onl6sSszww5mUFQI2IY33r00" />
-    <link rel="canonical" href="https://pirl.pages.dev/" />
+    <link rel="canonical" href="https://pirl.dagaz.io.vn/" />
     <link rel="icon" href="favicon.ico" sizes="48x48" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="favicon.png" type="image/png" sizes="192x192" />
@@ -19,9 +19,9 @@
     <meta property="og:site_name" content="PIRL Framework" />
     <meta property="og:title" content="PIRL Framework — Plan · Implement · Review for AI coding agents" />
     <meta property="og:description" content="A Plan · Implement · Review workflow for AI coding agents: quality gates before the code, separate verification, a review in a new session. Install with npx pirl-framework." />
-    <meta property="og:url" content="https://pirl.pages.dev/" />
-    <meta property="og:image" content="https://pirl.pages.dev/og.png" />
-    <meta property="og:image:secure_url" content="https://pirl.pages.dev/og.png" />
+    <meta property="og:url" content="https://pirl.dagaz.io.vn/" />
+    <meta property="og:image" content="https://pirl.dagaz.io.vn/og.png" />
+    <meta property="og:image:secure_url" content="https://pirl.dagaz.io.vn/og.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -33,19 +33,19 @@
         "@graph": [
           {
             "@type": "WebSite",
-            "@id": "https://pirl.pages.dev/#website",
-            "url": "https://pirl.pages.dev/",
+            "@id": "https://pirl.dagaz.io.vn/#website",
+            "url": "https://pirl.dagaz.io.vn/",
             "name": "PIRL Framework",
             "inLanguage": "en"
           },
           {
             "@type": "SoftwareApplication",
-            "@id": "https://pirl.pages.dev/#software",
+            "@id": "https://pirl.dagaz.io.vn/#software",
             "name": "PIRL Framework",
             "alternateName": "PIRL (Plan – Implement – Review Layer)",
             "description": "A Plan · Implement · Review workflow for AI coding agents: quality gates before the code, separate verification, a review in a new session. Install with npx pirl-framework.",
-            "url": "https://pirl.pages.dev/",
-            "image": "https://pirl.pages.dev/og.png",
+            "url": "https://pirl.dagaz.io.vn/",
+            "image": "https://pirl.dagaz.io.vn/og.png",
             "applicationCategory": "DeveloperApplication",
             "license": "https://opensource.org/licenses/MIT",
             "downloadUrl": "https://www.npmjs.com/package/pirl-framework",
@@ -57,7 +57,7 @@
           },
           {
             "@type": "FAQPage",
-            "@id": "https://pirl.pages.dev/#faq",
+            "@id": "https://pirl.dagaz.io.vn/#faq",
             "mainEntity": [
               {
                 "@type": "Question",
@@ -321,7 +321,8 @@
       .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: 13px; align-items: center; }
 
       /* TREE — files a real install writes */
-      .tree { max-width: 520px; margin-top: 22px; }
+      .install-pair { display: grid; grid-template-columns: .9fr 1.1fr; gap: 24px; align-items: start; margin-top: 22px; }
+      @media (max-width: 900px) { .install-pair { grid-template-columns: 1fr; } }
       .folderwin-body .note { font-family: var(--body); font-style: italic; font-size: 13px; }
       .folderwin-foot { border-top: 1px solid var(--ink); padding: 6px 12px; font-size: 12px; font-style: italic; }
 
@@ -363,6 +364,8 @@
       .notes li { border: 1px solid var(--ink); background: var(--canvas); padding: 10px 14px; font-size: 15px; }
       .notes li b { font-family: var(--ui); font-size: 12px; text-transform: uppercase; }
       .tbl th code { background: transparent; border: 0; color: #fff; padding: 0; }
+      .tbl code { white-space: nowrap; }
+      .notes code, .faq code, .step-body code { display: inline-block; max-width: 100%; white-space: nowrap; overflow-x: auto; vertical-align: bottom; }
       .sub { font-family: var(--ui); font-weight: 700; font-size: 13px; text-transform: uppercase; margin: 26px 0 10px; }
     </style>
   </head>
@@ -602,11 +605,11 @@ coding_checklist: PASS
           <p class="sub">Self-evaluation: the rule each layer fixed in PIRL itself</p>
           <div class="tbl-wrap">
             <table class="tbl">
-              <thead><tr><th>Layer</th><th>Record</th><th>Issue</th><th>File fixed</th></tr></thead>
+              <thead><tr><th>Layer</th><th>Record</th><th>Issue</th><th>File fixed, in <code>.agents/instructions/</code></th></tr></thead>
               <tbody>
-                <tr><td>Plan</td><td><code>plan-20261128-152623-T01</code></td><td><code>product-file-made-by-running-app</code></td><td><code>.agents/instructions/layered-task-execution.instructions.md</code>, <code>.agents/instructions/plan.instructions.md</code></td></tr>
-                <tr><td>Implement</td><td><code>implement-20261128-161914-T01</code></td><td><code>set-qg-fail-names-only-some-members</code></td><td><code>.agents/instructions/layered-task-execution.instructions.md</code></td></tr>
-                <tr><td>Review</td><td><code>review-20261128-163941-T01</code></td><td><code>review-block-cause-outside-diff-and-plan</code></td><td><code>.agents/instructions/review.instructions.md</code></td></tr>
+                <tr><td>Plan</td><td><code>plan-20261128-152623-T01</code></td><td><code>product-file-made-by-running-app</code></td><td><code title=".agents/instructions/layered-task-execution.instructions.md">layered-task-execution.instructions.md</code>, <code title=".agents/instructions/plan.instructions.md">plan.instructions.md</code></td></tr>
+                <tr><td>Implement</td><td><code>implement-20261128-161914-T01</code></td><td><code>set-qg-fail-names-only-some-members</code></td><td><code title=".agents/instructions/layered-task-execution.instructions.md">layered-task-execution.instructions.md</code></td></tr>
+                <tr><td>Review</td><td><code>review-20261128-163941-T01</code></td><td><code>review-block-cause-outside-diff-and-plan</code></td><td><code title=".agents/instructions/review.instructions.md">review.instructions.md</code></td></tr>
               </tbody>
             </table>
           </div>
@@ -657,22 +660,29 @@ coding_checklist: PASS
               </div>
             </div>
           </div>
-          <div class="tree">
-            <div class="folderwin" aria-label="Files written by the installer for Claude Code and Cursor">
-              <div class="folderwin-head"><span><b>~/shop-api</b></span><span>--host claude,cursor</span></div>
-              <div class="folderwin-body">
-                <span class="dir">.pirl/</span> <span class="note">PIRL itself: rules, roles, skills, scripts</span><br />
-                <span class="dir">.claude/</span><br />
-                ├─ rules/pirl.md <span class="note">instructions for every session</span><br />
-                └─ skills/pirl-*/ <span class="cnt">5</span><br />
-                <span class="dir">.cursor/</span><br />
-                ├─ rules/pirl.mdc<br />
-                ├─ skills/pirl-*/ <span class="cnt">5</span><br />
-                └─ mcp.json <span class="note">browser MCP server</span><br />
-                .mcp.json <span class="note">browser MCP server for Claude Code</span>
+          <div class="install-pair">
+            <div>
+              <div class="folderwin" aria-label="Files written by the installer for Claude Code and Cursor">
+                <div class="folderwin-head"><span><b>~/shop-api</b></span><span>--host claude,cursor</span></div>
+                <div class="folderwin-body">
+                  <span class="dir">.pirl/</span> <span class="note">PIRL itself: rules, roles, skills, scripts</span><br />
+                  <span class="dir">.claude/</span><br />
+                  ├─ rules/pirl.md <span class="note">instructions for every session</span><br />
+                  └─ skills/pirl-*/ <span class="cnt">5</span><br />
+                  <span class="dir">.cursor/</span><br />
+                  ├─ rules/pirl.mdc<br />
+                  ├─ skills/pirl-*/ <span class="cnt">5</span><br />
+                  └─ mcp.json <span class="note">browser MCP server</span><br />
+                  .mcp.json <span class="note">browser MCP server for Claude Code</span>
+                </div>
+                <div class="folderwin-foot">The files a real install wrote for two coding agents. The 5 skills: plan, implement, review, standalone, maintain.</div>
               </div>
-              <div class="folderwin-foot">The files a real install wrote for two coding agents. The 5 skills: plan, implement, review, standalone, maintain.</div>
             </div>
+            <ul class="notes" style="margin-top:0">
+              <li><b>Your own files —</b> in a file you already own, PIRL writes only between <code>&lt;!-- pirl:begin --&gt;</code> and <code>&lt;!-- pirl:end --&gt;</code>. It never writes to <code>CLAUDE.md</code>.</li>
+              <li><b>Browser MCP server —</b> for layout verification, a new install registers a browser MCP server in the project-level MCP file of each coding agent that has one. It needs Node, npm and a browser. GitHub Copilot has no such file. Register <code>node .pirl/bin/pirl.mjs mcp</code> as an MCP server yourself. Skip it with <code>--no-mcp</code>.</li>
+              <li><b>Scripts and CI —</b> name the hosts: <code>npx pirl-framework init --host claude,codex</code>.</li>
+            </ul>
           </div>
 
           <p class="sub">Supported coding agents and the adapter files PIRL writes for them</p>
@@ -689,11 +699,6 @@ coding_checklist: PASS
               </tbody>
             </table>
           </div>
-          <ul class="notes">
-            <li><b>Your own files —</b> in a file you already own, PIRL writes only between <code>&lt;!-- pirl:begin --&gt;</code> and <code>&lt;!-- pirl:end --&gt;</code>. It never writes to <code>CLAUDE.md</code>.</li>
-            <li><b>Browser MCP server —</b> for layout verification, a new install registers a browser MCP server in the project-level MCP file of each coding agent that has one. It needs Node, npm and a browser. GitHub Copilot has no such file. Register <code>node .pirl/bin/pirl.mjs mcp</code> as an MCP server yourself. Skip it with <code>--no-mcp</code>.</li>
-            <li><b>Scripts and CI —</b> name the hosts: <code>npx pirl-framework init --host claude,codex</code>.</li>
-          </ul>
         </div>
       </section>
 
@@ -804,10 +809,10 @@ coding_checklist: PASS
       <div class="wrap">
         <div class="share-row">
           <span class="slabel">Share this page:</span>
-          <a class="btn small" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fpirl.pages.dev%2F" target="_blank" rel="noopener">Facebook</a>
-          <a class="btn small" href="https://www.threads.com/intent/post?text=PIRL%20Framework%20%E2%80%94%20a%20Plan%20%C2%B7%20Implement%20%C2%B7%20Review%20workflow%20for%20AI%20coding%20agents&amp;url=https%3A%2F%2Fpirl.pages.dev%2F" target="_blank" rel="noopener">Threads</a>
-          <a class="btn small only-touch" href="fb-messenger://share?link=https%3A%2F%2Fpirl.pages.dev%2F">Messenger</a>
-          <button class="btn small light copy" type="button" data-copy="https://pirl.pages.dev/" data-note="shareNote">Copy link</button>
+          <a class="btn small" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fpirl.dagaz.io.vn%2F" target="_blank" rel="noopener">Facebook</a>
+          <a class="btn small" href="https://www.threads.com/intent/post?text=PIRL%20Framework%20%E2%80%94%20a%20Plan%20%C2%B7%20Implement%20%C2%B7%20Review%20workflow%20for%20AI%20coding%20agents&amp;url=https%3A%2F%2Fpirl.dagaz.io.vn%2F" target="_blank" rel="noopener">Threads</a>
+          <a class="btn small only-touch" href="fb-messenger://share?link=https%3A%2F%2Fpirl.dagaz.io.vn%2F">Messenger</a>
+          <button class="btn small light copy" type="button" data-copy="https://pirl.dagaz.io.vn/" data-note="shareNote">Copy link</button>
           <span class="snote" id="shareNote" role="status" aria-live="polite"></span>
         </div>
       </div>
