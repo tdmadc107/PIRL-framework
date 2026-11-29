@@ -276,20 +276,16 @@
       .accent-divider::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; background: var(--yellow); border: 1px solid var(--ink); transform: translate(-50%, -50%) rotate(45deg); }
 
       /* SHARE */
-      .support-lead { border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: var(--canvas); padding: 18px 20px; margin-bottom: 22px; }
-      .support-lead p { margin: 0; font-size: 16px; }
-      .support-lead .big { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(20px, 2.6vw, 28px); line-height: 1.1; margin-bottom: 8px; }
-      .support-lead .hl { background: var(--yellow); padding: 0 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-      .support-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; align-items: stretch; }
-      @media (max-width: 900px) { .support-grid { grid-template-columns: 1fr; } }
-      .support-grid .rc-body p { font-size: 15px; }
-      .support-grid .rc-body p + p { margin-top: 14px; }
-      .support-grid .stamp { white-space: nowrap; }
-      .support-grid .support-pay p { font-size: 17px; }
-      .support-pay { display: flex; gap: 22px; align-items: center; }
+      .support-note { box-shadow: 4px 4px 0 var(--ink); }
+      .support-pay { display: flex; gap: 32px; align-items: center; padding: 24px 28px; }
+      .note-text { flex: 1; }
+      .note-text p { margin: 0; font-size: 17px; max-width: 34em; }
+      .note-text p + p { margin-top: 14px; }
+      .note-text .big { font-family: var(--display); font-weight: 900; font-size: clamp(22px, 2.6vw, 28px); line-height: 1.15; }
+      .note-text .btn { margin-top: 4px; }
       .support-pay .qr { flex: none; width: 220px; border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: var(--canvas); }
       .support-pay .qr img { display: block; width: 100%; height: auto; }
-      @media (max-width: 600px) { .support-pay { flex-direction: column; align-items: stretch; } .support-pay .qr { width: 240px; max-width: 100%; align-self: center; } }
+      @media (max-width: 640px) { .support-pay { flex-direction: column; align-items: stretch; padding: 18px 16px; gap: 22px; } .support-pay .qr { width: 240px; max-width: 100%; align-self: center; } }
       .share { padding: 26px 0 30px; }
       .share-row { border: 1px solid var(--ink); background: var(--canvas); padding: 14px 16px; display: flex; align-items: center; gap: 12px 14px; flex-wrap: wrap; }
       .share-row .slabel { font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; margin-right: 6px; }
@@ -823,25 +819,17 @@ coding_checklist: PASS
       <!-- SUPPORT -->
       <section id="support">
         <div class="wrap">
-          <div class="sec-head tint-peach"><h2>Support PIRL</h2><span class="hint">Optional</span></div>
-          <div class="support-lead">
-            <p class="big"><span class="hl">Free to use.</span> No paid version, no locked features.</p>
-            <p>If PIRL has saved you time, here are two ways to give something back.</p>
-          </div>
-          <div class="support-grid">
-            <div class="rc">
-              <div class="rc-title"><h3>Buy the maintainer a coffee</h3><span class="stamp pass">Any amount</span></div>
-              <div class="rc-body tint-lime support-pay">
-                <p>Scan the code with your banking or <span style="white-space:nowrap">e-wallet</span> app and send whatever feels right.</p>
-                <a class="qr" href="support-qr.jpg" target="_blank" rel="noopener"><img src="support-qr.jpg" width="540" height="580" loading="lazy" alt="QR code for a bank transfer to DANG TIEN DAT" /></a>
-              </div>
-            </div>
-            <div class="rc">
-              <div class="rc-title"><h3>Pass it on</h3><span class="stamp grey">Free</span></div>
-              <div class="rc-body tint-sky">
-                <p>Rather not send money? Share this page instead, so more people who build with AI coding agents get to know PIRL.</p>
+          <div class="sec-head tint-peach"><h2>Support PIRL</h2><span class="hint">A note</span></div>
+          <div class="rc support-note">
+            <div class="rc-title"><h3>A word from the maintainer</h3></div>
+            <div class="rc-body support-pay">
+              <div class="note-text">
+                <p class="big">PIRL is free, and it will stay free.</p>
+                <p>A coffee now and then keeps me going. A share helps PIRL reach more people who work with AI coding agents. Either one means a lot to me.</p>
+                <p>Thank you for reading this far.</p>
                 <p><a class="btn small" href="#share">Share this page ↓</a></p>
               </div>
+              <a class="qr" href="support-qr.jpg" target="_blank" rel="noopener"><img src="support-qr.jpg" width="540" height="580" loading="lazy" alt="QR code for a bank transfer to DANG TIEN DAT" /></a>
             </div>
           </div>
         </div>

@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - The landing page moves to its own domain, https://pirl.dagaz.io.vn/: the canonical URL, Open Graph tags, JSON-LD, share links, `robots.txt`, `sitemap.xml` and the domain printed on `og.png` name it.
-- The landing page ends with an optional "Support PIRL" section: PIRL is free to use with no paid version, a QR code (`landing/support-qr.jpg`) accepts bank transfers, and readers who would rather not pay are asked to share the page; the footer links to the section.
+- The landing page ends with a "Support PIRL" section: a short note from the maintainer, a QR code for bank transfers (`landing/support-qr.jpg`) and a link to share the page; the footer links to it.
 - The landing page carries a second Google Search Console verification tag, for the https://pirl.dagaz.io.vn/ property; the first stays so the old https://pirl.pages.dev/ property remains verified through the redirect.
 - Commands, record IDs and paths on the landing page no longer break across lines, the self-evaluation table names each fixed file by its name, and the install file tree sits beside its notes.
 
