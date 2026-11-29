@@ -161,6 +161,8 @@
       .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
       @media (max-width: 600px) { .wrap { padding: 0 16px; } }
 
+      /* The logo and the back-to-top button link to #top; the margin lets them reach the very top instead of stopping under the sticky header. */
+      #top { scroll-margin-top: 120px; }
       header.site { position: sticky; top: 0; z-index: 20; background: var(--ink); color: var(--canvas); border-bottom: 1px solid var(--ink); }
       .site-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding-top: 8px; padding-bottom: 8px; flex-wrap: wrap; }
       .brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--canvas); }
@@ -916,10 +918,13 @@ coding_checklist: PASS
     </footer>
    </div>
 
+    <a class="to-top" href="#top" aria-label="Back to top" title="Back to top"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17V4M4 9.5L10 3.5l6 6" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="square"/></svg></a>
+
     <script>
       (function () {
         Array.prototype.forEach.call(document.querySelectorAll("button.copy"), function (btn) {
           btn.addEventListener("click", function () {
+            btn.classList.remove("copied"); void btn.offsetWidth; btn.classList.add("copied");
             var text = btn.getAttribute("data-copy");
             var id = btn.getAttribute("data-note");
             var note = id ? document.getElementById(id) : document.querySelector(".copy-note");
@@ -934,12 +939,62 @@ coding_checklist: PASS
 
     <script>
       (function () {
+        var root = document.documentElement;
         var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        function whenVisible(el, fn) {
+        root.classList.add("has-js");
+        function whenVisible(el, fn, threshold) {
           if (!("IntersectionObserver" in window)) { fn(); return; }
-          var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); fn(); } }, { threshold: 0.3 });
+          var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); fn(); } }, { threshold: threshold || 0.3 });
           io.observe(el);
         }
+
+        /* Reading progress under the header, and the back-to-top button once the first screen is passed. */
+        var BACK_TO_TOP_AFTER_PX = 700;
+        function showScrollPosition(bar, button) {
+          var y = window.scrollY || window.pageYOffset, max = root.scrollHeight - window.innerHeight;
+          bar.style.setProperty("--p", max > 0 ? Math.min(1, y / max) : 0);
+          button.classList.toggle("show", y > BACK_TO_TOP_AFTER_PX);
+        }
+        function trackScroll() {
+          var bar = document.createElement("div"), button = document.querySelector(".to-top"), queued = false;
+          bar.className = "progress"; bar.setAttribute("aria-hidden", "true"); bar.appendChild(document.createElement("i"));
+          document.querySelector("header.site").appendChild(bar);
+          window.addEventListener("scroll", function () {
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(function () { queued = false; showScrollPosition(bar, button); });
+          }, { passive: true });
+          showScrollPosition(bar, button);
+        }
+
+        /* Reveal: elements rise into view the first time they are seen; neighbours start one after another. */
+        var REVEAL_THRESHOLD = 0.15, STAGGER_S = 0.09, MAX_STAGGER_STEPS = 6, HERO_STAGGER_S = 0.12, STAMP_STAGGER_S = 0.12;
+        var HERO = [".hero .status-line", ".hero h1", ".hero .lede", ".hero .cmd-row", ".hero .copy-note", ".hero .term"];
+        var REVEALED = [".sec-head", ".vs-grid > .rc", ".vs-badge", ".flow > .rc", ".stamps-row", "section .video", ".team > *", ".team-foot", ".legend",
+          ".run-intro", ".run-step", ".run-outro", ".steps > .step", ".install-pair > *", "section > .wrap > .notes", ".tbl-wrap", ".sub", ".who-line",
+          ".faq > .rc", ".support-note", ".share-row", ".accent-divider"];
+        function previousSiblingsWith(el, cls) {
+          var n = 0;
+          for (var p = el.previousElementSibling; p; p = p.previousElementSibling) if (p.classList.contains(cls)) n++;
+          return n;
+        }
+        function markForReveal() {
+          HERO.forEach(function (q, i) { var el = document.querySelector(q); if (el) { el.classList.add("rv"); el.style.setProperty("--d", (i * HERO_STAGGER_S) + "s"); } });
+          var marked = [];
+          REVEALED.forEach(function (q) {
+            Array.prototype.forEach.call(document.querySelectorAll(q), function (el) { if (!el.classList.contains("rv")) { el.classList.add("rv"); marked.push(el); } });
+          });
+          marked.forEach(function (el) { el.style.setProperty("--d", (Math.min(previousSiblingsWith(el, "rv"), MAX_STAGGER_STEPS) * STAGGER_S) + "s"); });
+          Array.prototype.forEach.call(document.querySelectorAll(".stamp"), function (st) { st.style.setProperty("--s", (previousSiblingsWith(st, "stamp") * STAMP_STAGGER_S) + "s"); });
+        }
+        function revealOnScroll() {
+          root.classList.add("motion");
+          markForReveal();
+          Array.prototype.forEach.call(document.querySelectorAll(".rv"), function (el) { whenVisible(el, function () { el.classList.add("in"); }, REVEAL_THRESHOLD); });
+        }
+
+        trackScroll();
+        if (!reduce) revealOnScroll();
 
         /* Terminal: types each command, then shows its output. */
         var term = document.getElementById("term");
@@ -968,69 +1023,6 @@ coding_checklist: PASS
           else { whenVisible(term, play); replay.addEventListener("click", play); }
         }
 
-      })();
-    </script>
-    <a class="to-top" href="#top" aria-label="Back to top" title="Back to top"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17V4M4 9.5L10 3.5l6 6" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="square"/></svg></a>
-
-    <script>
-      (function () {
-        /* Motion: reveal on scroll, reading progress, back to top. */
-        var root = document.documentElement;
-        root.classList.add("has-js");
-        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-        var top = document.querySelector(".to-top");
-        var header = document.querySelector("header.site");
-        var bar = document.createElement("div"); bar.className = "progress"; bar.setAttribute("aria-hidden", "true");
-        bar.appendChild(document.createElement("i")); header.appendChild(bar);
-        var ticking = false;
-        function onScroll() {
-          ticking = false;
-          var y = window.scrollY || window.pageYOffset, max = document.documentElement.scrollHeight - window.innerHeight;
-          bar.style.setProperty("--p", max > 0 ? Math.min(1, y / max) : 0);
-          top.classList.toggle("show", y > 700);
-        }
-        window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-        onScroll();
-        top.addEventListener("click", function (e) {
-          e.preventDefault();
-          window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-          var brand = document.querySelector(".brand"); if (brand) brand.focus({ preventScroll: true });
-        });
-
-        if (reduce || !("IntersectionObserver" in window)) return;
-        root.classList.add("motion");
-
-        Array.prototype.forEach.call(document.querySelectorAll("button.copy"), function (b) {
-          b.addEventListener("click", function () { b.classList.remove("copied"); void b.offsetWidth; b.classList.add("copied"); });
-        });
-
-        var hero = [".hero .status-line", ".hero h1", ".hero .lede", ".hero .cmd-row", ".hero .copy-note", ".hero .term"];
-        hero.forEach(function (q, i) { var el = document.querySelector(q); if (el) { el.classList.add("rv"); el.style.setProperty("--d", (i * 0.12) + "s"); } });
-        var groups = [".sec-head", ".vs-grid > .rc", ".vs-badge", ".flow > .rc", ".stamps-row", "section .video", ".team > *", ".team-foot", ".legend",
-          ".run-intro", ".run-step", ".run-outro", ".steps > .step", ".install-pair > *", "section > .wrap > .notes", ".tbl-wrap", ".sub", ".who-line",
-          ".faq > .rc", ".support-note", ".share-row", ".accent-divider"];
-        var els = [];
-        groups.forEach(function (q) {
-          Array.prototype.forEach.call(document.querySelectorAll(q), function (el) {
-            if (el.classList.contains("rv") || el.closest(".hero")) return;
-            el.classList.add("rv"); els.push(el);
-          });
-        });
-        els.forEach(function (el) {
-          var i = 0, p = el.previousElementSibling;
-          while (p) { if (p.classList.contains("rv")) i++; p = p.previousElementSibling; }
-          el.style.setProperty("--d", (Math.min(i, 6) * 0.09) + "s");
-        });
-        Array.prototype.forEach.call(document.querySelectorAll(".stamp"), function (st) {
-          var i = 0, p = st.previousElementSibling;
-          while (p) { if (p.classList.contains("stamp")) i++; p = p.previousElementSibling; }
-          st.style.setProperty("--s", (i * 0.12) + "s");
-        });
-        var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-        }, { rootMargin: "0px 0px -8% 0px", threshold: 0 });
-        Array.prototype.forEach.call(document.querySelectorAll(".rv"), function (el) { io.observe(el); });
       })();
     </script>
   </body>
