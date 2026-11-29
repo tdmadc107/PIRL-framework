@@ -357,6 +357,8 @@
       .cmd button:hover { text-decoration: underline; }
       .cmd-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 12px; }
       .copy-note { font-size: 13px; font-style: italic; min-height: 1em; }
+      button.copy.copied, button.copy.copied:hover { font-size: 14px; line-height: 1; text-decoration: none; }
+      .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
       .notes code, .tbl code, .step-body code, .faq code { font-family: var(--code); font-size: 12.5px; background: rgba(255,255,255,.7); border: 1px solid var(--ink); padding: 0 4px; }
 
       /* RUN — excerpts of the real Plan, Implement and Review run of this page */
@@ -930,13 +932,32 @@ coding_checklist: PASS
 
     <script>
       (function () {
+        /* A successful copy shows a tick on the button for a few seconds; screen readers hear "Copied." through a hidden status. */
+        var COPIED_FOR_MS = 6000, TICK = "\u2713";
+        var copyStatus = document.createElement("span");
+        copyStatus.className = "sr-only"; copyStatus.setAttribute("role", "status");
+        document.body.appendChild(copyStatus);
         Array.prototype.forEach.call(document.querySelectorAll("button.copy"), function (btn) {
-          btn.addEventListener("click", function () {
+          var label = btn.textContent, timer = null;
+          var text = btn.getAttribute("data-copy"), noteId = btn.getAttribute("data-note");
+          var note = noteId ? document.getElementById(noteId) : document.querySelector(".copy-note"), noteText = note.textContent;
+          if (!btn.hasAttribute("aria-label")) btn.setAttribute("aria-label", label);
+          function restoreButton() {
+            btn.textContent = label; btn.classList.remove("copied");
+            btn.style.minWidth = ""; btn.style.minHeight = ""; copyStatus.textContent = "";
+          }
+          function showCopied() {
+            clearTimeout(timer);
+            if (!btn.classList.contains("copied")) { btn.style.minWidth = btn.offsetWidth + "px"; btn.style.minHeight = btn.offsetHeight + "px"; }
+            btn.textContent = TICK;
             btn.classList.remove("copied"); void btn.offsetWidth; btn.classList.add("copied");
-            var text = btn.getAttribute("data-copy");
-            var id = btn.getAttribute("data-note");
-            var note = id ? document.getElementById(id) : document.querySelector(".copy-note");
-            function done(ok) { note.textContent = ok ? "Copied." : "Copy this: " + text; }
+            copyStatus.textContent = "Copied.";
+            timer = setTimeout(restoreButton, COPIED_FOR_MS);
+          }
+          btn.addEventListener("click", function () {
+            function done(ok) {
+              if (ok) { note.textContent = noteText; showCopied(); } else note.textContent = "Copy this: " + text;
+            }
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
             } else { done(false); }
