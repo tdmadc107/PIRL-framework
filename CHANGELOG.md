@@ -8,8 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - The landing page moves to its own domain, https://pirl.dagaz.io.vn/: the canonical URL, Open Graph tags, JSON-LD, share links, `robots.txt`, `sitemap.xml` and the domain printed on `og.png` name it.
+- The landing page is animated: sections and cards rise into view as the reader scrolls, stamps land, the flow arrows nudge, and cards and buttons lift on hover. A yellow bar under the header shows reading progress, and a back-to-top button appears after the first screen. A Copy button shows a tick for six seconds after a successful copy, instead of a "Copied." line. The animations are off when the reader asks for reduced motion, and without JavaScript the page shows everything at once.
+- The landing page ends with a "Support PIRL" section: a short note from the maintainer, a QR code for bank transfers (`landing/support-qr.jpg`) and a link to share the page; the footer links to it.
 - The landing page carries a second Google Search Console verification tag, for the https://pirl.dagaz.io.vn/ property; the first stays so the old https://pirl.pages.dev/ property remains verified through the redirect.
-- Commands, record IDs and paths on the landing page no longer break across lines, the self-evaluation table names each fixed file by its name, and the install file tree sits beside its notes.
+- Commands, record IDs and paths on the landing page no longer break across lines, the self-evaluation table names each fixed file by its name, and the install file tree sits beside its notes, which share its height.
 
 ## [1.2.2] - 2026-11-29
 
