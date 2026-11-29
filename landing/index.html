@@ -276,6 +276,13 @@
       .accent-divider::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; background: var(--yellow); border: 1px solid var(--ink); transform: translate(-50%, -50%) rotate(45deg); }
 
       /* SHARE */
+      .support-grid { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: start; }
+      @media (max-width: 760px) { .support-grid { grid-template-columns: 1fr; } }
+      .support-grid .rc-body p { font-size: 15px; }
+      .support-grid .rc-body p + p { margin-top: 10px; }
+      .qr-card { margin: 0; width: 280px; max-width: 100%; justify-self: center; border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: var(--canvas); }
+      .qr-card img { display: block; width: 100%; height: auto; }
+      .qr-card figcaption { border-top: 1px solid var(--ink); padding: 10px 12px; font-size: 13px; }
       .share { padding: 26px 0 30px; }
       .share-row { border: 1px solid var(--ink); background: var(--canvas); padding: 14px 16px; display: flex; align-items: center; gap: 12px 14px; flex-wrap: wrap; }
       .share-row .slabel { font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; margin-right: 6px; }
@@ -803,6 +810,29 @@ coding_checklist: PASS
           </div>
         </div>
       </section>
+
+      <div class="wrap" aria-hidden="true"><div class="accent-divider"></div></div>
+
+      <!-- SUPPORT -->
+      <section id="support">
+        <div class="wrap">
+          <div class="sec-head tint-peach"><h2>Support PIRL</h2><span class="hint">Optional</span></div>
+          <div class="support-grid">
+            <div class="rc">
+              <div class="rc-title"><h3>Free, and it stays free</h3></div>
+              <div class="rc-body tint-peach">
+                <p>PIRL is free under the MIT license, and it will stay free. Everything on this page is available to everyone; nothing is held back for people who pay.</p>
+                <p>If PIRL saves you time and you would like to help its development continue, you can send a contribution of any amount by bank transfer in Vietnam. It is entirely optional, and every contribution is appreciated.</p>
+                <p>Outside Vietnam, or prefer not to send money? Sharing this page with someone who builds with AI coding agents helps too. The share links are just below.</p>
+              </div>
+            </div>
+            <figure class="qr-card">
+              <a href="support-qr.jpg" target="_blank" rel="noopener"><img src="support-qr.jpg" width="540" height="640" loading="lazy" alt="VietQR code for a bank transfer to DANG TIEN DAT" /></a>
+              <figcaption>Scan it with any Vietnamese banking or e-wallet app that reads VietQR codes. On a phone, open the image, save it, then pick it from your app's QR scanner. Before you confirm, check that the recipient is DANG TIEN DAT, who maintains PIRL.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- SHARE -->
@@ -825,7 +855,7 @@ coding_checklist: PASS
       <div class="wrap foot-in">
         <span>PIRL Framework — Plan · Implement · Review · MIT license</span>
         <span class="foot-nav">
-          <a href="#how">How</a><a href="#example">Real run</a><a href="#install">Install</a><a href="#use">Use</a><a href="#commands">Commands</a><a href="#faq">FAQ</a>
+          <a href="#how">How</a><a href="#example">Real run</a><a href="#install">Install</a><a href="#use">Use</a><a href="#commands">Commands</a><a href="#faq">FAQ</a><a href="#support">Support</a>
         </span>
         <span>Install from <a href="https://www.npmjs.com/package/pirl-framework" target="_blank" rel="noopener">npm</a></span>
       </div>
