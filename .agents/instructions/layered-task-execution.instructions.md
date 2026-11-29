@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*"
 metadata:
   id: ".agents/instructions/layered-task-execution"
   kind: "instruction"
-  version: "2.8.5"
+  version: "2.8.6"
   status: "active"
 ---
 
@@ -197,7 +197,7 @@ Asking the user for a decision or for content is not a handoff: the run pauses a
 - After the layer's output is settled and before cleanup, [`process-auditor`](../roles/process-auditor.role.md) evaluates the run: every role that took part and the coordinator itself (choosing the team, assigning work, merging results).
   At Review, `process-auditor` also re-evaluates the roles of the reviewed Implement run per the [Evaluations section](review.instructions.md#evaluations-assessing-implement-roles).
 - Delegate `process-auditor` to a separate agent per the [assignment principles](#assignment-principles) and record `mode: agent`.
-  Its assignment lists exactly its inputs: `framework_ref`; the paths of the run's output (Plan files, the Implementation Record, the report); for each role, its `mode`, the part assigned, its result and the sources it cited as paths with line ranges; the user's answers quoted; each contractual command run (validators, `layer_record.py`, tests under FUT) with its result; at Review, also the record of the reviewed Implement run.
+  Its assignment lists exactly its inputs: `framework_ref`; the paths of the run's output (Plan files, the Implementation Record, the report); for each role, its `mode`, the part assigned, its result and the sources it cited as paths with line ranges; the user's answers quoted; each contractual command run (validators, `layer_record.py`, tests under FUT) with its result; at Review, also the record of the reviewed Implement run; after a fix that changes the run's output, also the inputs that [Issues, improvements and the record](#issues-improvements-and-the-record) adds.
   Its question is the screening of every conclusion and decision of the run, in the two levels of [Screening every conclusion](self-evaluation.instructions.md#screening-every-conclusion), which also limit what it reads beyond those inputs.
   The coordinator may name suspicions of its own in the assignment; `process-auditor` settles them as suspicions of the second level, and they do not narrow the screening.
   Only when the host has no tool to create sub-agents or the call fails does the coordinator self-evaluate, record `mode: self` and state that reason in `summary`.
@@ -207,10 +207,12 @@ Asking the user for a decision or for content is not a handoff: the run pauses a
 `process-auditor` classifies each issue by cause, applies the improvements and writes the run's record per the [self-evaluation instructions](self-evaluation.instructions.md), which it reads in full; the coordinator reads them only when it self-evaluates in `mode: self`.
 
 Output issues (product source, Plan, report) are also returned to the owning role to fix within the run, under the layer's contract and limits (for example Implement's two-repair limit).
-When such a fix changes the run's output (a repair, a Plan amendment, a new verification conclusion), the record is appended only after the fix is settled: the coordinator gives `process-auditor` the changed ranges, the user's answer that settled the fix, if any, and the conclusions of the verification that followed; `process-auditor` screens them as suspicions of the second level of [Screening every conclusion](self-evaluation.instructions.md#screening-every-conclusion), and the record's `outcome` and `roles` describe the output after the fix.
-The coordinator gives those inputs to the same `process-auditor` agent that screened the run, by continuing that agent with a message instead of creating a new one, because that agent already holds the run's screening and reads only what the fix changed.
-This differs from a verification after a repair, which runs in a new agent to stay independent of the repaired output; `process-auditor` screens the run and did not produce the fix.
-Only when the host cannot continue an agent does the coordinator create a new `process-auditor` agent, whose assignment adds those inputs to the ones of [Timing and evaluator](#timing-and-evaluator).
+When such a fix changes the run's output (for example a repair of the product, an edit of the Plan, the Implementation Record or the report, or a new verification conclusion), the record is appended only after the output is settled again: fixed, or recorded as failed or blocked under the layer's limits.
+Before the record, the coordinator runs again each contractual command whose input the fix changed (for example the validator), then gives `process-auditor` the changed ranges, the user's answer that settled the fix, if any, the conclusions of the verification that followed, if any, and the results of those commands.
+`process-auditor` screens each new or changed conclusion at the first level of [Screening every conclusion](self-evaluation.instructions.md#screening-every-conclusion) and settles the suspicions they raise at the second level, and the record's `outcome` and `roles` describe the output after the fix.
+The coordinator gives those inputs to the same `process-auditor` agent that screened the run, by continuing that agent with a message instead of creating a new one: that agent already holds the screening of the rest of the run, so it reads only what the fix changed.
+The rule that a verification after a repair runs in a new agent ([Implement contract](implement.instructions.md#verifying-quality-gates-by-reasoning)) does not apply to `process-auditor`, which did not produce the fix it screens.
+Only when the host cannot continue an agent does the coordinator create a new `process-auditor` agent, whose assignment adds to the inputs of [Timing and evaluator](#timing-and-evaluator) the issues and improvements that the first agent reported and the inputs above.
 A record appended before such a fix is corrected by a new record whose `supersedes` points to it and that carries every role of the run, including the verification that followed the fix.
 `process-auditor` only edits framework files.
 
