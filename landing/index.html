@@ -338,6 +338,14 @@
       /* TREE — files a real install writes */
       .install-pair { display: grid; grid-template-columns: .9fr 1.1fr; gap: 24px; align-items: start; margin-top: 22px; }
       @media (max-width: 900px) { .install-pair { grid-template-columns: 1fr; } }
+      /* Side by side, the file tree and the three notes end at the same height: the notes share the column, text centred in each. */
+      @media (min-width: 901px) {
+        .install-pair { align-items: stretch; }
+        .install-pair > div, .install-pair .folderwin { display: flex; flex-direction: column; }
+        .install-pair .folderwin, .install-pair .folderwin-body { flex: 1; }
+        .install-pair > .notes { display: flex; flex-direction: column; }
+        .install-pair > .notes li { flex: 1; align-content: center; }
+      }
       .folderwin-body .note { font-family: var(--body); font-style: italic; font-size: 13px; }
       .folderwin-foot { border-top: 1px solid var(--ink); padding: 6px 12px; font-size: 12px; font-style: italic; }
 
