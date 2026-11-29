@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*"
 metadata:
   id: ".agents/instructions/layered-task-execution"
   kind: "instruction"
-  version: "2.8.4"
+  version: "2.8.5"
   status: "active"
 ---
 
@@ -207,6 +207,11 @@ Asking the user for a decision or for content is not a handoff: the run pauses a
 `process-auditor` classifies each issue by cause, applies the improvements and writes the run's record per the [self-evaluation instructions](self-evaluation.instructions.md), which it reads in full; the coordinator reads them only when it self-evaluates in `mode: self`.
 
 Output issues (product source, Plan, report) are also returned to the owning role to fix within the run, under the layer's contract and limits (for example Implement's two-repair limit).
+When such a fix changes the run's output (a repair, a Plan amendment, a new verification conclusion), the record is appended only after the fix is settled: the coordinator gives `process-auditor` the changed ranges, the user's answer that settled the fix, if any, and the conclusions of the verification that followed; `process-auditor` screens them as suspicions of the second level of [Screening every conclusion](self-evaluation.instructions.md#screening-every-conclusion), and the record's `outcome` and `roles` describe the output after the fix.
+The coordinator gives those inputs to the same `process-auditor` agent that screened the run, by continuing that agent with a message instead of creating a new one, because that agent already holds the run's screening and reads only what the fix changed.
+This differs from a verification after a repair, which runs in a new agent to stay independent of the repaired output; `process-auditor` screens the run and did not produce the fix.
+Only when the host cannot continue an agent does the coordinator create a new `process-auditor` agent, whose assignment adds those inputs to the ones of [Timing and evaluator](#timing-and-evaluator).
+A record appended before such a fix is corrected by a new record whose `supersedes` points to it and that carries every role of the run, including the verification that followed the fix.
 `process-auditor` only edits framework files.
 
 ### Reporting

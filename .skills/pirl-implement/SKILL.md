@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-implement
   kind: skill
   layer: implement
-  version: 1.3.1
+  version: 1.3.2
 ---
 
 # Implement
@@ -62,7 +62,7 @@ Run the commands from the Hub root.
    python -B .agents/evals/validate_layer_artifact.py --kind plan --path <Plan file>
    ```
 
-8. **Self-evaluate.** `process-auditor`, in a separate agent, evaluates the run, applies improvements and writes exactly one record, which `append` also checks ([Self-evaluation and improvement](../../.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)); output defects it finds go back to the owning implementation role within the same two-repair limit:
+8. **Self-evaluate.** `process-auditor`, in a separate agent, evaluates the run, applies improvements and writes exactly one record, which `append` also checks ([Self-evaluation and improvement](../../.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)); output defects it finds go back to the owning implementation role within the same two-repair limit, and the record is appended only after those fixes are settled and screened by the same `process-auditor` agent ([Issues, improvements and the record](../../.agents/instructions/layered-task-execution.instructions.md#issues-improvements-and-the-record)):
 
    ```powershell
    python -B .agents/evals/layer_record.py append --input <JSON file>
