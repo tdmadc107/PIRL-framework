@@ -440,7 +440,7 @@
       .has-js .to-top:not(.show) { opacity: 0; visibility: hidden; translate: 0 18px; }
       @media (max-width: 600px) { .to-top { right: 14px; bottom: 14px; width: 44px; height: 44px; } }
       @media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
-      @media print { .to-top, .progress { display: none; } .motion .rv, .motion .stamp, .motion .qr { opacity: 1 !important; animation: none !important; } }
+      @media print { .to-top, .progress { display: none; } .motion * { animation: none !important; } .motion .rv, .motion .stamp { opacity: 1 !important; } }
     </style>
   </head>
   <body>
