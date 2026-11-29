@@ -276,13 +276,20 @@
       .accent-divider::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; background: var(--yellow); border: 1px solid var(--ink); transform: translate(-50%, -50%) rotate(45deg); }
 
       /* SHARE */
-      .support-grid { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: start; }
-      @media (max-width: 760px) { .support-grid { grid-template-columns: 1fr; } }
+      .support-lead { border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: var(--canvas); padding: 18px 20px; margin-bottom: 22px; }
+      .support-lead p { margin: 0; font-size: 16px; }
+      .support-lead .big { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(20px, 2.6vw, 28px); line-height: 1.1; margin-bottom: 8px; }
+      .support-lead .hl { background: var(--yellow); padding: 0 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+      .support-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; align-items: stretch; }
+      @media (max-width: 900px) { .support-grid { grid-template-columns: 1fr; } }
       .support-grid .rc-body p { font-size: 15px; }
-      .support-grid .rc-body p + p { margin-top: 10px; }
-      .qr-card { margin: 0; width: 260px; max-width: 100%; justify-self: center; border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: var(--canvas); }
-      .qr-card img { display: block; width: 100%; height: auto; }
-      .qr-card figcaption { border-top: 1px solid var(--ink); padding: 10px 12px; font-size: 13px; }
+      .support-grid .rc-body p + p { margin-top: 14px; }
+      .support-grid .stamp { white-space: nowrap; }
+      .support-grid .support-pay p { font-size: 17px; }
+      .support-pay { display: flex; gap: 22px; align-items: center; }
+      .support-pay .qr { flex: none; width: 220px; border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: var(--canvas); }
+      .support-pay .qr img { display: block; width: 100%; height: auto; }
+      @media (max-width: 600px) { .support-pay { flex-direction: column; align-items: stretch; } .support-pay .qr { width: 240px; max-width: 100%; align-self: center; } }
       .share { padding: 26px 0 30px; }
       .share-row { border: 1px solid var(--ink); background: var(--canvas); padding: 14px 16px; display: flex; align-items: center; gap: 12px 14px; flex-wrap: wrap; }
       .share-row .slabel { font-family: var(--ui); font-weight: 700; font-size: 12px; text-transform: uppercase; margin-right: 6px; }
@@ -817,19 +824,25 @@ coding_checklist: PASS
       <section id="support">
         <div class="wrap">
           <div class="sec-head tint-peach"><h2>Support PIRL</h2><span class="hint">Optional</span></div>
+          <div class="support-lead">
+            <p class="big"><span class="hl">Free to use.</span> No paid version, no locked features.</p>
+            <p>If PIRL has saved you time, here are two ways to give something back.</p>
+          </div>
           <div class="support-grid">
             <div class="rc">
-              <div class="rc-title"><h3>Free for everyone</h3></div>
-              <div class="rc-body tint-peach">
-                <p>PIRL is open source, and every part of it is free to use. There is no paid version and no feature reserved for contributors.</p>
-                <p>If PIRL saves you time and you would like to help its development continue, you can send a contribution of any amount by bank transfer in Vietnam. It is entirely optional, and every contribution is appreciated.</p>
-                <p>Outside Vietnam, or prefer not to send money? Sharing this page with someone who builds with AI coding agents helps too. The share links are just below.</p>
+              <div class="rc-title"><h3>Buy the maintainer a coffee</h3><span class="stamp pass">Any amount</span></div>
+              <div class="rc-body tint-lime support-pay">
+                <p>Scan the code with any Vietnamese banking or <span style="white-space:nowrap">e-wallet</span> app and send whatever feels right.</p>
+                <a class="qr" href="support-qr.jpg" target="_blank" rel="noopener"><img src="support-qr.jpg" width="540" height="580" loading="lazy" alt="VietQR code for a bank transfer to DANG TIEN DAT" /></a>
               </div>
             </div>
-            <figure class="qr-card">
-              <a href="support-qr.jpg" target="_blank" rel="noopener"><img src="support-qr.jpg" width="540" height="580" loading="lazy" alt="VietQR code for a bank transfer to support PIRL" /></a>
-              <figcaption>Scan it with any Vietnamese banking or <span style="white-space:nowrap">e-wallet</span> app that reads VietQR codes. On a phone, open the image, save it, then pick it from your app's QR scanner.</figcaption>
-            </figure>
+            <div class="rc">
+              <div class="rc-title"><h3>Pass it on</h3><span class="stamp grey">Free</span></div>
+              <div class="rc-body tint-sky">
+                <p>Outside Vietnam, or rather not send money? Show this page to someone who builds with AI coding agents.</p>
+                <p><a class="btn small" href="#share">Share this page ↓</a></p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
