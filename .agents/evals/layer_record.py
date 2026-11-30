@@ -60,7 +60,7 @@ MANIFEST = "manifest.json"
 LANDING = tuple("landing/" + name for name in ("404.html", "favicon.ico", "favicon.png", "favicon.svg", "icon-512.png", "index.html",
                                                "og.png", "pirl-install-poster.png", "pirl-install.mp4",
                                                "pirl-layers-poster.png", "pirl-layers.mp4", "robots.txt", "site.webmanifest",
-                                               "sitemap.xml"))
+                                               "sitemap.xml", "support-qr.jpg"))
 NOT_FRAMEWORK_TRACKED = (".gitignore", "CHANGELOG.md", "LICENSE", "README.md", "package.json", MANIFEST) + LANDING
 # Inside FRAMEWORK_PATHS but not framework content: the records themselves and Python caches.
 NOT_FRAMEWORK = (RECORDS + "/", "__pycache__/")

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://pirl.pages.dev/sitemap.xml
+Sitemap: https://pirl.dagaz.io.vn/sitemap.xml

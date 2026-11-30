@@ -7,7 +7,8 @@
     <meta name="description" content="PIRL Framework makes AI coding agents like Claude Code, GitHub Copilot and Cursor plan, implement and review work: quality gates, separate verification, a review in a new session. Free, MIT, one npx command." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="google-site-verification" content="aG88k6jywBHI8U4Hje_onl6sSszww5mUFQI2IY33r00" />
-    <link rel="canonical" href="https://pirl.pages.dev/" />
+    <meta name="google-site-verification" content="HeoBT42ESP-TC6UruHxXrGOGzU-0-iDhXBlId2pbIJA" />
+    <link rel="canonical" href="https://pirl.dagaz.io.vn/" />
     <link rel="icon" href="favicon.ico" sizes="48x48" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="favicon.png" type="image/png" sizes="192x192" />
@@ -19,9 +20,9 @@
     <meta property="og:site_name" content="PIRL Framework" />
     <meta property="og:title" content="PIRL Framework — Plan · Implement · Review for AI coding agents" />
     <meta property="og:description" content="A Plan · Implement · Review workflow for AI coding agents: quality gates before the code, separate verification, a review in a new session. Install with npx pirl-framework." />
-    <meta property="og:url" content="https://pirl.pages.dev/" />
-    <meta property="og:image" content="https://pirl.pages.dev/og.png" />
-    <meta property="og:image:secure_url" content="https://pirl.pages.dev/og.png" />
+    <meta property="og:url" content="https://pirl.dagaz.io.vn/" />
+    <meta property="og:image" content="https://pirl.dagaz.io.vn/og.png" />
+    <meta property="og:image:secure_url" content="https://pirl.dagaz.io.vn/og.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -33,19 +34,19 @@
         "@graph": [
           {
             "@type": "WebSite",
-            "@id": "https://pirl.pages.dev/#website",
-            "url": "https://pirl.pages.dev/",
+            "@id": "https://pirl.dagaz.io.vn/#website",
+            "url": "https://pirl.dagaz.io.vn/",
             "name": "PIRL Framework",
             "inLanguage": "en"
           },
           {
             "@type": "SoftwareApplication",
-            "@id": "https://pirl.pages.dev/#software",
+            "@id": "https://pirl.dagaz.io.vn/#software",
             "name": "PIRL Framework",
             "alternateName": "PIRL (Plan – Implement – Review Layer)",
             "description": "A Plan · Implement · Review workflow for AI coding agents: quality gates before the code, separate verification, a review in a new session. Install with npx pirl-framework.",
-            "url": "https://pirl.pages.dev/",
-            "image": "https://pirl.pages.dev/og.png",
+            "url": "https://pirl.dagaz.io.vn/",
+            "image": "https://pirl.dagaz.io.vn/og.png",
             "applicationCategory": "DeveloperApplication",
             "license": "https://opensource.org/licenses/MIT",
             "downloadUrl": "https://www.npmjs.com/package/pirl-framework",
@@ -57,7 +58,7 @@
           },
           {
             "@type": "FAQPage",
-            "@id": "https://pirl.pages.dev/#faq",
+            "@id": "https://pirl.dagaz.io.vn/#faq",
             "mainEntity": [
               {
                 "@type": "Question",
@@ -160,6 +161,8 @@
       .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
       @media (max-width: 600px) { .wrap { padding: 0 16px; } }
 
+      /* The logo and the back-to-top button link to #top; the margin lets them reach the very top instead of stopping under the sticky header. */
+      #top { scroll-margin-top: 120px; }
       header.site { position: sticky; top: 0; z-index: 20; background: var(--ink); color: var(--canvas); border-bottom: 1px solid var(--ink); }
       .site-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding-top: 8px; padding-bottom: 8px; flex-wrap: wrap; }
       .brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--canvas); }
@@ -274,6 +277,18 @@
       .accent-divider { position: relative; height: 1px; background: linear-gradient(90deg, transparent, rgba(0,0,0,.5) 18%, rgba(0,0,0,.5) 82%, transparent); }
       .accent-divider::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; background: var(--yellow); border: 1px solid var(--ink); transform: translate(-50%, -50%) rotate(45deg); }
 
+      /* SUPPORT — a note from the maintainer with the QR code */
+      .support-note { box-shadow: 4px 4px 0 var(--ink); }
+      .support-pay { display: flex; gap: 32px; align-items: center; padding: 24px 28px; }
+      .note-text { flex: 1; }
+      .note-text p { margin: 0; font-size: 17px; max-width: 34em; }
+      .note-text p + p { margin-top: 14px; }
+      .note-text .big { font-family: var(--display); font-weight: 900; font-size: clamp(22px, 2.6vw, 28px); line-height: 1.15; }
+      .note-text .btn { margin-top: 4px; }
+      .support-pay .qr { flex: none; width: 220px; border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: var(--canvas); }
+      .support-pay .qr img { display: block; width: 100%; height: auto; }
+      @media (max-width: 640px) { .support-pay { flex-direction: column; align-items: stretch; padding: 18px 16px; gap: 22px; } .support-pay .qr { width: 240px; max-width: 100%; align-self: center; } }
+
       /* SHARE */
       .share { padding: 26px 0 30px; }
       .share-row { border: 1px solid var(--ink); background: var(--canvas); padding: 14px 16px; display: flex; align-items: center; gap: 12px 14px; flex-wrap: wrap; }
@@ -321,7 +336,16 @@
       .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: 13px; align-items: center; }
 
       /* TREE — files a real install writes */
-      .tree { max-width: 520px; margin-top: 22px; }
+      .install-pair { display: grid; grid-template-columns: .9fr 1.1fr; gap: 24px; align-items: start; margin-top: 22px; }
+      @media (max-width: 900px) { .install-pair { grid-template-columns: 1fr; } }
+      /* Side by side, the file tree and the three notes end at the same height: the notes share the column, text centred in each. */
+      @media (min-width: 901px) {
+        .install-pair { align-items: stretch; }
+        .install-pair > div, .install-pair .folderwin { display: flex; flex-direction: column; }
+        .install-pair .folderwin, .install-pair .folderwin-body { flex: 1; }
+        .install-pair > .notes { display: flex; flex-direction: column; }
+        .install-pair > .notes li { flex: 1; align-content: center; }
+      }
       .folderwin-body .note { font-family: var(--body); font-style: italic; font-size: 13px; }
       .folderwin-foot { border-top: 1px solid var(--ink); padding: 6px 12px; font-size: 12px; font-style: italic; }
 
@@ -333,6 +357,8 @@
       .cmd button:hover { text-decoration: underline; }
       .cmd-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 12px; }
       .copy-note { font-size: 13px; font-style: italic; min-height: 1em; }
+      button.copy.copied, button.copy.copied:hover { font-size: 14px; line-height: 1; text-decoration: none; }
+      .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
       .notes code, .tbl code, .step-body code, .faq code { font-family: var(--code); font-size: 12.5px; background: rgba(255,255,255,.7); border: 1px solid var(--ink); padding: 0 4px; }
 
       /* RUN — excerpts of the real Plan, Implement and Review run of this page */
@@ -363,7 +389,60 @@
       .notes li { border: 1px solid var(--ink); background: var(--canvas); padding: 10px 14px; font-size: 15px; }
       .notes li b { font-family: var(--ui); font-size: 12px; text-transform: uppercase; }
       .tbl th code { background: transparent; border: 0; color: #fff; padding: 0; }
+      .tbl code { white-space: nowrap; }
+      .notes code, .faq code, .step-body code { display: inline-block; max-width: 100%; white-space: nowrap; overflow-x: auto; vertical-align: bottom; }
       .sub { font-family: var(--ui); font-weight: 700; font-size: 13px; text-transform: uppercase; margin: 26px 0 10px; }
+
+      /* MOTION — the script adds .motion to <html> unless the reader asks for reduced motion;
+         without it every element stays still and visible. */
+      .motion .rv:not(.in) { opacity: 0; }
+      .motion .rv.in { animation: rise .7s cubic-bezier(.2,.7,.2,1) var(--d, 0s) backwards; }
+      @keyframes rise { from { opacity: 0; translate: 0 28px; } to { opacity: 1; translate: 0 0; } }
+      .motion .sec-head.rv.in { animation-name: wipe; animation-duration: .8s; }
+      @keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+      .motion .sec-head.in h2 { animation: rise .6s cubic-bezier(.2,.7,.2,1) .3s backwards; }
+      .motion .sec-head.in .hint { animation: pop .5s cubic-bezier(.3,1.6,.5,1) .55s backwards; }
+      @keyframes pop { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
+      .motion .rv:not(.in) .stamp { opacity: 0; }
+      .motion .in .stamp { animation: slam .45s cubic-bezier(.3,1.5,.5,1) calc(var(--d, 0s) + .35s + var(--s, 0s)) backwards; }
+      @keyframes slam { from { opacity: 0; scale: 2.6; } 55% { opacity: 1; } to { scale: 1; } }
+      .motion .vs-badge.in { animation: spin .8s cubic-bezier(.3,1.4,.5,1) var(--d, 0s) backwards; }
+      @keyframes spin { from { opacity: 0; rotate: -200deg; scale: .2; } }
+      .motion .accent-divider.rv.in { animation: grow 1s cubic-bezier(.6,0,.2,1) backwards; }
+      @keyframes grow { from { scale: 0 1; } }
+      .motion .accent-divider.in::after { animation: diamond 1s cubic-bezier(.3,1.3,.5,1) .3s backwards; }
+      @keyframes diamond { from { transform: translate(-50%, -50%) rotate(-315deg) scale(0); } }
+      .motion .in .qr { animation: tilt .8s cubic-bezier(.2,.7,.2,1) .35s backwards; }
+      @keyframes tilt { from { opacity: 0; rotate: 6deg; translate: 0 36px; } }
+      .motion .frame { overflow-x: clip; }
+      .motion h1 .q { background: linear-gradient(var(--yellow), var(--yellow)) no-repeat 0 88% / 0 .3em; animation: mark .9s cubic-bezier(.6,0,.2,1) 1s forwards; }
+      @keyframes mark { to { background-size: 100% .3em; } }
+      .motion .flow-arr, .motion .steps-arr { animation: nudge 1.6s ease-in-out infinite; }
+      @keyframes nudge { 50% { translate: var(--nx, 5px) var(--ny, 0); } }
+      @media (max-width: 860px) { .flow-arr { --nx: 0; --ny: 5px; } }
+      @media (max-width: 900px) { .steps-arr { --nx: 0; --ny: 5px; } }
+      .motion .flow .rc, .motion .team .rc, .motion .faq .rc, .motion .vs-grid .rc, .motion .step { transition: translate .2s ease, box-shadow .2s ease; }
+      .motion .flow .rc:hover, .motion .team .rc:hover, .motion .faq .rc:hover, .motion .vs-grid .rc:hover, .motion .step:hover { translate: -4px -4px; box-shadow: 6px 6px 0 var(--ink); }
+      .motion .btn, .motion .cmd, .motion .chip { transition: translate .15s ease, box-shadow .15s ease; }
+      .motion .btn:hover { translate: -2px -2px; box-shadow: 4px 4px 0 var(--yellow); }
+      .motion .btn.light:hover { box-shadow: 4px 4px 0 var(--ink); }
+      .motion .btn.sticker:hover { box-shadow: 4px 4px 0 var(--purple); }
+      .motion .btn:active { translate: 0 0; box-shadow: none; }
+      .motion .cmd:hover { translate: -2px -2px; box-shadow: 5px 5px 0 var(--ink); }
+      .motion .chip:hover { translate: -1px -1px; box-shadow: 3px 3px 0 var(--ink); }
+      .motion .copied { animation: pop .4s cubic-bezier(.3,1.6,.5,1); }
+
+      /* READING PROGRESS and BACK TO TOP */
+      .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; pointer-events: none; }
+      .progress i { display: block; height: 100%; background: var(--yellow); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+      .to-top { position: fixed; right: 22px; bottom: 22px; z-index: 30; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: var(--yellow); color: var(--ink); border: 1px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); transition: opacity .25s ease, translate .25s ease, visibility .25s, box-shadow .15s ease; }
+      .to-top:hover { translate: -2px -2px; box-shadow: 5px 5px 0 var(--ink); }
+      .motion .to-top:hover svg { animation: hop .7s ease-in-out infinite; }
+      @keyframes hop { 50% { translate: 0 -4px; } }
+      .has-js .to-top:not(.show) { opacity: 0; visibility: hidden; translate: 0 18px; }
+      @media (max-width: 600px) { .to-top { right: 14px; bottom: 14px; width: 44px; height: 44px; } }
+      @media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
+      @media print { .to-top, .progress { display: none; } .motion * { animation: none !important; } .motion .rv, .motion .stamp { opacity: 1 !important; } }
     </style>
   </head>
   <body>
@@ -602,11 +681,11 @@ coding_checklist: PASS
           <p class="sub">Self-evaluation: the rule each layer fixed in PIRL itself</p>
           <div class="tbl-wrap">
             <table class="tbl">
-              <thead><tr><th>Layer</th><th>Record</th><th>Issue</th><th>File fixed</th></tr></thead>
+              <thead><tr><th>Layer</th><th>Record</th><th>Issue</th><th>File fixed, in <code>.agents/instructions/</code></th></tr></thead>
               <tbody>
-                <tr><td>Plan</td><td><code>plan-20261128-152623-T01</code></td><td><code>product-file-made-by-running-app</code></td><td><code>.agents/instructions/layered-task-execution.instructions.md</code>, <code>.agents/instructions/plan.instructions.md</code></td></tr>
-                <tr><td>Implement</td><td><code>implement-20261128-161914-T01</code></td><td><code>set-qg-fail-names-only-some-members</code></td><td><code>.agents/instructions/layered-task-execution.instructions.md</code></td></tr>
-                <tr><td>Review</td><td><code>review-20261128-163941-T01</code></td><td><code>review-block-cause-outside-diff-and-plan</code></td><td><code>.agents/instructions/review.instructions.md</code></td></tr>
+                <tr><td>Plan</td><td><code>plan-20261128-152623-T01</code></td><td><code>product-file-made-by-running-app</code></td><td><code title=".agents/instructions/layered-task-execution.instructions.md">layered-task-execution.instructions.md</code>, <code title=".agents/instructions/plan.instructions.md">plan.instructions.md</code></td></tr>
+                <tr><td>Implement</td><td><code>implement-20261128-161914-T01</code></td><td><code>set-qg-fail-names-only-some-members</code></td><td><code title=".agents/instructions/layered-task-execution.instructions.md">layered-task-execution.instructions.md</code></td></tr>
+                <tr><td>Review</td><td><code>review-20261128-163941-T01</code></td><td><code>review-block-cause-outside-diff-and-plan</code></td><td><code title=".agents/instructions/review.instructions.md">review.instructions.md</code></td></tr>
               </tbody>
             </table>
           </div>
@@ -657,22 +736,29 @@ coding_checklist: PASS
               </div>
             </div>
           </div>
-          <div class="tree">
-            <div class="folderwin" aria-label="Files written by the installer for Claude Code and Cursor">
-              <div class="folderwin-head"><span><b>~/shop-api</b></span><span>--host claude,cursor</span></div>
-              <div class="folderwin-body">
-                <span class="dir">.pirl/</span> <span class="note">PIRL itself: rules, roles, skills, scripts</span><br />
-                <span class="dir">.claude/</span><br />
-                ├─ rules/pirl.md <span class="note">instructions for every session</span><br />
-                └─ skills/pirl-*/ <span class="cnt">5</span><br />
-                <span class="dir">.cursor/</span><br />
-                ├─ rules/pirl.mdc<br />
-                ├─ skills/pirl-*/ <span class="cnt">5</span><br />
-                └─ mcp.json <span class="note">browser MCP server</span><br />
-                .mcp.json <span class="note">browser MCP server for Claude Code</span>
+          <div class="install-pair">
+            <div>
+              <div class="folderwin" aria-label="Files written by the installer for Claude Code and Cursor">
+                <div class="folderwin-head"><span><b>~/shop-api</b></span><span>--host claude,cursor</span></div>
+                <div class="folderwin-body">
+                  <span class="dir">.pirl/</span> <span class="note">PIRL itself: rules, roles, skills, scripts</span><br />
+                  <span class="dir">.claude/</span><br />
+                  ├─ rules/pirl.md <span class="note">instructions for every session</span><br />
+                  └─ skills/pirl-*/ <span class="cnt">5</span><br />
+                  <span class="dir">.cursor/</span><br />
+                  ├─ rules/pirl.mdc<br />
+                  ├─ skills/pirl-*/ <span class="cnt">5</span><br />
+                  └─ mcp.json <span class="note">browser MCP server</span><br />
+                  .mcp.json <span class="note">browser MCP server for Claude Code</span>
+                </div>
+                <div class="folderwin-foot">The files a real install wrote for two coding agents. The 5 skills: plan, implement, review, standalone, maintain.</div>
               </div>
-              <div class="folderwin-foot">The files a real install wrote for two coding agents. The 5 skills: plan, implement, review, standalone, maintain.</div>
             </div>
+            <ul class="notes" style="margin-top:0">
+              <li><b>Your own files —</b> in a file you already own, PIRL writes only between <code>&lt;!-- pirl:begin --&gt;</code> and <code>&lt;!-- pirl:end --&gt;</code>. It never writes to <code>CLAUDE.md</code>.</li>
+              <li><b>Browser MCP server —</b> for layout verification, a new install registers a browser MCP server in the project-level MCP file of each coding agent that has one. It needs Node, npm and a browser. GitHub Copilot has no such file. Register <code>node .pirl/bin/pirl.mjs mcp</code> as an MCP server yourself. Skip it with <code>--no-mcp</code>.</li>
+              <li><b>Scripts and CI —</b> name the hosts: <code>npx pirl-framework init --host claude,codex</code>.</li>
+            </ul>
           </div>
 
           <p class="sub">Supported coding agents and the adapter files PIRL writes for them</p>
@@ -689,11 +775,6 @@ coding_checklist: PASS
               </tbody>
             </table>
           </div>
-          <ul class="notes">
-            <li><b>Your own files —</b> in a file you already own, PIRL writes only between <code>&lt;!-- pirl:begin --&gt;</code> and <code>&lt;!-- pirl:end --&gt;</code>. It never writes to <code>CLAUDE.md</code>.</li>
-            <li><b>Browser MCP server —</b> for layout verification, a new install registers a browser MCP server in the project-level MCP file of each coding agent that has one. It needs Node, npm and a browser. GitHub Copilot has no such file. Register <code>node .pirl/bin/pirl.mjs mcp</code> as an MCP server yourself. Skip it with <code>--no-mcp</code>.</li>
-            <li><b>Scripts and CI —</b> name the hosts: <code>npx pirl-framework init --host claude,codex</code>.</li>
-          </ul>
         </div>
       </section>
 
@@ -797,6 +878,27 @@ coding_checklist: PASS
           </div>
         </div>
       </section>
+
+      <div class="wrap" aria-hidden="true"><div class="accent-divider"></div></div>
+
+      <!-- SUPPORT -->
+      <section id="support">
+        <div class="wrap">
+          <div class="sec-head tint-peach"><h2>Support PIRL</h2><span class="hint">Coffee · share</span></div>
+          <div class="rc support-note">
+            <div class="rc-title"><h3>A word from the maintainer</h3></div>
+            <div class="rc-body support-pay">
+              <div class="note-text">
+                <p class="big">PIRL is free, and it will stay free.</p>
+                <p>A coffee now and then keeps me going. A share helps PIRL reach more people who work with AI coding agents. Either one means a lot to me.</p>
+                <p>Thank you for reading this far.</p>
+                <p><a class="btn small" href="#share">Share this page ↓</a></p>
+              </div>
+              <a class="qr" href="support-qr.jpg" target="_blank" rel="noopener"><img src="support-qr.jpg" width="540" height="580" loading="lazy" alt="QR code for a bank transfer to DANG TIEN DAT" /></a>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- SHARE -->
@@ -804,10 +906,10 @@ coding_checklist: PASS
       <div class="wrap">
         <div class="share-row">
           <span class="slabel">Share this page:</span>
-          <a class="btn small" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fpirl.pages.dev%2F" target="_blank" rel="noopener">Facebook</a>
-          <a class="btn small" href="https://www.threads.com/intent/post?text=PIRL%20Framework%20%E2%80%94%20a%20Plan%20%C2%B7%20Implement%20%C2%B7%20Review%20workflow%20for%20AI%20coding%20agents&amp;url=https%3A%2F%2Fpirl.pages.dev%2F" target="_blank" rel="noopener">Threads</a>
-          <a class="btn small only-touch" href="fb-messenger://share?link=https%3A%2F%2Fpirl.pages.dev%2F">Messenger</a>
-          <button class="btn small light copy" type="button" data-copy="https://pirl.pages.dev/" data-note="shareNote">Copy link</button>
+          <a class="btn small" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fpirl.dagaz.io.vn%2F" target="_blank" rel="noopener">Facebook</a>
+          <a class="btn small" href="https://www.threads.com/intent/post?text=PIRL%20Framework%20%E2%80%94%20a%20Plan%20%C2%B7%20Implement%20%C2%B7%20Review%20workflow%20for%20AI%20coding%20agents&amp;url=https%3A%2F%2Fpirl.dagaz.io.vn%2F" target="_blank" rel="noopener">Threads</a>
+          <a class="btn small only-touch" href="fb-messenger://share?link=https%3A%2F%2Fpirl.dagaz.io.vn%2F">Messenger</a>
+          <button class="btn small light copy" type="button" data-copy="https://pirl.dagaz.io.vn/" data-note="shareNote">Copy link</button>
           <span class="snote" id="shareNote" role="status" aria-live="polite"></span>
         </div>
       </div>
@@ -819,21 +921,43 @@ coding_checklist: PASS
       <div class="wrap foot-in">
         <span>PIRL Framework — Plan · Implement · Review · MIT license</span>
         <span class="foot-nav">
-          <a href="#how">How</a><a href="#example">Real run</a><a href="#install">Install</a><a href="#use">Use</a><a href="#commands">Commands</a><a href="#faq">FAQ</a>
+          <a href="#how">How</a><a href="#example">Real run</a><a href="#install">Install</a><a href="#use">Use</a><a href="#commands">Commands</a><a href="#faq">FAQ</a><a href="#support">Support</a>
         </span>
         <span>Install from <a href="https://www.npmjs.com/package/pirl-framework" target="_blank" rel="noopener">npm</a></span>
       </div>
     </footer>
    </div>
 
+    <a class="to-top" href="#top" aria-label="Back to top" title="Back to top"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17V4M4 9.5L10 3.5l6 6" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="square"/></svg></a>
+
     <script>
       (function () {
+        /* A successful copy shows a tick on the button for a few seconds; screen readers hear "Copied." through a hidden status. */
+        var COPIED_FOR_MS = 6000, TICK = "\u2713";
+        var copyStatus = document.createElement("span");
+        copyStatus.className = "sr-only"; copyStatus.setAttribute("role", "status");
+        document.body.appendChild(copyStatus);
         Array.prototype.forEach.call(document.querySelectorAll("button.copy"), function (btn) {
+          var label = btn.textContent, timer = null;
+          var text = btn.getAttribute("data-copy"), noteId = btn.getAttribute("data-note");
+          var note = noteId ? document.getElementById(noteId) : document.querySelector(".copy-note"), noteText = note.textContent;
+          if (!btn.hasAttribute("aria-label")) btn.setAttribute("aria-label", label);
+          function restoreButton() {
+            btn.textContent = label; btn.classList.remove("copied");
+            btn.style.minWidth = ""; btn.style.minHeight = ""; copyStatus.textContent = "";
+          }
+          function showCopied() {
+            clearTimeout(timer);
+            if (!btn.classList.contains("copied")) { btn.style.minWidth = btn.offsetWidth + "px"; btn.style.minHeight = btn.offsetHeight + "px"; }
+            btn.textContent = TICK;
+            btn.classList.remove("copied"); void btn.offsetWidth; btn.classList.add("copied");
+            copyStatus.textContent = "Copied.";
+            timer = setTimeout(restoreButton, COPIED_FOR_MS);
+          }
           btn.addEventListener("click", function () {
-            var text = btn.getAttribute("data-copy");
-            var id = btn.getAttribute("data-note");
-            var note = id ? document.getElementById(id) : document.querySelector(".copy-note");
-            function done(ok) { note.textContent = ok ? "Copied." : "Copy this: " + text; }
+            function done(ok) {
+              if (ok) { note.textContent = noteText; showCopied(); } else note.textContent = "Copy this: " + text;
+            }
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
             } else { done(false); }
@@ -844,12 +968,62 @@ coding_checklist: PASS
 
     <script>
       (function () {
+        var root = document.documentElement;
         var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        function whenVisible(el, fn) {
+        root.classList.add("has-js");
+        function whenVisible(el, fn, threshold) {
           if (!("IntersectionObserver" in window)) { fn(); return; }
-          var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); fn(); } }, { threshold: 0.3 });
+          var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); fn(); } }, { threshold: threshold || 0.3 });
           io.observe(el);
         }
+
+        /* Reading progress under the header, and the back-to-top button once the first screen is passed. */
+        var BACK_TO_TOP_AFTER_PX = 700;
+        function showScrollPosition(bar, button) {
+          var y = window.scrollY || window.pageYOffset, max = root.scrollHeight - window.innerHeight;
+          bar.style.setProperty("--p", max > 0 ? Math.min(1, y / max) : 0);
+          button.classList.toggle("show", y > BACK_TO_TOP_AFTER_PX);
+        }
+        function trackScroll() {
+          var bar = document.createElement("div"), button = document.querySelector(".to-top"), queued = false;
+          bar.className = "progress"; bar.setAttribute("aria-hidden", "true"); bar.appendChild(document.createElement("i"));
+          document.querySelector("header.site").appendChild(bar);
+          window.addEventListener("scroll", function () {
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(function () { queued = false; showScrollPosition(bar, button); });
+          }, { passive: true });
+          showScrollPosition(bar, button);
+        }
+
+        /* Reveal: elements rise into view the first time they are seen; neighbours start one after another. */
+        var REVEAL_THRESHOLD = 0.15, STAGGER_S = 0.09, MAX_STAGGER_STEPS = 6, HERO_STAGGER_S = 0.12, STAMP_STAGGER_S = 0.12;
+        var HERO = [".hero .status-line", ".hero h1", ".hero .lede", ".hero .cmd-row", ".hero .copy-note", ".hero .term"];
+        var REVEALED = [".sec-head", ".vs-grid > .rc", ".vs-badge", ".flow > .rc", ".stamps-row", "section .video", ".team > *", ".team-foot", ".legend",
+          ".run-intro", ".run-step", ".run-outro", ".steps > .step", ".install-pair > *", "section > .wrap > .notes", ".tbl-wrap", ".sub", ".who-line",
+          ".faq > .rc", ".support-note", ".share-row", ".accent-divider"];
+        function previousSiblingsWith(el, cls) {
+          var n = 0;
+          for (var p = el.previousElementSibling; p; p = p.previousElementSibling) if (p.classList.contains(cls)) n++;
+          return n;
+        }
+        function markForReveal() {
+          HERO.forEach(function (q, i) { var el = document.querySelector(q); if (el) { el.classList.add("rv"); el.style.setProperty("--d", (i * HERO_STAGGER_S) + "s"); } });
+          var marked = [];
+          REVEALED.forEach(function (q) {
+            Array.prototype.forEach.call(document.querySelectorAll(q), function (el) { if (!el.classList.contains("rv")) { el.classList.add("rv"); marked.push(el); } });
+          });
+          marked.forEach(function (el) { el.style.setProperty("--d", (Math.min(previousSiblingsWith(el, "rv"), MAX_STAGGER_STEPS) * STAGGER_S) + "s"); });
+          Array.prototype.forEach.call(document.querySelectorAll(".stamp"), function (st) { st.style.setProperty("--s", (previousSiblingsWith(st, "stamp") * STAMP_STAGGER_S) + "s"); });
+        }
+        function revealOnScroll() {
+          root.classList.add("motion");
+          markForReveal();
+          Array.prototype.forEach.call(document.querySelectorAll(".rv"), function (el) { whenVisible(el, function () { el.classList.add("in"); }, REVEAL_THRESHOLD); });
+        }
+
+        trackScroll();
+        if (!reduce) revealOnScroll();
 
         /* Terminal: types each command, then shows its output. */
         var term = document.getElementById("term");
