@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- `.github/workflows/publish.yml` publishes the package to npm when a commit reaches `main` with a `package.json` version that npm does not have yet: it runs the framework tests, publishes with npm trusted publishing and provenance, then creates the `vX.Y.Z` tag and its GitHub release with the notes of that version's `CHANGELOG.md` section; a version already on npm publishes nothing, and a version without its changelog section stops the release.
+  The workflow is not published in the package, and the tests list it among the tracked files that are not framework content.
+
 ### Changed
 
 - The landing page moves to its own domain, https://pirl.dagaz.io.vn/: the canonical URL, Open Graph tags, JSON-LD, share links, `robots.txt`, `sitemap.xml` and the domain printed on `og.png` name it.

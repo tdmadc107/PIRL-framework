@@ -61,7 +61,9 @@ LANDING = tuple("landing/" + name for name in ("404.html", "favicon.ico", "favic
                                                "og.png", "pirl-install-poster.png", "pirl-install.mp4",
                                                "pirl-layers-poster.png", "pirl-layers.mp4", "robots.txt", "site.webmanifest",
                                                "sitemap.xml", "support-qr.jpg"))
-NOT_FRAMEWORK_TRACKED = (".gitignore", "CHANGELOG.md", "LICENSE", "README.md", "package.json", MANIFEST) + LANDING
+# The workflow that publishes the npm package from main, kept in this repository only.
+PUBLISH_WORKFLOW = ".github/workflows/publish.yml"
+NOT_FRAMEWORK_TRACKED = (".gitignore", "CHANGELOG.md", "LICENSE", "README.md", "package.json", MANIFEST, PUBLISH_WORKFLOW) + LANDING
 # Inside FRAMEWORK_PATHS but not framework content: the records themselves and Python caches.
 NOT_FRAMEWORK = (RECORDS + "/", "__pycache__/")
 KEBAB = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
