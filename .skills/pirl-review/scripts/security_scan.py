@@ -267,11 +267,14 @@ def npm_audit(tool: str, folder: Path) -> dict:
     command = [tool, "audit", "--json", "--audit-level=high"] if tool == "npm" else [tool, "audit", "--json", "--audit-level", "high"]
     data, error = run_json(command, folder)
     if error or not isinstance(data, dict) or "error" in data:
-        return {"status": "tool_error", "detail": error or str(data.get("error", "unexpected output"))[:300]}
+        problem = data.get("error") if isinstance(data, dict) else None
+        detail = (problem.get("summary") or problem.get("code")) if isinstance(problem, dict) else problem
+        return {"status": "tool_error", "detail": error or str(detail or "the audit failed")[:300]}
     counts = (data.get("metadata") or {}).get("vulnerabilities") or {}
     high = int(counts.get("high", 0) or 0) + int(counts.get("critical", 0) or 0)
-    packages = sorted(name for name, item in (data.get("vulnerabilities") or {}).items()
-                      if isinstance(item, dict) and item.get("severity") in ("high", "critical"))
+    found = [(name, item) for name, item in (data.get("vulnerabilities") or {}).items()]
+    found += [(item.get("module_name"), item) for item in (data.get("advisories") or {}).values() if isinstance(item, dict)]
+    packages = sorted({name for name, item in found if isinstance(item, dict) and item.get("severity") in ("high", "critical")})
     return {"status": "vulnerable" if high else "clean", "high_or_critical": high, "packages": packages}
 
 

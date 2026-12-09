@@ -143,6 +143,38 @@ class SecurityScanTests(unittest.TestCase):
         code, report, _ = self.scan("--plan", str(plan))
         self.assertEqual(report["dependencies"]["added"], [{"ecosystem": "pypi", "name": "acme-toolkit", "file": "requirements.txt", "in_plan": True}])
 
+    def fake_tool(self, name, output):
+        tool = self.bin / name
+        # printf is built into the shell, so the tool runs with a PATH that holds only git.
+        tool.write_text(f"#!/bin/sh\nprintf '%s\\n' '{json.dumps(output)}'\n", encoding="utf-8")
+        tool.chmod(0o755)
+
+    @unittest.skipIf(os.name == "nt", "the fake audit tools are shell scripts")
+    def test_the_audit_output_of_npm_and_pnpm_is_read_and_a_failed_audit_blocks(self):
+        plan = self.base / "plan.md"
+        plan.write_text("Add `left-pad` for REQ-01.\n", encoding="utf-8")
+        self.write("package.json", json.dumps({"dependencies": {"left-pad": "1.0.0"}}))
+        cases = (
+            ("package-lock.json", "npm", {"vulnerabilities": {"left-pad": {"severity": "high"}, "other": {"severity": "low"}},
+                                          "metadata": {"vulnerabilities": {"high": 1, "critical": 0}}}, "vulnerable", ["left-pad"]),
+            ("pnpm-lock.yaml", "pnpm", {"advisories": {"1": {"module_name": "left-pad", "severity": "critical"}},
+                                        "metadata": {"vulnerabilities": {"high": 0, "critical": 1}}}, "vulnerable", ["left-pad"]),
+            ("package-lock.json", "npm", {"metadata": {"vulnerabilities": {"high": 0, "critical": 0}}}, "clean", []),
+            ("package-lock.json", "npm", {"error": {"code": "ENOTFOUND", "summary": "request to the registry failed"}}, "tool_error", None),
+        )
+        for lock, tool, output, status, packages in cases:
+            with self.subTest(tool=tool, status=status):
+                for other in ("package-lock.json", "pnpm-lock.yaml"):
+                    (self.repo / other).unlink(missing_ok=True)
+                self.write(lock, "{}\n")
+                self.fake_tool(tool, output)
+                code, report, _ = self.scan("--plan", str(plan))
+                (entry,) = report["audit"]
+                self.assertEqual((entry["tool"], entry["status"], entry.get("packages")), (tool, status, packages))
+                self.assertEqual(report["result"], {"vulnerable": "findings", "clean": "clean", "tool_error": "blocked"}[status])
+                if status == "tool_error":
+                    self.assertEqual(entry["detail"], "request to the registry failed")
+
     def test_a_directory_that_is_not_a_repository_cannot_be_scanned(self):
         outside = self.base / "plain"
         outside.mkdir()
