@@ -13,6 +13,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   Layer B adds two roles, `security-scanner` (three-phase analysis: repository context, comparison, data flow across six categories) and `security-verifier` (one pass over all candidates, keeps only those scored 8 or more out of 10, with hard exclusions and precedents), each in its own agent; the analysis and the filter adapt Anthropic's `claude-code-security-review` (MIT License).
   Layer C turns what lives outside the repository (edge rules, CORS set in a dashboard, database network access, production secrets) into `escalate` items for the user instead of a guessed pass.
 - Tests of the scan (`.agents/evals/tests/test_security_scan.py`) and of `security_verdict` in the validator.
+- `.github/workflows/publish.yml` publishes the package to npm when a commit reaches `main` with a `package.json` version that npm does not have yet: it runs the framework tests, publishes with npm trusted publishing and provenance, then creates the `vX.Y.Z` tag and its GitHub release with the notes of that version's `CHANGELOG.md` section; a version already on npm publishes nothing, and a version without its changelog section stops the release.
+  The workflow is not published in the package, and the tests list it among the tracked files that are not framework content.
 
 ### Changed
 
