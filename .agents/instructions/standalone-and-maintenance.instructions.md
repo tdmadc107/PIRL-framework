@@ -5,7 +5,7 @@ applyTo: ".agents/**/*,.skills/**/*,AGENTS.md,CONTEXT.md"
 metadata:
   id: ".agents/instructions/standalone-and-maintenance"
   kind: "instruction"
-  version: "1.2.7"
+  version: "1.3.0"
   status: "active"
 ---
 
@@ -90,18 +90,19 @@ bin/
     review.instructions.md                   Review layer contract
     layout-verification.instructions.md      layout verification with mocks, read when a diff changes the UI
     coding-checklist.instructions.md         coding checklist of the Implement roles, read when a diff changes code
+    security-review.instructions.md          Security Gate of a Review round: trigger, local scan, security roles, boundary of the repository, SEC items
     self-evaluation.instructions.md          issue causes, improvements and the record of a layer run, read by process-auditor
     standalone-and-maintenance.instructions.md   standalone tasks, framework maintenance, structure, role catalog
   roles/          expertise of each role: <role-id>.role.md
   evals/
     validate_layer_artifact.py   Plan/Review validator
     layer_record.py              self-evaluation record tool: version manifests, records, rules changed since a run
-    tests/                       tests of the tools, the role catalog and the skills
+    tests/                       tests of the tools, the role catalog, the skills and the Security Gate scan
     records/                     self-evaluation records: <layer>/<YYYY-MM-DD>.jsonl, and version manifests: manifests/<id>.json (local, ignored by Git)
 .skills/
   pirl-plan/      Plan skill: SKILL.md, assets/, references/, scripts/
   pirl-implement/ Implement skill: same layout
-  pirl-review/    Review skill: same layout
+  pirl-review/    Review skill: same layout; its scripts/ also holds security_scan.py, the local scan of the Security Gate
   pirl-standalone/ standalone task skill: SKILL.md only
   pirl-maintain/  framework maintenance skill: SKILL.md only
 .github/
@@ -129,6 +130,7 @@ Installed into a workspace, the Hub is the `.pirl/` folder with the tree above, 
 | Layer instruction | Each role's responsibilities at the layer, the decisions the layer settles, the content its output must hold and its exit conditions; the Implement contract also holds when layout verification with mocks applies, and who applies and who checks the coding checklist |
 | Layout verification instructions | How layout is captured and checked with mocks, and how Review reads the result |
 | Coding checklist instructions | The items that the code an Implement run creates or changes must hold, and how the conventions of the target repository are read |
+| Security Gate instructions | The four stages of the Security Gate at Review (trigger, local scan, analysis by the security roles, boundary of the repository), the SEC items and `security_verdict` |
 | Skill | How one layer run, standalone task or framework maintenance task is carried out: when the skill applies, the ordered procedure linking each step to the section that owns it; for a layer also the output format and template and helper scripts |
 | Role file | Shared expertise of one role, identical in every layer |
 | Evals | Checking handoff artifacts, writing and checking records, the tests of the framework tools, the installer and the skills |
@@ -154,6 +156,8 @@ The `Used in` column says where a role can be selected: `plan`, `implement`, `ve
 | `frontend-developer` | UI code, i18n strings, layout snapshots with mocks; accompanying docs and tests under FUT | implement |
 | `technical-writer` | Documentation that must match the source: context docs, contracts, indexes, status tables | implement |
 | `code-reviewer` | Challenging the diff: bugs, regressions, permissions and security, data/state consistency, guards/validators/error handling | verify, review |
+| `security-scanner` | Finding the vulnerabilities a change creates or exposes: the repository's security mechanisms, departures from them, untrusted data flow | review |
+| `security-verifier` | Judging security candidates: reachability, exploitability, confidence score, false positives | review |
 | `process-auditor` | Self-evaluating a layer run, finding root causes, improving the framework, writing records | audit |
 
 ### Constraints that keep roles separate from skills

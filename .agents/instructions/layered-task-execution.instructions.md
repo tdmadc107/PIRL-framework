@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*"
 metadata:
   id: ".agents/instructions/layered-task-execution"
   kind: "instruction"
-  version: "2.8.6"
+  version: "2.9.0"
   status: "active"
 ---
 
@@ -141,7 +141,8 @@ Commands the user requests run in every layer: when the user explicitly asks for
 A request to investigate the root cause of a bug/issue lets the role responsible for the investigation reproduce the defect in that run: run commands, related tests, the application or small test data at the boundary that causes the defect to tell hypotheses apart.
 Stop once the cause has been distinguished; the reproduction result is diagnostic evidence, not a QG baseline, and does not entail running the whole system.
 
-The Plan/report validator commands, the `layer_record.py` commands, the framework check commands after self-improvement and the `git status` sweep during cleanup are contractual handoff procedures; they still run as specified and are not product verification.
+The Plan/report validator commands, the `layer_record.py` commands, the framework check commands after self-improvement, the scan of the [Security Gate](security-review.instructions.md#stage-2-layer-a-local-scan) at Review and the `git status` sweep during cleanup are contractual handoff procedures; they still run as specified and are not product verification.
+The scan's output is a source of the report's `Security` section only, never evidence for a QG.
 Instructions to run, measure or reproduce in a repository's documentation apply only when the user assigns that work directly (including as a standalone task) or asks for a root-cause investigation; instructions to write/run tests apply within the limits of FUT; instructions to capture layout apply per the layout verification with mocks section; outside those cases, use the same mechanism of reasoning on the source.
 
 ## Functional tests (FUT rule)
@@ -197,7 +198,7 @@ Asking the user for a decision or for content is not a handoff: the run pauses a
 - After the layer's output is settled and before cleanup, [`process-auditor`](../roles/process-auditor.role.md) evaluates the run: every role that took part and the coordinator itself (choosing the team, assigning work, merging results).
   At Review, `process-auditor` also re-evaluates the roles of the reviewed Implement run per the [Evaluations section](review.instructions.md#evaluations-assessing-implement-roles).
 - Delegate `process-auditor` to a separate agent per the [assignment principles](#assignment-principles) and record `mode: agent`.
-  Its assignment lists exactly its inputs: `framework_ref`; the paths of the run's output (Plan files, the Implementation Record, the report); for each role, its `mode`, the part assigned, its result and the sources it cited as paths with line ranges; the user's answers quoted; each contractual command run (validators, `layer_record.py`, tests under FUT) with its result; at Review, also the record of the reviewed Implement run; after a fix that changes the run's output, also the inputs that [Issues, improvements and the record](#issues-improvements-and-the-record) adds.
+  Its assignment lists exactly its inputs: `framework_ref`; the paths of the run's output (Plan files, the Implementation Record, the report); for each role, its `mode`, the part assigned, its result and the sources it cited as paths with line ranges; the user's answers quoted; each contractual command run (validators, `layer_record.py`, the Security Gate scan, tests under FUT) with its result; at Review, also the record of the reviewed Implement run; after a fix that changes the run's output, also the inputs that [Issues, improvements and the record](#issues-improvements-and-the-record) adds.
   Its question is the screening of every conclusion and decision of the run, in the two levels of [Screening every conclusion](self-evaluation.instructions.md#screening-every-conclusion), which also limit what it reads beyond those inputs.
   The coordinator may name suspicions of its own in the assignment; `process-auditor` settles them as suspicions of the second level, and they do not narrow the screening.
   Only when the host has no tool to create sub-agents or the call fails does the coordinator self-evaluate, record `mode: self` and state that reason in `summary`.

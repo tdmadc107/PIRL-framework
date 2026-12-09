@@ -8,8 +8,9 @@ prior_review: {{prior_review}}
 review_roles: [code-reviewer]
 repair_roles: []
 business_verdict: PASS
-verdict: PASS
+verdict: FAIL
 coding_checklist: FAIL
+security_verdict: FAIL
 status: completed
 reviewed_at: "{{reviewed_at}}"
 implementation_target: "<diff/commit/paths reviewed; volume of the reviewed run>"
@@ -77,7 +78,7 @@ implementation_target: "<diff/commit/paths reviewed; volume of the reviewed run>
 
 | Field | Content |
 | --- | --- |
-| Next | <owner/layer, input file and condition to continue; the FINDs and the CODE items each owner handles> |
+| Next | <owner/layer, input file and condition to continue; the FINDs, the CODE items and the SEC items each owner handles; the input each escalate SEC item waits for> |
 
 ## Coding checklist
 
@@ -94,6 +95,27 @@ implementation_target: "<diff/commit/paths reviewed; volume of the reviewed run>
 | Roles | <implementation role that owns the unit> |
 | Instructions | <concrete change, limited to the range and to this item> |
 | Disposition | <repair / replan> |
+
+## Security
+
+Scan: <command; result; counts of secrets, candidates, env files, dependencies added outside the Plan, audits; or the sentence that no security touchpoint was reached>
+
+Residual risk: <weakness outside the change, with its location; or none>
+
+### SEC-01
+
+| Field | Content |
+| --- | --- |
+| Layer | <A / B / C> |
+| Severity | <High / Medium; n/a for an escalate item> |
+| Confidence | <8-10 from security-verifier for Layer B; n/a for Layers A and C> |
+| Category | <injection / authentication and authorization / cryptography and secrets / code execution and XSS / data exposure / library misuse / dependency / environment / repository boundary> |
+| Source | `<path:line>` |
+| Description | <the vulnerability, without any secret's value> |
+| Exploit scenario | <what an attacker sends and obtains; for an escalate item, what is unknown> |
+| Recommendation | <the fix, or the input the user provides> |
+| Roles | <implementation role that owns the code; or user> |
+| Disposition | <repair / escalate> |
 
 ## Evaluations
 
