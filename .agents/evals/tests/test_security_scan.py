@@ -100,6 +100,49 @@ class SecurityScanTests(unittest.TestCase):
         code, report, _ = self.scan()
         self.assertEqual((code, report["result"], report["touchpoints"]["input"]), (0, "clean", ["src/Page.tsx"]))
 
+    def test_names_that_only_contain_a_touchpoint_word_are_not_touchpoints(self):
+        for rel in ("src/utils/format.ts", "src/pages-lib/lessons.ts", "src/AuthorCard.ts", "src/platform.ts"):
+            self.write(rel, "export const label = 1;\n")
+        code, report, _ = self.scan()
+        self.assertEqual((code, report["result"]), (0, "n/a"), report["touchpoints"])
+
+    def test_an_added_line_that_starts_with_two_plus_signs_stays_an_added_line(self):
+        self.write("site.css", "body { color: black; }\n++ " + FAKE_KEY + "\n")
+        code, report, raw = self.scan()
+        self.assertEqual([(s["path"], s["line"]) for s in report["secrets"]], [("site.css", 2)])
+        self.assertNotIn(FAKE_KEY, raw)
+
+    def test_the_hub_folder_and_excluded_paths_are_not_part_of_the_change(self):
+        self.write(".pirl/scripts/tool.py", f'KEY = "{FAKE_KEY}"\n')
+        self.write("skills/pirl/run.py", "import pickle\npickle.loads(data)\n")
+        self.write(".pirl/.env", "TOKEN=1\n")
+        code, report, _ = self.scan("--exclude", "skills/pirl/")
+        self.assertEqual((code, report["result"], report["scope"]["changed"], report["env_files"]), (0, "n/a", [], []))
+
+    def test_a_password_for_a_local_database_is_a_candidate_not_a_finding(self):
+        self.write("docker/app.ts", 'const url = "postgres://app:s3cr3tpass@localhost:5432/app";\n')
+        code, report, _ = self.scan()
+        self.assertEqual(report["secrets"], [])
+        self.assertEqual([c["kind"] for c in report["secret_candidates"]], ["local_connection_string_password"])
+        self.assertEqual((code, report["result"]), (0, "clean"))
+
+    def test_a_package_of_a_workspace_is_audited_with_the_lockfile_of_its_parent(self):
+        self.write("package-lock.json", "{}\n")
+        self.git("add", "package-lock.json")
+        self.git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "lockfile")
+        self.write("packages/web/package.json", json.dumps({"dependencies": {"zod": "^3.0.0"}}))
+        plan = self.base / "plan.md"
+        plan.write_text("Add `zod` for REQ-01.\n", encoding="utf-8")
+        code, report, _ = self.scan("--plan", str(plan))
+        self.assertEqual([(a["file"], a["tool"], a["status"]) for a in report["audit"]], [("packages/web/package.json", "npm", "tool_missing")])
+
+    def test_a_vcs_requirement_is_named_by_its_egg(self):
+        self.write("requirements.txt", "git+https://example.invalid/acme/toolkit.git#egg=acme-toolkit\n")
+        plan = self.base / "plan.md"
+        plan.write_text("Add `acme-toolkit` for REQ-01.\n", encoding="utf-8")
+        code, report, _ = self.scan("--plan", str(plan))
+        self.assertEqual(report["dependencies"]["added"], [{"ecosystem": "pypi", "name": "acme-toolkit", "file": "requirements.txt", "in_plan": True}])
+
     def test_a_directory_that_is_not_a_repository_cannot_be_scanned(self):
         outside = self.base / "plain"
         outside.mkdir()

@@ -78,7 +78,7 @@ implementation_target: "<diff/commit/paths reviewed; volume of the reviewed run>
 
 | Field | Content |
 | --- | --- |
-| Next | <owner/layer, input file and condition to continue; the FINDs and the CODE items each owner handles> |
+| Next | <owner/layer, input file and condition to continue; the FINDs, the CODE items and the SEC items each owner handles; the input each escalate SEC item waits for> |
 
 ## Coding checklist
 

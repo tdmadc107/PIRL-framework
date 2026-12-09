@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Layer A of the Security Gate: scan the reviewed change of a target repository with the Python standard library.
 
-Reads the working tree diff against HEAD (staged and unstaged), the untracked files that are not ignored and, with
---base, the commits from that revision to HEAD. Reports the security touchpoints the change reaches, secrets in the
-added lines and new files (never their values), `.env` files that Git tracks or would track, the dependencies added
-to a manifest and whether the Plan names them, and the result of the ecosystem's audit tool when a dependency file
-changed. It prints one JSON object; the exit code is 0 for `clean` or `n/a`, 1 for `findings` or `blocked`, and 2
-when the repository cannot be scanned.
+The change is the working tree against HEAD, the untracked files Git does not ignore and, with --base, the commits
+since that revision; `.pirl/` and each --exclude path are left out. Reports the touchpoints, secrets (never their
+values), `.env` files Git tracks or would track, the dependencies added and whether the Plan names them, and the
+ecosystem's audit when a dependency file changed. Prints one JSON object; exits 0 for `clean` or `n/a`, 1 for
+`findings` or `blocked`, 2 when the repository cannot be scanned.
 """
 
 from __future__ import annotations
@@ -21,6 +20,8 @@ from typing import Any
 
 MAX_BYTES = 2_000_000
 AUDIT_TIMEOUT = 180
+EXCLUDED = (".pirl",)
+LOCAL_HOSTS = re.compile(r"@(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|host\.docker\.internal)\b")
 DOC_SUFFIXES = {".md", ".mdx", ".rst", ".adoc", ".css", ".scss", ".sass", ".less", ".svg", ".png", ".jpg", ".jpeg",
                 ".gif", ".webp", ".ico", ".avif", ".woff", ".woff2", ".ttf", ".eot", ".mp4", ".webm", ".pdf"}
 TEST_PATH = re.compile(r"(^|/)(tests?|__tests__|spec|e2e|fixtures?)/|\.(test|spec)\.[a-z]+$|(^|/)test_[^/]+\.py$|_test\.(py|go)$")
@@ -36,10 +37,10 @@ CONFIG_FILES = re.compile(r"^(wrangler\.(toml|jsonc?)|_headers|_redirects|vercel
                           r"nginx\.conf|\.htaccess|serverless\.ya?ml|docker-compose[\w.-]*\.ya?ml|Dockerfile[\w.-]*)$|\.tf$")
 # The five security touchpoints: (path pattern, pattern of the added lines).
 TOUCHPOINTS = {
-    "auth": (r"auth|login|logout|session|jwt|oauth|sso|passport|rbac|permission|guard|middleware|acl|password|signup|signin",
+    "auth": (r"auth(?!or)|login|logout|session|jwt|passport|rbac|permission|guard|middleware|password|sign-?up|sign-?in|(?<![a-z])(sso|acl)(?![a-z])",
              r"\bjwt\b|jsonwebtoken|bcrypt|argon2|passport|session\[|req\.user|current_user|login_required|authorize|"
              r"isAuthenticated|verify_password|set_cookie|Set-Cookie"),
-    "database": (r"migrat|schema|model|repositor|dao|(^|/)db/|database|prisma|\.sql$|orm",
+    "database": (r"migrat|schema|model|repositor|(?<![a-z])(dao|db|orm)(?![a-z])|database|prisma|\.sql$",
                  r"\b(SELECT|INSERT|UPDATE|DELETE)\b\s|\.raw\(|\.query\(|\.execute\(|executemany|knex|sequelize|prisma\.|"
                  r"mongoose|typeorm|sqlalchemy|\.objects\.|createQueryBuilder"),
     "input": (r"route|controller|handler|(^|/)api/|endpoint|webhook|upload|parser|template|(^|/)pages?/|(^|/)views?/",
@@ -47,7 +48,7 @@ TOUCHPOINTS = {
               r"req\.(body|query|params|files)|request\.(form|args|json|files|GET|POST)|@app\.(get|post|put|patch|delete|route)|"
               r"\b(router|app)\.(get|post|put|patch|delete|all)\(|useSearchParams|URLSearchParams|location\.(search|hash)|"
               r"\bfetch\(|axios|yaml\.load|pickle\.loads|XMLParser|DOMParser|\beval\(|new Function\(|multer|formidable"),
-    "config": (r"(^|/)\.github/workflows/|(^|/)config/|cors|csp",
+    "config": (r"(^|/)\.github/workflows/|(^|/)config/|(?<![a-z])(cors|csp)(?![a-z])",
                r"Access-Control-Allow|Content-Security-Policy|\bcors\b|helmet|X-Frame-Options|Strict-Transport-Security"),
 }
 # Secrets whose form leaves no doubt: reported as findings.
@@ -89,16 +90,19 @@ def added_lines(diff: str) -> dict[str, list[tuple[int, str]]]:
     """Map each file of a unified diff (-U0) to its added lines with their numbers in the new file."""
 
     files: dict[str, list[tuple[int, str]]] = {}
-    current, number = None, 0
+    current, number, header = None, 0, False
     for line in diff.splitlines():
-        if line.startswith("+++ "):
+        if line.startswith("diff --git "):
+            current, header = None, True
+        elif header and line.startswith("+++ "):
             current = None if line[4:] == "/dev/null" else line[6:] if line.startswith("+++ b/") else line[4:]
             if current is not None:
                 files.setdefault(current, [])
         elif line.startswith("@@"):
+            header = False
             match = re.search(r"\+(\d+)", line)
             number = int(match.group(1)) if match else 0
-        elif line.startswith("+") and current is not None:
+        elif not header and line.startswith("+") and current is not None:
             files[current].append((number, line[1:]))
             number += 1
     return files
@@ -114,9 +118,13 @@ def read_text(path: Path) -> str | None:
     return None if b"\0" in data[:8192] else data.decode("utf-8", errors="replace")
 
 
-def collect_scope(repo: Path, base: str | None) -> dict[str, Any]:
+def excluded(path: str, prefixes: tuple[str, ...]) -> bool:
+    return any(path == prefix or path.startswith(prefix + "/") for prefix in prefixes)
+
+
+def collect_scope(repo: Path, base: str | None, exclude: tuple[str, ...]) -> dict[str, Any]:
     has_head = git(repo, "rev-parse", "--verify", "-q", "HEAD", check=False) is not None
-    untracked = [p for p in (git(repo, "ls-files", "--others", "--exclude-standard") or "").splitlines() if p]
+    untracked = [p for p in (git(repo, "ls-files", "--others", "--exclude-standard") or "").splitlines() if p and not excluded(p, exclude)]
     if has_head:
         diffs = [git(repo, "diff", "-U0", "--no-color", "--no-ext-diff", "HEAD")]
         if base:
@@ -130,14 +138,15 @@ def collect_scope(repo: Path, base: str | None) -> dict[str, Any]:
     for path in untracked:
         text = read_text(repo / path)
         lines[path] = list(enumerate(text.splitlines(), 1)) if text is not None else []
-    changed = sorted(p for p in lines if (repo / p).exists())
-    return {"has_head": has_head, "base": base, "changed": changed, "untracked": sorted(untracked),
+    changed = sorted(p for p in lines if (repo / p).exists() and not excluded(p, exclude))
+    return {"has_head": has_head, "base": base, "exclude": exclude, "changed": changed, "untracked": sorted(untracked),
             "lines": {p: lines[p] for p in changed}}
 
 
 def is_doc(path: str) -> bool:
-    return PurePosixPath(path).suffix.lower() in DOC_SUFFIXES or (PurePosixPath(path).suffix.lower() == ".txt"
-                                                                   and not PYTHON_REQUIREMENTS.match(PurePosixPath(path).name))
+    file = PurePosixPath(path)
+    suffix = file.suffix.lower()
+    return suffix in DOC_SUFFIXES or (suffix == ".txt" and not PYTHON_REQUIREMENTS.match(file.name))
 
 
 def dependency_file(path: str) -> bool:
@@ -176,6 +185,8 @@ def scan_secrets(scope: dict[str, Any]) -> tuple[list[dict], list[dict]]:
                         continue
                     if kind == "secret_assignment" and not (re.search(r"\d", value) and re.search(r"[A-Za-z]", value)):
                         continue
+                    if kind == "connection_string_password" and LOCAL_HOSTS.search(match.group(0)):
+                        kind, out = "local_connection_string_password", candidates
                     if not any(item["path"] == path and item["line"] == number for item in secrets):
                         out.append({"kind": kind, "path": path, "line": number, "length": len(value)})
                     break
@@ -188,7 +199,7 @@ def scan_env_files(repo: Path, scope: dict[str, Any]) -> list[dict]:
     for state, listing in states:
         for path in listing.splitlines():
             name = PurePosixPath(path).name
-            if ENV_FILE.match(name) and not ENV_EXAMPLE.search(name):
+            if ENV_FILE.match(name) and not ENV_EXAMPLE.search(name) and not excluded(path, scope["exclude"]):
                 found.append({"path": path, "state": state, "in_scope": path in scope["changed"]})
     return found
 
@@ -209,7 +220,7 @@ def python_name(name: str) -> str:
 def requirement_names(text: str | None) -> set[str]:
     names = set()
     for line in (text or "").splitlines():
-        match = re.match(r"\s*([A-Za-z0-9][A-Za-z0-9._-]*)", line.split("#", 1)[0])
+        match = re.search(r"[#&]egg=([A-Za-z0-9._-]+)", line) or re.match(r"\s*([A-Za-z0-9][A-Za-z0-9._-]*)(?![\w.+-]*:)", line.split("#", 1)[0])
         if match and not line.lstrip().startswith("-"):
             names.add(python_name(match.group(1)))
     return names
@@ -274,6 +285,18 @@ def pip_audit(requirements: Path) -> dict:
     return {"status": "vulnerable" if vulnerable else "clean", "packages": vulnerable}
 
 
+def lockfile(repo: Path, folder: Path) -> tuple[str | None, Path]:
+    """The lockfile of an npm-family manifest, in its folder or the nearest parent inside the repository (a workspace)."""
+
+    for candidate in (folder, *folder.parents):
+        lock = next((lock for lock in NPM_LOCKS if (candidate / lock).is_file()), None)
+        if lock:
+            return lock, candidate
+        if candidate == repo:
+            break
+    return None, folder
+
+
 def audit(repo: Path, scope: dict[str, Any]) -> list[dict]:
     results, seen = [], set()
     for path in scope["changed"]:
@@ -281,15 +304,15 @@ def audit(repo: Path, scope: dict[str, Any]) -> list[dict]:
             continue
         name, folder = PurePosixPath(path).name, repo / PurePosixPath(path).parent
         if name in NPM_MANIFESTS or name in NPM_LOCKS:
+            lock, folder = lockfile(repo, folder)
             if folder in seen:
                 continue
             seen.add(folder)
-            lock = next((lock for lock in NPM_LOCKS if (folder / lock).is_file()), None)
             entry = {"file": path, "ecosystem": "npm", "tool": NPM_LOCKS.get(lock or "", "npm")}
             if lock is None:
-                entry.update(status="no_lockfile", detail="no lockfile next to the manifest, so no audit tool can resolve the versions")
+                entry.update(status="no_lockfile")
             elif entry["tool"] == "yarn":
-                entry.update(status="unsupported", detail="yarn audit is not read by this scan")
+                entry.update(status="unsupported")
             elif not shutil.which(entry["tool"]):
                 entry.update(status="tool_missing")
             else:
@@ -298,14 +321,13 @@ def audit(repo: Path, scope: dict[str, Any]) -> list[dict]:
             entry = {"file": path, "ecosystem": "pypi", "tool": "pip-audit"}
             entry.update(pip_audit(repo / path) if shutil.which("pip-audit") else {"status": "tool_missing"})
         else:
-            entry = {"file": path, "ecosystem": "other", "tool": None, "status": "unsupported",
-                     "detail": "no audit tool of this scan reads this dependency file"}
+            entry = {"file": path, "ecosystem": "other", "tool": None, "status": "unsupported"}
         results.append(entry)
     return results
 
 
-def scan(repo: Path, base: str | None, plan: Path | None, run_audit: bool) -> dict[str, Any]:
-    scope = collect_scope(repo, base)
+def scan(repo: Path, base: str | None, plan: Path | None, run_audit: bool, exclude: tuple[str, ...] = EXCLUDED) -> dict[str, Any]:
+    scope = collect_scope(repo, base, exclude)
     points = touchpoints(scope)
     secrets, candidates = scan_secrets(scope)
     env_files = scan_env_files(repo, scope)
@@ -318,15 +340,14 @@ def scan(repo: Path, base: str | None, plan: Path | None, run_audit: bool) -> di
         package["in_plan"] = named_in_plan(package, plan_text) if plan_text is not None else None
     audits = audit(repo, scope) if run_audit and points["dependencies"] else []
     if not run_audit and points["dependencies"]:
-        audits = [{"file": p, "status": "skipped", "detail": "--no-audit"} for p in points["dependencies"]]
-    if secrets or candidates or [e for e in env_files if e["in_scope"] or e["state"] != "tracked"]:
-        points["config"] = sorted(set(points["config"]) | {s["path"] for s in secrets + candidates} | {e["path"] for e in env_files if e["in_scope"]})
+        audits = [{"file": p, "status": "skipped"} for p in points["dependencies"]]
+    env_in_scope = [e for e in env_files if e["in_scope"]]
+    points["config"] = sorted(set(points["config"]) | {item["path"] for item in secrets + candidates + env_in_scope})
     triggered = any(points.values())
-    findings = secrets or [e for e in env_files if e["state"] == "untracked_not_ignored" or e["in_scope"]] \
-        or [p for p in added if p["in_plan"] is False] or [a for a in audits if a["status"] == "vulnerable"]
+    findings = secrets or env_in_scope or [p for p in added if p["in_plan"] is False] or [a for a in audits if a["status"] == "vulnerable"]
     blocked = errors or [p for p in added if p["in_plan"] is None] or [a for a in audits if a["status"] not in ("clean", "vulnerable")]
     result = "findings" if findings else "blocked" if blocked else "clean" if triggered else "n/a"
-    return {"repo": repo.as_posix(), "scope": {"base": base, "has_head": scope["has_head"], "changed": scope["changed"],
+    return {"repo": repo.as_posix(), "scope": {"base": base, "has_head": scope["has_head"], "exclude": list(exclude), "changed": scope["changed"],
             "untracked": scope["untracked"]}, "touchpoints": points, "triggered": triggered, "secrets": secrets,
             "secret_candidates": candidates, "env_files": env_files,
             "dependencies": {"plan": plan.as_posix() if plan else None, "added": added}, "audit": audits,
@@ -336,15 +357,17 @@ def scan(repo: Path, base: str | None, plan: Path | None, run_audit: bool) -> di
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repo", type=Path, required=True, help="the target repository")
-    parser.add_argument("--base", help="the base revision of the commits under review; the working tree is always scanned")
-    parser.add_argument("--plan", type=Path, help="the reviewed Plan file, whose text names the approved dependencies")
-    parser.add_argument("--no-audit", action="store_true", help="do not run the ecosystem's audit tool")
+    parser.add_argument("--base", help="base revision of the reviewed commits")
+    parser.add_argument("--plan", type=Path, help="the reviewed Plan file")
+    parser.add_argument("--exclude", action="append", default=[], help="a path that is not the product (.pirl is always left out)")
+    parser.add_argument("--no-audit", action="store_true", help="skip the audit tool")
     args = parser.parse_args()
     repo = args.repo.resolve()
     try:
         if not repo.is_dir() or git(repo, "rev-parse", "--show-toplevel", check=False) is None:
             raise RuntimeError(f"{args.repo} is not a Git working tree")
-        report = scan(repo, args.base, args.plan.resolve() if args.plan else None, not args.no_audit)
+        exclude = EXCLUDED + tuple(path.replace("\\", "/").strip("/") for path in args.exclude)
+        report = scan(repo, args.base, args.plan.resolve() if args.plan else None, not args.no_audit, exclude)
     except (RuntimeError, OSError) as exc:
         print(json.dumps({"repo": args.repo.as_posix(), "result": "error", "errors": [str(exc)]}, indent=2))
         return 2

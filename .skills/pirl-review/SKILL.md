@@ -56,7 +56,7 @@ Run the commands from the Hub root.
 6. **Security Gate** ([contract](../../.agents/instructions/review.instructions.md#security-check-the-change-against-the-security-gate)): read the [Security Gate instructions](../../.agents/instructions/security-review.instructions.md), run the scan on the reviewed snapshot and decide the trigger:
 
    ```powershell
-   python -B .skills/pirl-review/scripts/security_scan.py --repo <target_repo> --plan <Plan file> [--base <base revision>]
+   python -B .skills/pirl-review/scripts/security_scan.py --repo <target_repo> --plan <Plan file> [--base <base revision>] [--exclude <path>]
    ```
 
    With a touchpoint, one agent performs `security-scanner`, then, when a candidate exists, a second agent performs `security-verifier` on all candidates at once; write the SEC items, including those of the repository boundary, and set `security_verdict`.

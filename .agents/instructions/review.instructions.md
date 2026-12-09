@@ -94,7 +94,7 @@ Who performs each role, including the review agent that performs the roles joini
 6. Give instructions by the mechanism to fix, file/symbol, order and the outcome to preserve; instructions cover editing source, documentation or tests under FUT; do not assign builds or running tests outside FUT.
    A FIND within the Plan's scope uses `repair`; if it changes settled behavior, paths or decisions, use `replan`.
    While any `replan` remains, leave `repair_roles` empty and hand off to Plan.
-   If the fix stays within scope, the repair team is exactly the implementation roles accountable for `repair` FINDs, `repair` CODE items of the [Coding checklist section](#coding-checklist-check-the-code-against-the-checklist) and `retry` BLOCKs, in handoff order.
+   If the fix stays within scope, the repair team is exactly the implementation roles accountable for `repair` FINDs, `repair` CODE items of the [Coding checklist section](#coding-checklist-check-the-code-against-the-checklist), `repair` SEC items of the [Security section](#security-check-the-change-against-the-security-gate) and `retry` BLOCKs, in handoff order.
    RISKs are deferred: `Instructions` and `Revisit when` name the task and layer that will handle them or the work the user needs to assign; while there is no owning task, do not write "a later run" or "the next edit of <file>", and instructions for another task to handle name that task.
    `escalate` BLOCKs move to another owner.
    Assign `retry` only when there is a new action/condition; do not open another round for the same blocker.

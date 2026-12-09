@@ -22,7 +22,7 @@ What each conclusion must prove, and when a new round opens, belongs to the [Rev
 | `task_id` | The Plan's `task_id` |
 | `review_round` | `1`, `2`, … |
 | `prior_review` | `null` in round 1; afterwards the report of the round just before, as a path like `plan_file` |
-| `review_roles` | The roles registered for `review` that actually ran, chosen by the reviewed run's `volume`, in the order of the contract's role table |
+| `review_roles` | The roles registered for `review` that actually ran, chosen by the "Select when" column of the contract's role table (the reviewed run's `volume`, the Security Gate), in the order of that table |
 | `repair_roles` | Roles registered for `implement`; `[]` while a `replan` remains or nothing needs repair |
 | `business_verdict` | `PASS`, `FAIL` or `BLOCKED` |
 | `verdict` | The stronger of `business_verdict` and `security_verdict` in the order `FAIL` > `BLOCKED` > `PASS`, with `N/A` counted as `PASS` |

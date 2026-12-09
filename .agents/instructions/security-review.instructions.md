@@ -32,19 +32,20 @@ The Gate runs its later stages only when the change reaches at least one securit
 4. **Configuration and environment:** environment files, deployment and edge configuration (for example a hosting provider's configuration file or a headers file), CORS and CSP, server configuration, CI workflows, and any secret or environment file the scan finds in the change.
 5. **Dependencies:** a dependency manifest or lockfile of any ecosystem.
 
-The scan of [Stage 2](#stage-2-layer-a-local-scan) lists the touchpoints it matches in `touchpoints`; the coordinator adds a touchpoint that it sees in the diff and that the scan's patterns missed, and never removes one the scan found.
+The scan of [Stage 2](#stage-2-layer-a-local-scan) lists the touchpoints it matches in `touchpoints`; the coordinator adds a touchpoint that it sees in the diff and that the scan's patterns missed, including the place of each security suspicion of `code-reviewer` that breaks no QG, and never removes one the scan found.
 When the change reaches none (for example it changes only styles, static copy or documentation, and the scan finds no secret or environment file), `security_verdict` is `N/A`, the `Security` section says so in one sentence, and Stages 3 and 4 do not run.
 
 ## Stage 2: Layer A, local scan
 
 The skill's `security_scan.py` reads the change with Git and the Python standard library and prints one JSON object; it costs no reasoning and runs before the trigger is decided, because its output feeds it.
+It leaves out the `.pirl/` folder and each path given with `--exclude`, which the coordinator gives for a folder of the framework's own files that sits inside the target repository under another name, never for a product path.
 It is a contractual procedure of the Review like the validator ([router](layered-task-execution.instructions.md#verification-by-reasoning)): its output is a source of the `Security` section only, never evidence for a QG, and the coordinator reads each location it reports on the source before writing an item, without copying a secret's value into any output ([Safety](../../AGENTS.md#safety)).
 
 | Output | What the coordinator writes |
 | --- | --- |
 | `secrets` | One SEC item per entry, Layer A, `repair`: remove the value from the change, read it from the environment or the secret store the repository uses, and have the user rotate it when it has left the machine. An entry that reading the line shows is not a credential (for example a sample value the provider documents as public) is dropped, with the reason, on the `Scan` line |
 | `secret_candidates` | Passed to `security-scanner` as candidates; never an item by themselves |
-| `env_files` | An entry with `state: untracked_not_ignored`, or `tracked` with `in_scope: true`, is one SEC item, Layer A, `repair`: keep the file out of Git through `.gitignore`, keep an example file without values, and have the user rotate what it held when it was committed. A tracked file outside the change is old debt |
+| `env_files` | An entry with `in_scope: true` (a new file Git would track, or a tracked file the change touches) is one SEC item, Layer A, `repair`: keep the file out of Git through `.gitignore`, keep an example file without values, and have the user rotate what it held when it was committed. A tracked file outside the change is old debt |
 | `dependencies.added` | An entry with `in_plan: false` is one SEC item, Layer A, `repair`: remove the package, or name it in the Plan through a Plan run, because a package that no Plan settled may be a misspelled or invented name. `in_plan: null` means the Plan could not be read: one `escalate` item |
 | `audit` | `vulnerable`: one SEC item per package, Layer A, `repair`, naming the advisory the tool reports. `tool_missing`, `tool_error`, `no_lockfile`, `unsupported` or `skipped`: one `escalate` item for the user, naming the dependency file and the audit to run; a dependency file that changed is never concluded clean without its audit |
 | `errors`, or the scan could not run | One `escalate` item for the user, naming the error |
@@ -72,7 +73,7 @@ Its inputs are the snapshot, the changed paths, the touchpoints and `secret_cand
 | Data exposure | a secret, password or personal data written to a log, a response that returns sensitive fields it does not need, a stack trace or debug data sent to the client |
 | Library misuse | a security function of a library called in its unsafe form (for example decoding a token without verifying it, concatenating into a raw query, turning off certificate checks, passing a whole request body to an update and allowing mass assignment) |
 
-It returns each candidate of severity High or Medium with its category, `path:line`, trigger → mechanism → consequence, an exploit scenario and a recommendation, and each candidate of `secret_candidates` with its own conclusion.
+It returns each candidate of severity High or Medium with its category, `path:line`, trigger → mechanism → consequence, an exploit scenario and a recommendation; an entry of `secret_candidates` that reading shows to hold a real secret is returned as such a candidate, and each other entry with the reason it holds none.
 A weakness outside the change goes to `Residual risk`, not to the candidates.
 When it finds no candidate, it says so with the touchpoints it traced.
 
@@ -113,11 +114,11 @@ When the change adds an endpoint, changes a domain, CORS or security headers, or
 
 ## Writing SEC items
 
-The coordinator writes each Layer A item and each candidate that `security-verifier` kept as one SEC item of the `Security` section, with the fields of the [report format](../../.skills/pirl-review/references/review-format.md); it adds no item of Layer B that the verifier did not keep and drops none that it kept.
+The coordinator writes each Layer A item, each Layer C item and each candidate that `security-verifier` kept as one SEC item of the `Security` section, with the fields of the [report format](../../.skills/pirl-review/references/review-format.md); it adds no item of Layer B that the verifier did not keep and drops none that it kept.
 
 - A `repair` item is a vulnerability: its `Roles` field names the implementation role that owns the code, and that role joins `repair_roles`.
 - An `escalate` item is a check that only the user can settle: its `Roles` field is `user`, and it names the input to provide.
-- A vulnerability that also breaks a QG is still one SEC item; the QG is `FAIL` with its FIND in the `Business` section, whose `Instructions` refer to that SEC item instead of repeating the fix, so no fix is assigned twice.
+- When a SEC item and a FIND of the `Business` section name the same vulnerability, both stay, because each answers its own question, and the FIND's `Instructions` refer to the SEC item instead of repeating the fix, so no fix is assigned twice.
 - A dependency that the Plan does not name is a SEC item, not a CODE item of item CC-03 of the [coding checklist](coding-checklist.instructions.md).
 
 ## `security_verdict`
