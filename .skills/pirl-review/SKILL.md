@@ -1,11 +1,11 @@
 ---
 name: pirl-review
-description: Runs the Review layer of the PIRL framework. Checks one implementation run of a Plan task against the Plan's quality gates by reasoning on the source, without building or running tests, and writes a report with a Business verdict (findings, risks, blockers), a coding checklist result and Evaluations of the Implement roles with the framework improvements applied. Use only when the user's own words ask to review the implementation of a named Plan task or to open a new Review round. Do not use to write or implement a Plan, for a general code review outside a Plan or to edit the framework itself.
+description: Runs the Review layer of the PIRL framework. Checks one implementation run of a Plan task against the Plan's quality gates by reasoning on the source, without building or running tests, and writes a report with a Business verdict (findings, risks, blockers), a coding checklist result, a Security Gate result (SEC items, security_verdict) and Evaluations of the Implement roles with the framework improvements applied. Use only when the user's own words ask to review the implementation of a named Plan task or to open a new Review round. Do not use to write or implement a Plan, for a general code review outside a Plan or to edit the framework itself.
 metadata:
   id: .skills/pirl-review
   kind: skill
   layer: review
-  version: 1.7.1
+  version: 1.8.0
 ---
 
 # Review
@@ -27,6 +27,8 @@ Where a step names a section, that section decides.
 | [`assets/review-template.md`](assets/review-template.md) | Template of one Review report |
 | [`references/review-format.md`](references/review-format.md) | Frontmatter fields, file naming and location, presentation rules |
 | [`scripts/new_review.py`](scripts/new_review.py) | Creates the report of the next round for a Plan task, with the round, `prior_review`, `plan_file` and timestamp filled in |
+| [`scripts/security_scan.py`](scripts/security_scan.py) | Layer A of the Security Gate: touchpoints, secrets, `.env` files, dependencies added outside the Plan and the ecosystem's audit, as JSON |
+| [`security-review.instructions.md`](../../.agents/instructions/security-review.instructions.md) | The Security Gate: its stages, SEC items and `security_verdict` |
 | [`validate_layer_artifact.py`](../../.agents/evals/validate_layer_artifact.py) | Checks the report structure before the final response |
 | [`layer_record.py`](../../.agents/evals/layer_record.py) | Pins the framework version, finds the reviewed Implement record and the rules changed since its run, and writes the run's record |
 
@@ -47,10 +49,19 @@ Run the commands from the Hub root.
    ```
 
 4. **Team.** Read the reviewed run's `volume` and pick the roles by the "Select when" column ([AI Agent roles at the Review layer](../../.agents/instructions/review.instructions.md#ai-agent-roles-at-the-review-layer)): the coordinator performs `code-reviewer`, and `ux-designer` when the diff changes the UI, first; then one review agent performs in turn the roles the column calls in for `code-reviewer`'s RISKs and BLOCKs caused by the implementation, or for checking its conclusions under `large`, and returns their conclusions to `code-reviewer`.
+   The security roles run in their own agents at step 6.
    Each role receives only its part ([assignment principles](../../.agents/instructions/layered-task-execution.instructions.md#assignment-principles)).
 5. **Business** ([contract](../../.agents/instructions/review.instructions.md#business-prove-or-refute-each-suspicion)): conclude each QG, keep only grounded FINDs, RISKs and BLOCKs, and write the `Business` section.
    **Coding checklist** ([contract](../../.agents/instructions/review.instructions.md#coding-checklist-check-the-code-against-the-checklist)): check each unit of code the diff creates or changes against the [coding checklist](../../.agents/instructions/coding-checklist.instructions.md), write each item that does not hold as a CODE item and set `coding_checklist`, apart from Business.
-6. **Evaluations and self-evaluation.** `process-auditor`, in a separate agent, evaluates the roles of the reviewed Implement run ([Evaluations](../../.agents/instructions/review.instructions.md#evaluations-assessing-implement-roles)) and the Review run itself ([Self-evaluation and improvement](../../.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)), applies improvements and returns each EVAL to `code-reviewer`, which writes the `Evaluations` section.
+6. **Security Gate** ([contract](../../.agents/instructions/review.instructions.md#security-check-the-change-against-the-security-gate)): read the [Security Gate instructions](../../.agents/instructions/security-review.instructions.md), run the scan on the reviewed snapshot and decide the trigger:
+
+   ```powershell
+   python -B .skills/pirl-review/scripts/security_scan.py --repo <target_repo> --plan <Plan file> [--base <base revision>]
+   ```
+
+   With a touchpoint, one agent performs `security-scanner`, then, when a candidate exists, a second agent performs `security-verifier` on all candidates at once; write the SEC items, including those of the repository boundary, and set `security_verdict`.
+   Then set `verdict` from `business_verdict` and `security_verdict`.
+7. **Evaluations and self-evaluation.** `process-auditor`, in a separate agent, evaluates the roles of the reviewed Implement run ([Evaluations](../../.agents/instructions/review.instructions.md#evaluations-assessing-implement-roles)) and the Review run itself ([Self-evaluation and improvement](../../.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)), applies improvements and returns each EVAL to `code-reviewer`, which writes the `Evaluations` section.
    The reviewed record, then the rules changed since its run, are found with:
 
    ```powershell
@@ -58,18 +69,18 @@ Run the commands from the Hub root.
    python -B .agents/evals/layer_record.py changed --since <record_id> --now <manifest ID of this run's framework_ref>
    ```
 
-7. **Validate** the report and fix until it passes:
+8. **Validate** the report and fix until it passes:
 
    ```powershell
    python -B .agents/evals/validate_layer_artifact.py --kind review --path <report file>
    ```
 
-8. **Write the record** of the round, with `evaluates` and `task.report_file` set and `outcome.verdict` and `outcome.coding_checklist` copied from the report; `append` also checks every stored record:
+9. **Write the record** of the round, with `evaluates` and `task.report_file` set and `outcome.verdict` and `outcome.coding_checklist` copied from the report; `append` also checks every stored record:
 
    ```powershell
    python -B .agents/evals/layer_record.py append --input <JSON file>
    ```
 
-9. **Clean up** temporary resources ([router](../../.agents/instructions/layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff)).
-10. **Report** ([Finishing and next permissions](../../.agents/instructions/review.instructions.md#finishing-and-next-permissions), [Reporting](../../.agents/instructions/layered-task-execution.instructions.md#reporting)).
+10. **Clean up** temporary resources ([router](../../.agents/instructions/layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff)).
+11. **Report** ([Finishing and next permissions](../../.agents/instructions/review.instructions.md#finishing-and-next-permissions), [Reporting](../../.agents/instructions/layered-task-execution.instructions.md#reporting)).
     Stop there: a repair run or a new round opens only when the user asks.

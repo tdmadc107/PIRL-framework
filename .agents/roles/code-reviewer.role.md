@@ -1,7 +1,7 @@
 ---
 id: .agents/roles/code-reviewer
 kind: role
-version: 1.1.1
+version: 1.1.2
 status: active
 ---
 
@@ -34,4 +34,4 @@ Challenges a diff to find real defects: bugs, regressions, permission and securi
 
 ## Boundaries with other roles
 
-Tracing flows across the whole system belongs to `code-analyst`; checking business behavior belongs to `business-analyst`.
+Tracing flows across the whole system belongs to `code-analyst`; checking business behavior belongs to `business-analyst`; looking for the vulnerabilities of the Security Gate at Review belongs to `security-scanner`, and judging security candidates to `security-verifier`.

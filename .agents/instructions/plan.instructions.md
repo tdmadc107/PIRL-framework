@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/plan.instructions.md"
 metadata:
   id: ".agents/instructions/plan"
   kind: "instruction"
-  version: "2.5.2"
+  version: "2.6.0"
   status: "active"
 ---
 
@@ -130,6 +130,7 @@ Per the [router](layered-task-execution.instructions.md#verification-by-reasonin
   Do not hide a missing decision inside the word "integrate".
 - Settle in the Plan the decisions that the coding checklist has Implement hand back instead of making (items CC-03 and CC-28 of the [coding checklist](coding-checklist.instructions.md)).
   `How to do it` names each dependency the task adds that the repository does not have yet (for example a package, a framework or a library), with the REQ that needs it and what was read in the repository to conclude that nothing there already provides it.
+  It names each third-party package by its exact name in its registry, in a code span, with its ecosystem and the dependency file it goes in: this list is the only approval Implement has to add a package, and the [Security Gate](security-review.instructions.md#stage-2-layer-a-local-scan) of the Review compares the packages the change adds with it, so a misspelled or invented package name is caught.
   For each change to a stored format, a schema or a public contract (API, event, file format), it states how existing data and callers keep working, or the migration and the task that writes it.
   A choice among these that changes the result and that no source settles is asked per [Investigating and settling decisions](#investigating-and-settling-decisions).
 - Pick `implementation_roles` and responsibilities by the work, not by the number of layers or directories; pick `verification_roles` per the section above.

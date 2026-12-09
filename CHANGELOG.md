@@ -5,7 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- A Security Gate in every Review round, with a fourth report section `Security`, its own `SEC-NN` items and a `security_verdict` (`PASS`, `FAIL`, `BLOCKED` or `N/A`) kept apart from Business and the coding checklist (`.agents/instructions/security-review.instructions.md`, Review contract "Security: check the change against the Security Gate").
+  The Gate runs only when the change reaches a security touchpoint (authentication and authorization, data stores, external input and rendering of dynamic data, configuration and environment, dependencies); otherwise `security_verdict` is `N/A`.
+  Layer A is `.skills/pirl-review/scripts/security_scan.py`, a standard-library Python script that reads the working tree diff, the untracked files and the reviewed commits, and reports the touchpoints, secrets (never their values), `.env` files that Git tracks or would track, packages added that the Plan does not name, and the ecosystem's audit when a dependency file changed; a missing audit tool is a blocker for the user, never a pass.
+  Layer B adds two roles, `security-scanner` (three-phase analysis: repository context, comparison, data flow across six categories) and `security-verifier` (one pass over all candidates, keeps only those scored 8 or more out of 10, with hard exclusions and precedents), each in its own agent; the analysis and the filter adapt Anthropic's `claude-code-security-review` (MIT License).
+  Layer C turns what lives outside the repository (edge rules, CORS set in a dashboard, database network access, production secrets) into `escalate` items for the user instead of a guessed pass.
+- Tests of the scan (`.agents/evals/tests/test_security_scan.py`) and of `security_verdict` in the validator.
+
 ### Changed
+
+- A Review report's `verdict` is the stronger of `business_verdict` and `security_verdict` (`FAIL` > `BLOCKED` > `PASS`, `N/A` counting as `PASS`), so a Business `PASS` with a Security `FAIL` is a `FAIL` report; `coding_checklist` still does not change it (Review contract, `pirl-review` report format and template, validator).
+- A Plan names each third-party package a task adds by its exact registry name, with its ecosystem and dependency file; Implement adds or installs only those packages, and a package the Plan does not name is a SEC item of the Review, not a CODE item (Plan contract "Content must be sufficient to execute", coding checklist CC-03).
 
 - The landing page moves to its own domain, https://pirl.dagaz.io.vn/: the canonical URL, Open Graph tags, JSON-LD, share links, `robots.txt`, `sitemap.xml` and the domain printed on `og.png` name it.
 - The landing page is animated: sections and cards rise into view as the reader scrolls, stamps land, the flow arrows nudge, and cards and buttons lift on hover. A yellow bar under the header shows reading progress, and a back-to-top button appears after the first screen. A Copy button shows a tick for six seconds after a successful copy, instead of a "Copied." line. The animations are off when the reader asks for reduced motion, and without JavaScript the page shows everything at once.

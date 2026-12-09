@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/coding-checklist.instructions.md"
 metadata:
   id: ".agents/instructions/coding-checklist"
   kind: "instruction"
-  version: "1.1.2"
+  version: "1.2.0"
   status: "active"
 ---
 
@@ -37,7 +37,7 @@ Items:
 
 - **CC-01** Names, file and directory placement, import order and style, and formatting (indentation, quotes, line length, trailing commas) follow the repository's conventions and the configuration of its formatters and linters.
 - **CC-02** Similar things are done the way the existing code does them: the same error types and error paths, logging calls, configuration access, data access, dependency wiring, UI string mechanism and test helpers; the change introduces no second way of doing something the repository already does.
-- **CC-03** The change adds no dependency, framework, library or abstraction layer unless a REQ needs it and nothing in the repository already provides it; a new dependency that the Plan does not name is a decision handed back per the Implement contract.
+- **CC-03** The change adds no dependency, framework, library or abstraction layer unless a REQ needs it and nothing in the repository already provides it; it adds to a dependency file, or installs, only the packages the Plan names, under exactly the name the Plan writes, and a new dependency that the Plan does not name is a decision handed back per the Implement contract, never installed first.
 - **CC-04** No check is switched off: no comment, annotation or setting disables a lint rule, a type check, a compiler warning, a test, a validator or a security check, and no error is caught only to get past one.
 
 ## Names

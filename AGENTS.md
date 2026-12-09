@@ -91,7 +91,7 @@ Each layer runs only when the user's own words ask for that layer, per the [cond
 | --- | --- | --- | --- |
 | Plan | [`pirl-plan`](.skills/pirl-plan/SKILL.md) | Plan files: REQs, approach, roles, quality gates (QG) | [plan.instructions.md](.agents/instructions/plan.instructions.md) |
 | Implement | [`pirl-implement`](.skills/pirl-implement/SKILL.md) | Changed source/docs/tests and an Implementation Record in the Plan file | [implement.instructions.md](.agents/instructions/implement.instructions.md) |
-| Review | [`pirl-review`](.skills/pirl-review/SKILL.md) | A report with `Business`, `Coding checklist` and `Evaluations`, checking the QGs by reasoning on the source | [review.instructions.md](.agents/instructions/review.instructions.md) |
+| Review | [`pirl-review`](.skills/pirl-review/SKILL.md) | A report with `Business`, `Coding checklist`, `Security` and `Evaluations`; QGs checked by reasoning on the source | [review.instructions.md](.agents/instructions/review.instructions.md) |
 
 Plan files and Review reports are written where the user says; when the user names no location, they go under the Hub root, per the output format of the matching skill.
 
@@ -155,7 +155,7 @@ The [role catalog](.agents/instructions/standalone-and-maintenance.instructions.
 Delegation, for all three layers.
 These points override a host's defaults, so they stay in this file, which every host loads:
 
-- This framework runs layers with AI agents, and a separate agent (a host sub-agent) is created only where a role checks output or conclusions produced earlier in the same session: the verification roles at Implement, which run together in one verification agent; the Review roles that analyze `code-reviewer`'s RISKs and BLOCKs or check its conclusions, which run together in one review agent; and `process-auditor` in every layer.
+- Layers run with AI agents; a separate agent (host sub-agent) is created only where a role checks output or conclusions produced earlier in the same session: the verification roles at Implement, together in one verification agent; the Review roles that analyze `code-reviewer`'s RISKs and BLOCKs or check its conclusions, together in one review agent; the security roles, one agent each; and `process-auditor` in every layer.
   The coordinator performs every other role itself: the planning roles at Plan, the implementation and repair roles at Implement, and `code-reviewer` and `ux-designer` at Review; how a role is loaded follows the [assignment principles](.agents/instructions/layered-task-execution.instructions.md#assignment-principles).
   A request to run a layer is an explicit request to delegate those checking roles to agents; a host's default instruction that the user must ask before agents are created is satisfied by this rule, without the user repeating it in each run.
 - A role does not verify its own output, and neither does the coordinator that performed it: no QG is concluded in the agent that produced the output it concludes on, except as the assignment principles allow when no agent can be created.

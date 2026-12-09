@@ -14,11 +14,17 @@ from typing import Any
 PLAN_SCHEMA = "pirl-plan/v1"
 REVIEW_SCHEMA = "pirl-review/v1"
 PLAN_HEADINGS = ("What to do", "How to do it", "Participating roles", "Required quality gates")
-REVIEW_HEADINGS = ("Business", "Coding checklist", "Evaluations")
+REVIEW_HEADINGS = ("Business", "Coding checklist", "Security", "Evaluations")
 # The result of the coding checklist check at Review, kept apart from the Business verdict.
 CODING_CHECKLIST_RESULTS = ("PASS", "FAIL", "N/A")
 CODING_CHECKLIST_SECTION = re.compile(r"(?ms)^## Coding checklist\s*$(.*?)(?=^## |\Z)")
 CODE_ITEM = re.compile(r"(?m)^### CODE-\d{2,}\b")
+# The Security section and its SEC items, whose dispositions decide security_verdict.
+SECURITY_SECTION = re.compile(r"(?ms)^## Security\s*$(.*?)(?=^## |\Z)")
+SEC_ITEM = re.compile(r"(?m)^### SEC-\d{2,}\b")
+SEC_DISPOSITION = re.compile(r"(?m)^\|\s*Disposition\s*\|\s*`?(repair|escalate)`?\s*\|\s*$")
+# verdict is the stronger of business_verdict and security_verdict, N/A counting as PASS.
+VERDICT_ORDER = ("PASS", "BLOCKED", "FAIL")
 # Value lists owned here and imported by layer_record.py, so the two tools cannot drift apart.
 IMPLEMENT_STATUSES = ("implemented", "awaiting_confirmation", "blocked", "failed")
 PLAN_STATUSES = ("planned", *IMPLEMENT_STATUSES)
@@ -407,6 +413,22 @@ def _coding_checklist(result: Any, body: str, errors: list[str]) -> None:
         errors.append("a CODE item belongs in the Coding checklist section, not among the Business findings")
 
 
+def _security(metadata: dict[str, Any], body: str, errors: list[str]) -> None:
+    """security_verdict agrees with the SEC items of its own section, and verdict with the two verdicts."""
+
+    result, section = metadata.get("security_verdict"), SECURITY_SECTION.search(body)
+    text = section.group(1) if section else ""
+    items, found = len(SEC_ITEM.findall(text)), SEC_DISPOSITION.findall(text)
+    allowed = ("FAIL",) if "repair" in found else ("BLOCKED",) if found and len(found) == items else ("FAIL", "BLOCKED") if items else ("PASS", "N/A")
+    if result not in allowed:
+        errors.append(f"security_verdict must be {' or '.join(allowed)} for the SEC items of the Security section")
+    if SEC_ITEM.search(SECURITY_SECTION.sub("", body)):
+        errors.append("a SEC item belongs in the Security section")
+    business, security = metadata.get("business_verdict"), "PASS" if result == "N/A" else result
+    if business in VERDICT_ORDER and security in VERDICT_ORDER and metadata.get("verdict") != max(business, security, key=VERDICT_ORDER.index):
+        errors.append("verdict must be the stronger of business_verdict and security_verdict")
+
+
 def validate_review_file(path: Path, root: Path) -> list[str]:
     root, path = root.resolve(), path.resolve()
     errors, metadata, body = _basic(path, root, "review")
@@ -414,9 +436,10 @@ def validate_review_file(path: Path, root: Path) -> list[str]:
         return errors
     if metadata.get("status") not in REVIEW_STATUSES:
         errors.append("status must be completed or blocked")
-    if metadata.get("business_verdict") not in VERDICTS or metadata.get("verdict") != metadata.get("business_verdict"):
-        errors.append("verdict must match business_verdict: PASS, FAIL or BLOCKED")
+    if metadata.get("business_verdict") not in VERDICTS:
+        errors.append("business_verdict must be PASS, FAIL or BLOCKED")
     _coding_checklist(metadata.get("coding_checklist"), body, errors)
+    _security(metadata, body, errors)
     round_number = metadata.get("review_round")
     if type(round_number) is not int or round_number < 1:
         errors.append("review_round must be a positive integer")

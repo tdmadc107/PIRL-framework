@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*"
 metadata:
   id: ".agents/instructions/layered-task-execution"
   kind: "instruction"
-  version: "2.8.6"
+  version: "2.9.0"
   status: "active"
 ---
 
@@ -141,7 +141,8 @@ Commands the user requests run in every layer: when the user explicitly asks for
 A request to investigate the root cause of a bug/issue lets the role responsible for the investigation reproduce the defect in that run: run commands, related tests, the application or small test data at the boundary that causes the defect to tell hypotheses apart.
 Stop once the cause has been distinguished; the reproduction result is diagnostic evidence, not a QG baseline, and does not entail running the whole system.
 
-The Plan/report validator commands, the `layer_record.py` commands, the framework check commands after self-improvement and the `git status` sweep during cleanup are contractual handoff procedures; they still run as specified and are not product verification.
+The Plan/report validator commands, the `layer_record.py` commands, the framework check commands after self-improvement, the scan of the [Security Gate](security-review.instructions.md#stage-2-layer-a-local-scan) at Review and the `git status` sweep during cleanup are contractual handoff procedures; they still run as specified and are not product verification.
+The scan's output is a source of the report's `Security` section only, never evidence for a QG.
 Instructions to run, measure or reproduce in a repository's documentation apply only when the user assigns that work directly (including as a standalone task) or asks for a root-cause investigation; instructions to write/run tests apply within the limits of FUT; instructions to capture layout apply per the layout verification with mocks section; outside those cases, use the same mechanism of reasoning on the source.
 
 ## Functional tests (FUT rule)
