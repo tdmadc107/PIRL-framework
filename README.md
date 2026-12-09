@@ -112,8 +112,8 @@ To work on PIRL itself, clone this repository and run the tests at its root:
 python -B -m unittest discover -s .agents/evals/tests -p "test_*.py"
 ```
 
-To release a version, raise `version` in `package.json` and add its `## [x.y.z]` section to `CHANGELOG.md` in the pull request.
-Once it is merged into `main`, the [publish workflow](.github/workflows/publish.yml) runs the tests, publishes the package to npm with provenance and creates the `vx.y.z` tag and its GitHub release; a merge that keeps a version npm already has publishes nothing.
+To release a version, raise `version` in `package.json` and add its `## [X.Y.Z]` section to `CHANGELOG.md` in the pull request.
+Once it is merged into `main`, the [publish workflow](.github/workflows/publish.yml) runs the tests, publishes the package to npm with provenance and creates the `vX.Y.Z` tag and its GitHub release; a merge that keeps a version npm already has publishes nothing.
 
 ---
 

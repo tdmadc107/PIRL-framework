@@ -1,6 +1,6 @@
 # Publishes pirl-framework to npm when a commit reaches main with a version that npm does not have yet.
 # A push whose package.json version is already published does nothing, so releasing is a pull request that
-# raises "version" in package.json and adds its "## [x.y.z]" section to CHANGELOG.md.
+# raises "version" in package.json and adds its "## [X.Y.Z]" section to CHANGELOG.md.
 # Authentication is npm trusted publishing (OIDC): no token is stored; the package's settings on npmjs.com
 # name this repository and this workflow file as its trusted publisher.
 name: Publish to npm
@@ -19,6 +19,8 @@ concurrency:
 
 jobs:
   publish:
+    # A manual run from another branch must not publish that branch's version.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write # create the vX.Y.Z tag and its GitHub release
