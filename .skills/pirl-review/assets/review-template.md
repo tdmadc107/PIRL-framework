@@ -107,7 +107,7 @@ Residual risk: <weakness outside the change, with its location; or none>
 | Field | Content |
 | --- | --- |
 | Layer | <A / B / C> |
-| Severity | <High / Medium> |
+| Severity | <High / Medium; n/a for an escalate item> |
 | Confidence | <8-10 from security-verifier for Layer B; n/a for Layers A and C> |
 | Category | <injection / authentication and authorization / cryptography and secrets / code execution and XSS / data exposure / library misuse / dependency / environment / repository boundary> |
 | Source | `<path:line>` |

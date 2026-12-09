@@ -114,7 +114,8 @@ When the change adds an endpoint, changes a domain, CORS or security headers, or
 
 ## Writing SEC items
 
-The coordinator writes each Layer A item, each Layer C item and each candidate that `security-verifier` kept as one SEC item of the `Security` section, with the fields of the [report format](../../.skills/pirl-review/references/review-format.md); it adds no item of Layer B that the verifier did not keep and drops none that it kept.
+The coordinator writes each Layer A item, each Layer C item and each candidate that `security-verifier` kept as one SEC item of the `Security` section, with the fields of the [report template](../../.skills/pirl-review/assets/review-template.md); an item of Layer A or C takes the category of what it found (cryptography and secrets, dependency, environment or repository boundary) and no confidence score.
+It adds no item of Layer B that the verifier did not keep and drops none that it kept.
 
 - A `repair` item is a vulnerability: its `Roles` field names the implementation role that owns the code, and that role joins `repair_roles`.
 - An `escalate` item is a check that only the user can settle: its `Roles` field is `user`, and it names the input to provide.
