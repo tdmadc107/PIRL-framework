@@ -26,14 +26,14 @@ jobs:
       contents: write # create the vX.Y.Z tag and its GitHub release
       id-token: write # npm trusted publishing and provenance
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -45,12 +45,13 @@ jobs:
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           # npm prints the version when it is published and answers E404 when it is not; anything else is an error.
-          if out=$(npm view "$name@$version" version 2>&1); then
+          # Its warnings go to stderr, kept apart from the answer so a warning is never read as one.
+          if out=$(npm view "$name@$version" version 2>"$RUNNER_TEMP/npm-view.log"); then
             if [ "$out" = "$version" ]; then publish=false; elif [ -z "$out" ]; then publish=true; else echo "$out"; exit 1; fi
-          elif printf '%s' "$out" | grep -q E404; then
+          elif grep -q E404 "$RUNNER_TEMP/npm-view.log"; then
             publish=true
           else
-            echo "$out"; exit 1
+            cat "$RUNNER_TEMP/npm-view.log"; exit 1
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then release=false; else release=true; fi
           echo "publish=$publish" >> "$GITHUB_OUTPUT"
