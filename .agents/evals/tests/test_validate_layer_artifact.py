@@ -251,6 +251,15 @@ class HandoffIOTests(unittest.TestCase):
         self.assertEqual(self.write_plan(implemented + record)[0], 0)
         self.assertNotEqual(self.write_plan(implemented + record.replace("status: implemented", "status: failed"))[0], 0)
 
+    def test_implementation_record_fields_are_read_from_its_table(self):
+        implemented = PLAN.replace("status: planned", "status: implemented")
+        record = ("\n## Implementation Record\n\n| Field | Value |\n| --- | --- |\n| status | implemented |\n"
+                  "| updated_at | 2026-09-09T11:00:00+07:00 |\n\n### REQ-01\n\n| Field | Content |\n| --- | --- |\n"
+                  "| status | failed |\n")
+        self.assertEqual(self.write_plan(implemented + record)[0], 0)
+        self.assertNotEqual(self.write_plan(implemented + record.replace("| status | implemented |", "| status | failed |", 1))[0], 0)
+        self.assertNotEqual(self.write_plan(implemented + record.replace("2026-09-09T11:00:00+07:00", "2026-09-09T11:00:00", 1))[0], 0)
+
     def test_invalid_dependencies_and_metadata_return_errors_for_file_and_package(self):
         for invalid in ("depends_on: [[]]", "depends_on: [T99]", "depends_on: [T01]"):
             self.plan.write_text(PLAN.replace("depends_on: []", invalid), encoding="utf-8")

@@ -36,21 +36,24 @@ What each conclusion must prove, and when a new round opens, belongs to the [Rev
 
 Keep the four level-two sections `Business`, `Coding checklist`, `Security` and `Evaluations`, in that order; use level-three/four headings to divide the content inside.
 Present QGs as a three-column table; each FIND/RISK/BLOCK, CODE item, SEC item and EVAL has its own two-column `Field | Content` table under a heading containing its ID.
-The `Next` part uses a two-column table.
+The `Next` part uses a two-column table, and the `Scan` and `Residual risk` rows at the top of the `Security` section share another one.
 Do not merge several fields into one long bullet or cram all fields of a finding/evaluation into one overly wide table.
-
-This is only presentation: keep all fields, IDs, conclusions, evidence and instructions; do not drop information to make a table shorter.
-In each cell, use `<br>` when you need to separate several sources or processing steps; keep paths, symbols and commands intact.
-Escape a `|` that belongs to cell content as `\|`, including inside inline code, so it does not create a column.
-This escape rule applies only to Markdown tables and does not change values in the frontmatter.
-Put a blank line before/after each table.
 
 Replace placeholders with actual content and choose one value for each status or disposition.
 Each QG has exactly one row in the Quality gates table.
 Record only FINDs/RISKs/BLOCKs, CODE items and SEC items that actually exist; a group with no items uses one short sentence under its heading, with no empty table or fake ID.
 Number each kind consecutively, keeping the order findings, risks, then blockers; CODE items are numbered on their own, `CODE-01`, `CODE-02`, … under `### CODE-NN` headings in the `Coding checklist` section, never as FINDs.
-SEC items are numbered on their own too, `SEC-01`, `SEC-02`, … under `### SEC-NN` headings in the `Security` section, `repair` items first, after the `Scan` and `Residual risk` lines; with `security_verdict: N/A` the section holds only the sentence that says no touchpoint was reached.
+SEC items are numbered on their own too, `SEC-01`, `SEC-02`, … under `### SEC-NN` headings in the `Security` section, `repair` items first, after the table of the `Scan` and `Residual risk` rows; with `security_verdict: N/A` the section holds only the sentence that says no touchpoint was reached.
 EVALs cover the settled Implement team in the Implementation Record's order; do not add an inventory or a fourth level-two section that repeats the handoff.
+
+### Table cells
+
+These rules apply to every table of a report, and to the tables of a Plan and of an Implementation Record.
+This is only presentation: keep all fields, IDs, conclusions, evidence and instructions; do not drop information to make a table shorter.
+In each cell, use `<br>` when you need to separate several sources or processing steps; keep paths, symbols and commands intact.
+Escape a `|` that belongs to cell content as `\|`, including inside inline code, so it does not create a column.
+This escape rule applies only to Markdown tables and does not change values in the frontmatter.
+Put a blank line before/after each table.
 
 ## Placeholders in the template
 

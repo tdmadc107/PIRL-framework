@@ -1,10 +1,10 @@
 ---
 name: pirl-standalone
-description: Runs a standalone task of the PIRL framework. Carries out work the user assigns directly, outside a Plan, that closes within the same run and leaves durable output, such as writing or updating documentation on request, an investigation with durable output or a small fix the user specifies, then self-verifies and reports it. Use only for such direct work. Do not use for a question that only needs an explanation, to create, implement or review a Plan, or to edit the framework itself.
+description: Runs a standalone task of the PIRL framework. Carries out work the user assigns directly, outside a Plan, that closes within the same run and leaves durable output, such as writing or updating documentation on request, an investigation with durable output or a small fix the user specifies, then self-verifies it, closes it with a light review and reports it. Use only for such direct work. Do not use for a question that only needs an explanation, to create, implement or review a Plan, or to edit the framework itself.
 metadata:
   id: .skills/pirl-standalone
   kind: skill
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Standalone task
@@ -26,5 +26,6 @@ No layer opens: no Plan, report or self-evaluation record is written.
 2. **Target repository.** When the work touches a product repository, identify it per [AGENTS.md](../../AGENTS.md#target-repository) and read its context documentation.
 3. **Deliver** within exactly the scope the user assigned (step 1 of [Standalone tasks](../../.agents/instructions/standalone-and-maintenance.instructions.md#standalone-tasks)).
 4. **Self-verify** the output (step 2 of [Standalone tasks](../../.agents/instructions/standalone-and-maintenance.instructions.md#standalone-tasks), [Verifying standalone work](../../.agents/instructions/standalone-and-maintenance.instructions.md#verifying-standalone-work)).
-5. **Clean up** temporary resources ([router](../../.agents/instructions/layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff)).
-6. **Report** the delivery result, how it was verified and what remains unknown (step 3 of [Standalone tasks](../../.agents/instructions/standalone-and-maintenance.instructions.md#standalone-tasks)), in the form of [CONTEXT.md](../../CONTEXT.md#44-summarizing-a-work-session).
+5. **Light review** of the whole diff: answer whether the work meets the request exactly and whether the changes are clean and the smallest complete fit, and fix what it finds (step 3 of [Standalone tasks](../../.agents/instructions/standalone-and-maintenance.instructions.md#standalone-tasks), [Light review](../../.agents/instructions/standalone-and-maintenance.instructions.md#light-review)).
+6. **Clean up** temporary resources ([router](../../.agents/instructions/layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff)).
+7. **Report** the delivery result, how it was verified, the answers of the light review and what remains unknown (step 4 of [Standalone tasks](../../.agents/instructions/standalone-and-maintenance.instructions.md#standalone-tasks)), in the form of [CONTEXT.md](../../CONTEXT.md#44-summarizing-a-work-session).

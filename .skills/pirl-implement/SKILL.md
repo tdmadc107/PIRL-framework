@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-implement
   kind: skill
   layer: implement
-  version: 1.3.3
+  version: 1.4.1
 ---
 
 # Implement

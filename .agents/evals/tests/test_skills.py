@@ -212,7 +212,7 @@ class SkillScriptTests(unittest.TestCase):
         self.assertEqual(self.run_script(record, "--plan", first["path"])[0], 0)
         self.assertNotEqual(self.run_script(record, "--plan", first["path"])[0], 0)
         text = plan.read_text(encoding="utf-8").replace("status: planned", "status: implemented", 1)
-        text = text.replace("- status: awaiting_confirmation | implemented | blocked | failed", "- status: implemented")
+        text = text.replace("| status | awaiting_confirmation / implemented / blocked / failed |", "| status | implemented |")
         plan.write_text(text, encoding="utf-8")
         code, result = self.validate("plan", plan)
         self.assertEqual(code, 0, result)

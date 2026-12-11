@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/plan.instructions.md"
 metadata:
   id: ".agents/instructions/plan"
   kind: "instruction"
-  version: "2.6.0"
+  version: "2.6.2"
   status: "active"
 ---
 
@@ -36,7 +36,7 @@ Do not add roles just to complete the process.
 
 The Plan coordinator performs the planning roles itself, per the [delegation rules](../../AGENTS.md#ai-agent-roles) and the [assignment principles](layered-task-execution.instructions.md#assignment-principles), settles disagreements between the roles' conclusions by sources (not by voting), writes the Plan and self-reviews it.
 Each role's work yields expert decisions with the sources that change the approach.
-Each Plan file records the request analysis and the roles in `planning_roles` on the `Planning` line of the `Participating roles` section.
+Each Plan file records the request analysis and the roles in `planning_roles` in the `Planning` table of the `Participating roles` section.
 No planning role is an independent challenge of another, so the Plan does not claim one.
 
 ## Investigating and settling decisions
@@ -44,7 +44,7 @@ No planning role is an independent challenge of another, so the Plan does not cl
 - Before any role is loaded, the coordinator analyzes the request without a role: it states the outcome the user asks for, splits the request into its parts and classifies each part by the kind of decision it needs, using the kinds of the "Select when" column (business behavior to settle, change points in the source or documentation, contracts, ownership, permissions or several tasks, what the user sees).
   The kind of each part names the role that settles it; when the user names roles, the analysis divides the parts among exactly those roles.
   The analysis reads only the request, the existing decisions and the target repository's context documentation; reading the source to settle a part belongs to the role that owns that part.
-  The `Planning` line records the analysis: each part, its kind and its role.
+  The `Analysis` row of the `Planning` table records the analysis: each part, its kind and its role.
 - During that analysis, check that the request says what to change and, when content changes, gives the new content or where to take it from.
   When it does not and no source settles it, ask at once: investigating the repository cannot supply a choice or content only the user has, so roles loaded first only spend the run.
 - Read the request and the existing decisions; identify the target repository per [AGENTS.md](../../AGENTS.md#target-repository) and the part to change from the source.
@@ -95,7 +95,7 @@ Per the [router](layered-task-execution.instructions.md#verification-by-reasonin
   A UI QG that needs an abnormal pattern names the REQ or specification item that makes it abnormal, because that section captures only abnormal conditions that an item names.
 - When a task has tests, state the REQ/behavior under test, the affected functionality with its grounds (call path, contract or shared data that is changed), the test files allowed to be edited and exactly which tests run.
   Do not assign tests for unrelated functionality, do not assign running the whole suite, and do not invent test viewpoints beyond the specification.
-- Specification goals that belong to the user's stage (performance thresholds, device testing, running the whole system, release) do not become work in the package; write one line in `What to do` saying they belong to the user's build/test/release stage.
+- Specification goals that belong to the user's stage (performance thresholds, device testing, running the whole system, release) do not become work in the package; write them in the `User's stage` row of `What to do`, saying they belong to the user's build/test/release stage.
 - QGs do not use test/build/run results as a baseline.
   Do not write QGs like "test X is green", "the full test suite is green", "`npm run build` passes", "seen in the browser…", "evidence on the real database" or a measurement.
   Write the source logic that must hold: situation → where it is handled → outcome/state and failure branches, enough for the verification role to trace through the source and conclude.
@@ -197,10 +197,10 @@ When the requested outcome cannot be reached correctly without handling one of t
   A run that ends as a draft or blocked must still clean up what is no longer needed; do not hand Plan clutter to Implement.
 - Save each task file where the user says, or by default under the Hub root, per the [Plan file format](../../.skills/pirl-plan/references/plan-format.md).
   Never overwrite a file that is history: an Implementation Record, a Review report or a self-evaluation record.
-- Adjusting an existing Plan: a task file with status `planned` and no Implementation Record is edited in place, keeping its path, file name, `plan_set`, `task_id` and `created_at`; its content is replaced by the adjusted decisions, not annotated with the old ones, and its `Planning` line records the adjustment run (date, the analysis of the adjustment, the roles that took part, what changed).
+- Adjusting an existing Plan: a task file with status `planned` and no Implementation Record is edited in place, keeping its path, file name, `plan_set`, `task_id` and `created_at`; its content is replaced by the adjusted decisions, not annotated with the old ones, and its `Planning` table records the adjustment run: the date, the analysis of the adjustment and what changed in the `Analysis` row, the roles that took part in the `Roles` row.
   A task file that has an Implementation Record or a Review report is not rewritten by this layer: the adjustment goes into a new task file of the package, except a change the user confirmed, which follows the [Changes to the Plan confirmed by the user](implement.instructions.md#changes-to-the-plan-confirmed-by-the-user) section.
 - A run ends in one of three outcomes: `ready` (every task file has all its decisions), `draft` (task files exist and some parts are marked unsettled), `blocked` (no task file written, because no part had enough basis).
-  A `blocked` run writes no package; its final reply says that, why, which decisions are asked, which content is requested, and what the `Planning` line would have held: the request analysis and the roles it named.
+  A `blocked` run writes no package; its final reply says that, why, which decisions are asked, which content is requested, and what the `Planning` table would have held: the request analysis and the roles it named.
   Its record has `plan_set: null` and `task_ids: []` ([Record](self-evaluation.instructions.md#record)).
 - State clearly whether the Plan has all decisions or still has unsettled parts, its path (or that no file was written) and the self-improvement result per the router's reporting section.
   Do not call a draft with insufficient input ready for Implement.

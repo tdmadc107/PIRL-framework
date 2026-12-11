@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-plan
   kind: skill
   layer: plan
-  version: 1.3.6
+  version: 1.4.1
 ---
 
 # Plan

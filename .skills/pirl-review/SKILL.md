@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-review
   kind: skill
   layer: review
-  version: 1.8.0
+  version: 1.8.2
 ---
 
 # Review
