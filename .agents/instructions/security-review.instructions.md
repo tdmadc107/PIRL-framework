@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/security-review.instructions.md"
 metadata:
   id: ".agents/instructions/security-review"
   kind: "instruction"
-  version: "1.0.0"
+  version: "1.0.1"
   status: "active"
 ---
 
@@ -19,7 +19,7 @@ The three-phase analysis, the confidence filter, the hard exclusions and the pre
 
 - The Gate examines the change under review: the snapshot the coordinator identified for the round ([router](layered-task-execution.instructions.md#assignment-principles)), which covers the working tree changes against `HEAD` (staged and unstaged), the untracked files that Git does not ignore and, when the reviewed run committed its work, the commits from the base revision.
 - Only a vulnerability that the change creates or exposes is a SEC item.
-  A weakness found outside the change, which the change neither adds nor makes reachable, is old debt: it is written once on the `Residual risk` line of the `Security` section, with its location, and it does not change `security_verdict`.
+  A weakness found outside the change, which the change neither adds nor makes reachable, is old debt: it is written once in the `Residual risk` row of the `Security` section, with its location, and it does not change `security_verdict`.
 - The Gate concludes no QG and does not change `business_verdict` or `coding_checklist`; how a vulnerability that also breaks a QG is written is settled in [Writing SEC items](#writing-sec-items).
 
 ## Stage 1: trigger on security touchpoints
@@ -50,7 +50,7 @@ It is a contractual procedure of the Review like the validator ([router](layered
 | `audit` | `vulnerable`: one SEC item per package, Layer A, `repair`, naming the advisory the tool reports. `tool_missing`, `tool_error`, `no_lockfile`, `unsupported` or `skipped`: one `escalate` item for the user, naming the dependency file and the audit to run; a dependency file that changed is never concluded clean without its audit |
 | `errors`, or the scan could not run | One `escalate` item for the user, naming the error |
 
-The `Scan` line of the `Security` section records the command, its `result` and the count of each output above, never a value.
+The `Scan` row of the `Security` section records the command, its `result` and the count of each output above, never a value.
 
 ## Stage 3: Layer B, analysis by two security roles
 

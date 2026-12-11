@@ -3,6 +3,17 @@
 Every notable change to PIRL is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Plan files and Implementation Records present their content in tables instead of bullet lists, like Review reports already did (`pirl-plan` template and format, `pirl-implement` template and format).
+  A Plan's `What to do` holds a `REQ | Source | Requirement` table and a `Field | Content` table (`Scope`, `Allowed paths`, `Independent outcome`, `User's stage`); `How to do it` a `Step | Role | Work` table and a `Field | Content` table (`Prerequisite output`, `End-to-end criteria`, `Stop conditions`, `Next step`); `Participating roles` a `ROLE | Type | Role | Responsible for | Input | Done when` table and a `Planning` table (`Analysis`, `Roles`); `Required quality gates` a `QG | Requirement | Required logic` table.
+  The Implementation Record is a `Field | Value` table, with one `Field | Content` table under each `### REQ-NN` heading.
+- The `Scan` and `Residual risk` of a Review report's `Security` section are rows of a `Field | Content` table instead of two lines.
+- A change the user confirms in a Plan table cell carries its `Confirmed change` annotation inside that cell, after a `<br>` (Implement contract).
+- The Plan validator reads the Implementation Record's `status` and `updated_at` from its table rows, and still reads a record written in the earlier `- field: value` list form; such a record keeps that form when a later run edits it.
+
 ## [1.3.0] - 2026-12-09
 
 ### Added

@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/implement.instructions.md"
 metadata:
   id: ".agents/instructions/implement"
   kind: "instruction"
-  version: "2.9.1"
+  version: "2.9.2"
   status: "active"
 ---
 
@@ -125,7 +125,7 @@ When the diff changes code, read the [coding checklist](coding-checklist.instruc
 The Plan is the standard that the verification roles and Review check against, so when the user has settled something that differs from the Plan, the Plan must match within the session, not be left for Review.
 
 - **When:** during an Implement session (first run or repair run), the implementation deviates from a value, table, scope, allowed path, REQ or QG of the Plan, and the user confirms exactly that deviation in the same session, including when they answer after Implement raised a decision outside the Plan's text.
-- **What:** before the verification roles conclude the QGs, edit the affected Plan lines in place and add right under each edited line an annotation `Confirmed change (user, <YYYY-MM-DD>): <old> -> <new>; <reason>`.
+- **What:** before the verification roles conclude the QGs, edit the affected Plan lines or table cells in place and add an annotation `Confirmed change (user, <YYYY-MM-DD>): <old> -> <new>; <reason>` right after each edited value: on the line under an edited line, or after a `<br>` at the end of an edited table cell, so the table keeps its rows.
   Recalculate every table of values or derived numbers that depends on the changed value (for example the contrast ratio of a color that just changed).
   Record each edit in the Implementation Record's `plan_amendments`.
   The verification roles conclude the QGs against the edited Plan.
@@ -193,7 +193,7 @@ After writing it, run the Plan validator (command in the [`pirl-implement` skill
 
 Each REQ of the task has one `### REQ-NN` block, in the Plan's order; a repair run updates the blocks of the REQs it touches; `effective_implementation_roles` contains only the implementation/repair team.
 `changed_paths` stays within the paths the Plan allows; the Plan file receiving the results is the bookkeeping exception.
-Consistency updates from the impact sweep are the second exception: list them separately in `changed_paths` with the sync reason, and state in the `Implementation result` line of the REQ concerned what was swept so readers know which parts were checked.
+Consistency updates from the impact sweep are the second exception: list them separately in `changed_paths` with the sync reason, and state in the `Implementation result` row of the REQ concerned what was swept so readers know which parts were checked.
 `root_cause_revalidation` and `review_item_disposition` are always present: the first run writes `N/A`, a repair run covers every report item in order.
 `plan_amendments` is also always present, with `N/A` when the Plan was not edited.
 When a repair run corrects a statement of an earlier Implementation Record, `repair_closure_evidence` follows the [Shared snapshots and older records section](layered-task-execution.instructions.md#shared-snapshots-and-older-records) of the router: state the time-stamped source showing the statement was wrong when written; without such a source, record the mismatch between the record and the source as a change without a record, and do not claim the old statement was wrong.

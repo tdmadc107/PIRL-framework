@@ -35,6 +35,8 @@ ROLE_USAGES = ("plan", "implement", "verify", "review", "audit")
 CATALOG = ".agents/instructions/standalone-and-maintenance.instructions.md"
 ROLE_SECTION = re.compile(r"(?ms)^### Role catalog\s*$(.*?)(?=^#{1,3} |\Z)")
 ROLE_ROW = re.compile(r"^\|\s*`([a-z0-9]+(?:-[a-z0-9]+)*)`\s*\|(.*)\|\s*$")
+# A field of the Implementation Record: a `| field | value |` table row, or a `- field: value` line of the earlier list form.
+RECORD_FIELD = re.compile(r"(?m)^(?:\|[ \t]*([A-Za-z_]+)[ \t]*\|[ \t]*(.*?)[ \t]*\||- ([A-Za-z_]+):[ \t]*(.*?))[ \t]*$")
 
 
 class LayerArtifactError(ValueError):
@@ -330,7 +332,9 @@ def _plan_file(path: Path, root: Path) -> tuple[list[str], dict[str, Any]]:
         if record is None:
             errors.append("missing Implementation Record")
         else:
-            fields = dict(re.findall(r"(?m)^- ([A-Za-z_]+):\s*(.*)$", record[1]))
+            fields: dict[str, str] = {}
+            for row_key, row_value, line_key, line_value in RECORD_FIELD.findall(record[1].split("\n### ", 1)[0]):
+                fields.setdefault(row_key or line_key, row_value if row_key else line_value)
             if fields.get("status") != metadata.get("status"):
                 errors.append("Implementation Record status differs from Plan status")
             _timestamp(fields.get("updated_at", "").strip('"'), "updated_at", errors)

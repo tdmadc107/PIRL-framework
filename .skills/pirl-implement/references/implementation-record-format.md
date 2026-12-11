@@ -10,12 +10,14 @@ What each field must hold, and what a repair run records, belongs to the [Record
 
 ## Fields
 
-- One `- <field>: <value>` line per field, in the order of the template, followed by the numbered next actions, then one `### REQ-NN` block per REQ of the task in the Plan's order, each with exactly the five lines of the template.
+- One `Field | Value` table with one row per field, in the order of the template, the next actions numbered inside the `Next actions` cell; then one `### REQ-NN` heading per REQ of the task in the Plan's order, each followed by a `Field | Content` table with exactly the five rows of the template.
+- Cells follow the rules on cell content, escaping and blank lines in the second paragraph of the report format's [presentation rules](../../pirl-review/references/review-format.md#presentation-rules).
 - Each value is the shortest text that lets a reader find and check the work: `path:start-end` line ranges and one or two sentences per QG, not retold reasoning or copied measurements.
-- The validator reads `status` and `updated_at` verbatim: write them exactly as in the template, without backticks or a trailing period.
-  `status` is one of `awaiting_confirmation`, `implemented`, `blocked`, `failed` and equals the Plan's frontmatter `status`; `updated_at` is an ISO-8601 timestamp with the machine's UTC offset, quoted.
+- The validator reads the `status` and `updated_at` rows verbatim: write the field name and the value exactly as in the template, without backticks or a trailing period.
+  `status` is one of `awaiting_confirmation`, `implemented`, `blocked`, `failed` and equals the Plan's frontmatter `status`; `updated_at` is an ISO-8601 timestamp with the machine's UTC offset.
   The other fields are free text.
 - Fields that the contract requires to be present even when empty take exactly `N/A`, as the template shows.
+- A record written in the earlier list form, one `- <field>: <value>` line per field, is still read by the validator; a later run edits it in place in that same form, so one record never mixes the two forms.
 
 ## Layout capture directory
 
@@ -25,4 +27,4 @@ What each field must hold, and what a repair run records, belongs to the [Record
 ## Placeholders in the template
 
 - `{{updated_at}}`: filled by `scripts/add_implementation_record.py`; update it on every later write of the record.
-- `<…>` and the `a | b | c` alternatives: the coordinator writes the actual value and keeps exactly one alternative.
+- `<…>` and the `a / b / c` alternatives: the coordinator writes the actual value and keeps exactly one alternative.

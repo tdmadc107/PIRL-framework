@@ -5,7 +5,7 @@ applyTo: ".agents/**/*,.skills/**/*,AGENTS.md,CONTEXT.md"
 metadata:
   id: ".agents/instructions/standalone-and-maintenance"
   kind: "instruction"
-  version: "1.3.0"
+  version: "1.3.1"
   status: "active"
 ---
 
@@ -69,7 +69,7 @@ Improvements that `process-auditor` applies during a layer run under the [Self-e
 - Write the prose of the framework's Markdown files, in paragraphs and list items, without hard wraps: a line ends only where a sentence ends with `.`, `?` or `!` followed by a space, and every such ending starts a new line, however long the line is; a `;` or `:` does not end the line, except a `:` that ends a paragraph or list item before a list or another block such as a table or code block.
   An ending inside a code span, a link, parentheses, a `<…>` placeholder or bold text does not end the line.
   Frontmatter, headings, tables and code blocks keep their own form.
-  The output templates in the skills' `assets/` are not broken inside a sentence, but their lines are not split further either, because the Plans, Implementation Records and reports made from them are read line by line (for example a `Label: value` line).
+  The output templates in the skills' `assets/` are not broken inside a sentence, but their lines are not split further either, because the Plans, Implementation Records and reports made from them are read line by line (for example one table row per field).
 - After editing, run the matching commands in the [Framework checks](#framework-checks) section below.
   The checks only confirm structure; they do not prove the quality of the wording.
 

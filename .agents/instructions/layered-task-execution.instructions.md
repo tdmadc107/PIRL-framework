@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*"
 metadata:
   id: ".agents/instructions/layered-task-execution"
   kind: "instruction"
-  version: "2.9.0"
+  version: "2.9.1"
   status: "active"
 ---
 
@@ -125,7 +125,7 @@ Sources of evidence for a QG, for every role in all three layers:
 Per layer:
 
 - Plan creates no task, step, REQ, QG or allowed path for work of the user's stage; tests are assigned only under FUT.
-  If the specification has a goal in that stage, write one line saying it belongs to the user's build/test/release stage.
+  If the specification has a goal in that stage, write it in the Plan's `User's stage` row, saying it belongs to the user's build/test/release stage.
   Planning roles investigate by reading the source, documentation, git history and existing records; they do not build harnesses or measuring tools and do not run the application or a browser, unless the user asks for a root-cause investigation (paragraph below).
 - Implement does not build, typecheck or lint and does not run the application for acceptance; it only writes, updates and runs tests under FUT, and when the diff changes the UI it verifies layout with mocks per the [layout verification instructions](layout-verification.instructions.md).
   Do not record work of the user's stage as `BLOCKED` or as remaining risk of the task; only list briefly what moves to that stage.
