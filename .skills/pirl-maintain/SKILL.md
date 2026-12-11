@@ -1,10 +1,10 @@
 ---
 name: pirl-maintain
-description: Runs framework maintenance of the PIRL framework. Edits the framework's own files (AGENTS.md, CONTEXT.md, instructions, roles, skills or framework tools) within the scope the user assigns, finds the file that owns each rule, writes rules in their general form and runs the framework checks. Use only when the user's own words ask to change the framework itself outside a Plan, Implement or Review run. Do not use for work on a product repository, a standalone task, a question that only needs an explanation, or the improvements that process-auditor applies inside a layer run.
+description: Runs framework maintenance of the PIRL framework. Edits the framework's own files (AGENTS.md, CONTEXT.md, instructions, roles, skills or framework tools) within the scope the user assigns, finds the file that owns each rule, writes rules in their general form, runs the framework checks and closes with a light review. Use only when the user's own words ask to change the framework itself outside a Plan, Implement or Review run. Do not use for work on a product repository, a standalone task, a question that only needs an explanation, or the improvements that process-auditor applies inside a layer run.
 metadata:
   id: .skills/pirl-maintain
   kind: skill
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Framework maintenance
@@ -29,5 +29,6 @@ The improvements that `process-auditor` applies inside a layer run follow the [s
 4. **Edit** within exactly the scope the user assigned, in the general form and line layout of [Framework maintenance](../../.agents/instructions/standalone-and-maintenance.instructions.md#framework-maintenance), and bump the `version` of each edited file that has one.
 5. **Re-read** the edited part against the three scenarios of [Framework maintenance](../../.agents/instructions/standalone-and-maintenance.instructions.md#framework-maintenance).
 6. **Run the checks** of [Framework checks](../../.agents/instructions/standalone-and-maintenance.instructions.md#framework-checks) that match the change, and fix until they pass.
-7. **Clean up** temporary resources ([router](../../.agents/instructions/layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff)).
-8. **Report** what changed, grouped by purpose, with each file and section edited, old → new version, the checks run and what remains open, in the form of [CONTEXT.md](../../CONTEXT.md#44-summarizing-a-work-session).
+7. **Light review** of the whole diff: answer whether the work meets the request exactly and whether the changes are clean and the smallest complete fit, and fix what it finds ([Light review](../../.agents/instructions/standalone-and-maintenance.instructions.md#light-review)).
+8. **Clean up** temporary resources ([router](../../.agents/instructions/layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff)).
+9. **Report** what changed, grouped by purpose, with each file and section edited, old → new version, the checks run, the answers of the light review and what remains open, in the form of [CONTEXT.md](../../CONTEXT.md#44-summarizing-a-work-session).

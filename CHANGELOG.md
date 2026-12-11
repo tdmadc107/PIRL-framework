@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- A light review closes every standalone task and every framework maintenance task the user assigns (`.agents/instructions/standalone-and-maintenance.instructions.md` "Light review", a step in the `pirl-standalone` and `pirl-maintain` skills).
+  The Agent reads the whole diff and answers two questions: does the work meet the request exactly, and are the changes clean and the smallest complete fit; it fixes what it finds, runs the affected checks again and reports both answers with their evidence.
+
 ### Changed
 
 - Plan files and Implementation Records present their content in tables instead of bullet lists, like Review reports already did (`pirl-plan` template and format, `pirl-implement` template and format).
