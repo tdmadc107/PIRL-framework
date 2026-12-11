@@ -19,7 +19,7 @@
 | effective_implementation_roles | <list of roles in order, comma-separated> |
 | Next allowed owner/layer | <owner/layer> |
 | Authorization condition | <input or decision for the next step> |
-| Next actions | 1. <concrete action and related paths><br>2. <next action, when there is one> |
+| Next actions | 1. <concrete action and related paths> |
 
 ### REQ-01
 

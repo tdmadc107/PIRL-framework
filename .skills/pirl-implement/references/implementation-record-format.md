@@ -10,8 +10,8 @@ What each field must hold, and what a repair run records, belongs to the [Record
 
 ## Fields
 
-- One `Field | Value` table with one row per field, in the order of the template, the next actions numbered inside the `Next actions` cell; then one `### REQ-NN` heading per REQ of the task in the Plan's order, each followed by a `Field | Content` table with exactly the five rows of the template.
-- Cells follow the rules on cell content, escaping and blank lines in the second paragraph of the report format's [presentation rules](../../pirl-review/references/review-format.md#presentation-rules).
+- One `Field | Value` table with one row per field, in the order of the template, the next actions numbered inside the `Next actions` cell and separated by `<br>`; then one `### REQ-NN` heading per REQ of the task in the Plan's order, each followed by a `Field | Content` table with exactly the five rows of the template.
+- Tables follow the [table cell rules](../../pirl-review/references/review-format.md#table-cells) of the report format.
 - Each value is the shortest text that lets a reader find and check the work: `path:start-end` line ranges and one or two sentences per QG, not retold reasoning or copied measurements.
 - The validator reads the `status` and `updated_at` rows verbatim: write the field name and the value exactly as in the template, without backticks or a trailing period.
   `status` is one of `awaiting_confirmation`, `implemented`, `blocked`, `failed` and equals the Plan's frontmatter `status`; `updated_at` is an ISO-8601 timestamp with the machine's UTC offset.

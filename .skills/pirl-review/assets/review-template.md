@@ -100,7 +100,7 @@ implementation_target: "<diff/commit/paths reviewed; volume of the reviewed run>
 
 | Field | Content |
 | --- | --- |
-| Scan | <command; result; counts of secrets, candidates, env files, dependencies added outside the Plan, audits; or the sentence that no security touchpoint was reached> |
+| Scan | <command; result; counts of secrets, candidates, env files, dependencies added outside the Plan, audits> |
 | Residual risk | <weakness outside the change, with its location; or none> |
 
 ### SEC-01

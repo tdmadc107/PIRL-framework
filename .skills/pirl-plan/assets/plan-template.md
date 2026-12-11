@@ -32,7 +32,7 @@ verification_roles: [<verification-role>]
 
 ## How to do it
 
-| Step | Role | Work |
+| Step | ROLE | Work |
 | --- | --- | --- |
 | 1 | ROLE-01 | <Which file/symbol to change, how and with what outcome; add steps when there is a real dependency><br><If there are tests: the tests under FUT that ROLE-01 writes/updates for which REQ and which affected functionality, and exactly the tests it runs (file/class/name)> |
 | 2 | ROLE-02 | <After step 1, reasons on the diff/source to conclude which QGs; runs no commands/tests> |
