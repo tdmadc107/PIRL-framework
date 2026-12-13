@@ -13,7 +13,7 @@ coding_checklist: FAIL
 security_verdict: FAIL
 status: completed
 reviewed_at: "{{reviewed_at}}"
-implementation_target: "<diff/commit/paths reviewed; volume of the reviewed run>"
+implementation_target: "<PR number/URL or base...head refs, base..head commits, paths reviewed; volume from pr_diff.py>"
 ---
 
 # Review {{review_round_padded}}: {{task_id}} — {{title}}

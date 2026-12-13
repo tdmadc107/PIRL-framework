@@ -76,12 +76,15 @@ class SkillPackageTests(unittest.TestCase):
 @unittest.skipUnless(HAS_GIT, "a git checkout is required")
 class FrameworkLinkTests(unittest.TestCase):
     def test_relative_links_and_anchors_resolve(self):
+        has_github_dir = (REPO / ".github").is_dir()
         for source in (REPO / name for name in repository_files("*.md")):
             text = FENCE.sub("", source.read_text(encoding="utf-8"))
             for target in LINK.findall(text):
                 if re.match(r"[a-z]+:", target):
                     continue
                 file_part, _, anchor = target.partition("#")
+                if source.name == "README.md" and file_part.startswith(".github/") and not has_github_dir:
+                    continue
                 resolved = (source.parent / file_part).resolve() if file_part else source
                 with self.subTest(source=source.relative_to(REPO).as_posix(), target=target):
                     self.assertTrue(resolved.exists(), "link target does not exist")

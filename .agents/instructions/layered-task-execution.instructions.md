@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*"
 metadata:
   id: ".agents/instructions/layered-task-execution"
   kind: "instruction"
-  version: "2.9.1"
+  version: "2.11.0"
   status: "active"
 ---
 
@@ -13,7 +13,7 @@ metadata:
 
 ## Scope and sources of decisions
 
-This contract routes work through the three layers Plan, Implement and Review and holds their shared rules.
+This contract routes work through the four layers Plan, Implement, Review and Learn and holds their shared rules.
 The current request and the permissions the user has granted decide the scope; AI Agent roles supply expertise and do not add product goals or a new approval round on their own.
 
 [AGENTS.md](../../AGENTS.md) owns the core rules, the structure, how the kind of work is chosen, the role catalog with the delegation rules and how the target repository is chosen; role files own each role's expertise; the router owns the boundaries between kinds of work, the assignment principles, the working rules and the shared contracts; the [standalone and maintenance instructions](standalone-and-maintenance.instructions.md) own standalone tasks, framework maintenance, the framework structure and the role catalog; layer contracts own the roles' responsibilities at the layer, the decisions and the content of the output; each layer's skill in `.skills/` owns the run procedure, the output format and the helper scripts.
@@ -33,11 +33,11 @@ The [role catalog](standalone-and-maintenance.instructions.md#role-catalog) and 
 
 ### Assignment principles
 
-For all three layers, together with the delegation rules in AGENTS.md:
+For all four layers, together with the delegation rules in AGENTS.md:
 
 - The coordinator (the Agent receiving the request from the user) is responsible for the final result: it assigns work and merges results by evidence, not by how many roles agree.
 - Which roles run in a separate agent and which the coordinator performs itself is set by the [delegation rules](../../AGENTS.md#ai-agent-roles) in AGENTS.md.
-  Delegated roles that do not need each other's results run in parallel; a role that needs another role's result runs after that role (`process-auditor` runs after the layer's output is settled).
+  Delegated roles that do not need each other's results run in parallel; a role that needs another role's result runs after that role (`process-auditor` runs independently in the Learn layer via `pirl-learn`).
   The coordinator does not do the delegated work itself.
 - Each question of the run is assigned to exactly one role: each QG, each suspicion or check (for example a regression path, a contract between two components, the ownership of a change) and each item to analyze.
   Before delegating, the coordinator lists these questions and gives each one owner by the role's expertise; the assignment names the questions that other roles own, and a role that meets one of them reports it to the coordinator instead of examining it.
@@ -45,15 +45,15 @@ For all three layers, together with the delegation rules in AGENTS.md:
   Checking another role's conclusions is a question of its own: when a layer contract assigns such a check, each aspect it names is one question with one owner, and the checking role examines only that aspect of those conclusions.
   The coordinator reads only what it needs to choose the team and assign the parts (the request, the target repository's context documentation, the Plan's REQs, QGs and Implementation Record); the sources a part needs are read by the role that examines it, which for a role the coordinator performs means the coordinator reads them while it works as that role.
   Each role reads only the sources that bear on its part: a part about which content a page shows does not need the page's styles, images or tests.
-- When delegating, the assignment holds exactly these parts, in this order, so that no part of the work is left to the agent's reading of a broad request; it does not hide the solution and does not impose the conclusion:
+- When delegating, the assignment holds exactly these parts, in this order, so that no part of the work is left to the agent's reading of a broad request; it must never paraphrase REQs/QGs, include the coordinator's pre-verdict (`PASS`/`FAIL`/`BLOCKED`), or use leading instructions (such as "Conclude that ..." or "Confirm it passes ..."):
   1. For each role: the path of its role file and its row in the layer file's table (plus every row that row refers to for its completion condition).
      An agent that performs several roles in turn (the verification agent at Implement, the review agent at Review) is told to read them only when it reaches that role's part, per the loading rule below.
   2. The questions the role owns, each with the check to perform and the condition at which that check is done, then the questions that other roles own (bullet above).
      A request to confirm or check a conclusion asks whether the sources that conclusion cites support it; it does not ask for the conclusion to be produced again.
      The exception is a check that a layer contract assigns as a question of its own (bullet above): the role carries it out to the extent its row in that contract states, including a path that the row has it trace again.
-  3. The inputs: the REQs and QGs of the part and the excerpt of the Implementation Record or report that concerns them, copied verbatim with their source paths; the snapshot; the locations already found for its questions (for example the callers of a symbol, with paths and line ranges), which it uses instead of searching again; the constraints and the settled direction.
-     For `process-auditor`, the inputs are exactly those of [Timing and evaluator](#timing-and-evaluator).
-     Do not pass the whole Plan file: the role reads the Plan file only for a section the assignment names as missing.
+  3. The inputs: for Implement verification, generate a verbatim brief file from the Plan with `.skills/pirl-implement/scripts/build_verify_brief.py` (which extracts REQs, QGs, verification role contracts, confirmed `plan_amendments`, layout files and the [working rules](#working-rules) byte-for-byte) and send the verification agent only a minimal pointer (brief file path, agent notes path, `target_repo` + diff/snapshot range, and on repair only the prior FAIL ID/location) with no free-form coordinator narrative.
+     For other delegated roles, pass the Plan file path and the exact REQ/QG IDs so the role reads them verbatim from the Plan instead of from a coordinator paraphrase, together with the snapshot and any already-located symbol paths/ranges.
+     For `process-auditor` in the Learn layer, the inputs are the package digest from `collect_package_records.py` and the `framework_ref` per [Scope and inputs](learn.instructions.md#scope-and-inputs).
      The coordinator identifies the snapshot once (the revision under review or the base revision, the command that shows the diff, and the changed paths) and copies it into every assignment; a role does not derive the snapshot again unless its part is the snapshot itself.
   4. The [working rules](#working-rules), copied verbatim, because a delegated agent does not read this router, and the path of the agent's notes file.
   5. The form of the result to return.
@@ -67,9 +67,9 @@ For all three layers, together with the delegation rules in AGENTS.md:
   To keep a role independent of drafts or existing conclusions of the same run (written by the coordinator or another role), leave them out of the assignment and state that the paths holding them must not be read, or place them outside the area the agent can read.
   Until that is ensured, record each role's actual level of independence in the output.
   Self-checking is recorded as self-checking; do not claim independent challenge or verification that did not happen.
-- A reviewer outside the run's role team is consulted only where [AGENTS.md](../../AGENTS.md#ai-agent-roles) allows it, in an Implement run.
-  There, a consultation is part of the role's actual level of independence, even when independence from drafts was ensured: the assignment asks the role to report every consultation, and the coordinator records each role that consulted one in the run's output, including a role it performed itself.
-  That opinion is not a source of evidence and does not replace the role's reasoning on the sources the router allows.
+- A reviewer outside the run's role team is consulted only where [AGENTS.md](../../AGENTS.md#ai-agent-roles) allows it: exclusively by the coordinator during an Implement run (at most once per task, default `0`, only on a genuine technical blocker; never by any subagent and never in Plan, Review or Learn).
+  Every delegated assignment across all layers states that the role must not consult one.
+  When the coordinator does consult one during Implement, it records that consultation in the run's output (`execution_mode` and the execution record's `events`, or `anomalies` if it timed out); that opinion is not a source of evidence and does not replace reasoning on the sources the router allows.
 
 ### Working rules
 
@@ -89,9 +89,9 @@ Every assignment copies this section verbatim ([assignment principles](#assignme
 - **Commands:** consecutive commands whose inputs are already known (helper scripts, validators, `layer_record.py`) run in one shell call, joined with an operator that stops at the first failure (for example `&&`), so a failing command never lets the next one run on a bad state.
   A command that needs an earlier command's output, as a value to fill in or to decide what to do next, runs only after that output has been read.
 - **Notes file:** in a layer run, each agent keeps what it has located and noted (search results with their locations, what it read from an image, and at the self-evaluation each conclusion screened and each suspicion settled) in its own notes file, so the notes survive when the host shortens the conversation.
-  The coordinator names the run's notes directory at the start of the run, `.tmp/notes/<layer>-<YYYYMMDD-HHmmss>/` at the Hub root (ignored by Git), with the current local time taken from the machine, never from memory (for example `python -c "from datetime import datetime; print(datetime.now().strftime('%Y%m%d-%H%M%S'))"`), and gives each agent one file in it (for example `coordinator.md`, `review-agent.md`, `process-auditor.md`).
-  Before a read, a search or the opening of an image, the agent checks its notes and uses what they already hold.
-  An agent reads only its own notes file; what another agent noted reaches it only through its assignment.
+  The coordinator names the run's notes root at the start of the run, `.tmp/notes/<layer>-<YYYYMMDD-HHmmss>/` at the Hub root (ignored by Git), with the current local time taken from the machine, never from memory (for example `python -c "from datetime import datetime; print(datetime.now().strftime('%Y%m%d-%H%M%S'))"`), and isolates each agent in its own subdirectory: `<agent-slug>/notes.md` (for example `coordinator/notes.md`, `verify-t02/notes.md`, `review-agent/notes.md`, `process-auditor/notes.md`).
+  Pass each delegated agent only its own file path (never the shared parent run directory); an agent must never list, glob or read the parent `.tmp/notes/` directory or any other agent's subdirectory — what another agent noted reaches it only through its assignment.
+  Before a read, a search or the opening of an image, the agent checks its own notes and uses what they already hold.
   The notes are working data: they are not a field of a Plan, an Implementation Record, a report or a record, and no output refers to them.
 
 ## Runtime Neutrality
@@ -184,49 +184,39 @@ Review applies these rules to conclude QGs and attribute issues to Implement rol
 
 ## Self-evaluation and improvement
 
-Each Plan, Implement or Review run (including repair runs and every Review round) self-evaluates before handoff, whether the result is PASS, FAIL or blocked, and improves the framework only for the issues that meet the [improvement threshold](self-evaluation.instructions.md#improvement-threshold).
-Standalone tasks and framework maintenance do not apply this section.
+Execution logging and process auditing are separated into two stages so Plan, Implement and Review stay fast and low-token while `process-auditor` has full package context for kaizen:
 
-Asking the user for a decision or for content is not a handoff: the run pauses and continues with the answers, and it self-evaluates once, after its output is settled, never at a pause.
+1. **Execution telemetry (Plan, Implement, Review):** each Plan, Implement or Review run (including repair runs and every Review round) appends one structured `pirl-record/v4` JSONL record before handoff, whether the result is PASS, FAIL or blocked, with `audit: null`, `issues: []`, `fixes: []`, and complete `events`, `anomalies` and `metrics` per the [record format](../../.skills/pirl-learn/references/record-format.md).
+   Plan, Implement and Review runs do **not** spawn `process-auditor` and do **not** edit framework files.
+   Asking the user for a decision or for content is not a handoff: the run pauses and appends its record once the output is settled, never at a pause.
+2. **Package-level audit and kaizen (Learn):** [`process-auditor`](../roles/process-auditor.role.md) runs independently in the **Learn** layer ([`pirl-learn`](../../.skills/pirl-learn/SKILL.md), [Learn contract](learn.instructions.md)) once a Plan package finishes (or on demand), auditing the accumulated JSONL records, classifying root causes, applying framework improvements that meet the [improvement threshold](self-evaluation.instructions.md#improvement-threshold) and writing one `learn` record.
+
+Standalone tasks and framework maintenance do not apply this section.
 
 ### Timing and evaluator
 
-- At the start of the run, the coordinator runs `python -B .agents/evals/layer_record.py start` and keeps the returned `framework_ref`: the Hub commit and the hashes of framework files that differ from that commit.
-  When the Hub is installed inside a workspace, `framework_ref` holds the installed version from the Hub's `manifest.json` in place of a commit, and the hashes of framework files that differ from that version.
-  In both cases it also holds `manifest`, the ID of the version manifest that `start` stores in `.agents/evals/records/manifests/`: a hash of each framework file and of each section of its Markdown files.
-  This is the version of the rules the run applies; a later run lists the files and sections changed since then with `layer_record.py changed`, per the [Evaluations section](review.instructions.md#evaluations-assessing-implement-roles) of the Review contract.
-- After the layer's output is settled and before cleanup, [`process-auditor`](../roles/process-auditor.role.md) evaluates the run: every role that took part and the coordinator itself (choosing the team, assigning work, merging results).
-  At Review, `process-auditor` also re-evaluates the roles of the reviewed Implement run per the [Evaluations section](review.instructions.md#evaluations-assessing-implement-roles).
-- Delegate `process-auditor` to a separate agent per the [assignment principles](#assignment-principles) and record `mode: agent`.
-  Its assignment lists exactly its inputs: `framework_ref`; the paths of the run's output (Plan files, the Implementation Record, the report); for each role, its `mode`, the part assigned, its result and the sources it cited as paths with line ranges; the user's answers quoted; each contractual command run (validators, `layer_record.py`, the Security Gate scan, tests under FUT) with its result; at Review, also the record of the reviewed Implement run; after a fix that changes the run's output, also the inputs that [Issues, improvements and the record](#issues-improvements-and-the-record) adds.
-  Its question is the screening of every conclusion and decision of the run, in the two levels of [Screening every conclusion](self-evaluation.instructions.md#screening-every-conclusion), which also limit what it reads beyond those inputs.
-  The coordinator may name suspicions of its own in the assignment; `process-auditor` settles them as suspicions of the second level, and they do not narrow the screening.
-  Only when the host has no tool to create sub-agents or the call fails does the coordinator self-evaluate, record `mode: self` and state that reason in `summary`.
+- At the start of every Plan, Implement, Review or Learn run, the coordinator runs `python -B .agents/evals/layer_record.py start` and keeps the returned `framework_ref`: the Hub commit (or installed version from `manifest.json`), the hashes of framework files that differ from it, and `manifest`, the 12-hex ID of the stored version manifest in `.agents/evals/records/manifests/`.
+  This pins the exact rules in force during the run so `pirl-learn` can compute `changed` sections since each run.
+- At the end of a Plan, Implement or Review run (after validation passes and before cleanup), the coordinator directly appends the run's execution record (`audit: null`, full `events`, `anomalies`, `metrics`, `roles`, `outcome`) with `python -B .agents/evals/layer_record.py append --input <JSON file>`.
+- In a **Learn** run, the coordinator collects the package's records with `.skills/pirl-learn/scripts/collect_package_records.py` and delegates `process-auditor` to a separate agent (`mode: agent`) per the [Learn contract](learn.instructions.md#ai-agent-roles-at-the-learn-layer).
+  Only when the host has no tool to create sub-agents or the call fails does the coordinator run the Learn audit in `mode: self` and state that reason in `summary`.
 
 ### Issues, improvements and the record
 
-`process-auditor` classifies each issue by cause, applies the improvements and writes the run's record per the [self-evaluation instructions](self-evaluation.instructions.md), which it reads in full; the coordinator reads them only when it self-evaluates in `mode: self`.
-
-Output issues (product source, Plan, report) are also returned to the owning role to fix within the run, under the layer's contract and limits (for example Implement's two-repair limit).
-When such a fix changes the run's output (for example a repair of the product, an edit of the Plan, the Implementation Record or the report, or a new verification conclusion), the record is appended only after the output is settled again: fixed, or recorded as failed or blocked under the layer's limits.
-Before the record, the coordinator runs again each contractual command whose input the fix changed (for example the validator), then gives `process-auditor` the changed ranges, the user's answer that settled the fix, if any, the conclusions of the verification that followed, if any, and the results of those commands.
-`process-auditor` screens each new or changed conclusion at the first level of [Screening every conclusion](self-evaluation.instructions.md#screening-every-conclusion) and settles the suspicions they raise at the second level, and the record's `outcome` and `roles` describe the output after the fix.
-The coordinator gives those inputs to the same `process-auditor` agent that screened the run, by continuing that agent with a message instead of creating a new one: that agent already holds the screening of the rest of the run, so it reads only what the fix changed.
-The rule that a verification after a repair runs in a new agent ([Implement contract](implement.instructions.md#verifying-quality-gates-by-reasoning)) does not apply to `process-auditor`, which did not produce the fix it screens.
-Only when the host cannot continue an agent does the coordinator create a new `process-auditor` agent, whose assignment adds to the inputs of [Timing and evaluator](#timing-and-evaluator) the issues and improvements that the first agent reported and the inputs above.
-A record appended before such a fix is corrected by a new record whose `supersedes` points to it and that carries every role of the run, including the verification that followed the fix.
-`process-auditor` only edits framework files.
+`process-auditor` in a Learn run screens recorded anomalies, missed defects and Review-vs-Implement deltas, classifies each issue by cause, applies improvements and writes the `learn` record (`evaluates_records` listing every audited execution record ID) per the [self-evaluation instructions](self-evaluation.instructions.md), which it reads in full; the coordinator reads them only when it audits in `mode: self`.
+`process-auditor` only edits framework files; it never edits product source, Plans or Review reports.
 
 ### Reporting
 
-The run's final response has a "Self-improvement" section: the `record_id`, then for each applied improvement the issue, cause, file and section edited, old → new version, and a summary of the change; or a single sentence "no issue meets the improvement threshold".
-In `mode: self`, the `record_id` is the maintenance record that supersedes the self-evaluation record.
-An improvement pending the user for reason `safety` is described in the "Self-improvement" section, and the decision about it is one point of "Needs confirmation" per the [Self-evaluation when `mode: self`](self-evaluation.instructions.md#self-evaluation-when-mode-self) section.
-An improvement pending for reason `repository` is described in the "Self-improvement" section, and whether the user assigns it as a standalone task in the target repository is one point of "Needs confirmation" ([CONTEXT.md](../../CONTEXT.md#5-closing-block-needs-confirmation)).
+- **Plan, Implement, Review:** report the appended execution `record_id` (and a one-line note of any anomalies logged for `pirl-learn`, or none); do not open a "Self-improvement" section.
+- **Learn (`pirl-learn`):** the final response has a "Self-improvement" section stating the `record_id`, the audited scope, and for each applied improvement the issue, cause, file and section edited, old → new version, and a summary of the change; or a single sentence "no issue meets the improvement threshold".
+  In `mode: self`, the `record_id` is the maintenance record that supersedes the Learn audit record.
+  An improvement pending the user for reason `safety` is described in "Self-improvement", and the decision about it is one point of "Needs confirmation" per [Self-evaluation when `mode: self`](self-evaluation.instructions.md#self-evaluation-when-mode-self).
+  An improvement pending for reason `repository` is described in "Self-improvement", and whether the user assigns it as a standalone task in the target repository is one point of "Needs confirmation" ([CONTEXT.md](../../CONTEXT.md#5-closing-block-needs-confirmation)).
 
 ## Cleaning up temporary resources before handoff
 
-This rule applies to every Plan, Implement and Review layer, standalone tasks and framework maintenance.
+This rule applies to every Plan, Implement, Review and Learn layer, standalone tasks and framework maintenance.
 It does not change how work is routed.
 The role/agent that creates temporary resources must clean them up itself; the coordinator is responsible for checking the whole run, including work delegated to sub-agents.
 Do not push cleanup to a later layer or wait for the user to remind you.

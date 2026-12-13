@@ -6,7 +6,7 @@ What each field must hold, and what a repair run records, belongs to the [Record
 ## Location
 
 - One `## Implementation Record` section in the Plan file, below the four Plan sections, wherever the Plan file is stored.
-- `scripts/add_implementation_record.py` appends the [template](../assets/implementation-record-template.md) only when the Plan has no such section; an existing section is edited in place.
+- `scripts/add_implementation_record.py` appends the [template](../assets/implementation-record-template.md) on first run; on subsequent runs, `--new-run` appends one compact snapshot row of the prior run into `### Run history` (append-only, never edit or delete prior rows) and refreshes `updated_at` before updating the current top-level fields.
 
 ## Fields
 

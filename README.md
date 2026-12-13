@@ -19,9 +19,9 @@
 
 PIRL turns the AI coding agent you already use into a small, disciplined team, running entirely on instruction files:
 
-- 📝 **Plan → 🔨 Implement → 🔍 Review.** Work is settled into tasks with quality gates, implemented, then checked against those gates on the source.
+- 📝 **Plan → 🔨 Implement → 🔍 Review → 🧠 Learn.** Work is settled into tasks with quality gates, implemented, checked against those gates on the source, and audited at the end of a package.
 - 👥 **Specialist roles.** Each layer hands the work to roles such as `business-analyst` or `code-reviewer`: the coordinator performs most roles itself and loads each one only when its step needs it, while the roles that check output or conclusions of the same session run in a sub-agent, so no role verifies its own output.
-- 🧠 **Self-improving.** After every run, `process-auditor` fixes the framework's own instructions at the root cause.
+- 🧠 **Self-improving.** At the end of a package, `pirl-learn` (`process-auditor`) audits the structured execution records and fixes the framework's own instructions at the root cause.
 - 🔒 **Safe by default.** The agent never commits, pushes, deploys or touches secrets without your explicit request.
 
 PIRL calls no model and needs no API key: your host runs it with the model you already chose.
@@ -48,6 +48,7 @@ Then open your host at the repository root and ask in plain words:
 | Implement | "Implement Plan T01" |
 | Review | "Review the implementation of Plan T01" |
 | Fix per a Review | "Fix per report `<report path>`" |
+| Learn (audit package) | "Run Learn for plan set `<plan-set>`" |
 | Work outside a Plan | "Update the AGENTS.md of this repository" |
 | Change the framework | "Fix the cleanup rule in the router" |
 

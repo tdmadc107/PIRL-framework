@@ -4,7 +4,6 @@
 | --- | --- |
 | status | awaiting_confirmation / implemented / blocked / failed |
 | updated_at | {{updated_at}} |
-| volume | small / medium / large (<N> changed lines: <added> added + <deleted> deleted over changed_paths) |
 | changed_paths | <relative paths or []> |
 | execution_mode | <implementation roles performed by the coordinator, verification roles in one verification agent / verification also self-performed by the coordinator, with the reason the verification agent could not be created; each role that read beyond its assignment or consulted a reviewer outside the role team, and how> |
 | quality_gate_results | <QG-01=PASS, FAIL or BLOCKED per the verification role's conclusion; ...> |
@@ -20,6 +19,11 @@
 | Next allowed owner/layer | <owner/layer> |
 | Authorization condition | <input or decision for the next step> |
 | Next actions | 1. <concrete action and related paths> |
+
+### Run history
+
+| Run | Type | Updated at | Status | Changed paths | Source / Note |
+| --- | --- | --- | --- | --- | --- |
 
 ### REQ-01
 

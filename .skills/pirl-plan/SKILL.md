@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-plan
   kind: skill
   layer: plan
-  version: 1.4.1
+  version: 1.5.0
 ---
 
 # Plan
@@ -18,7 +18,7 @@ Where a step names a section, that section decides.
 ## When to use
 
 - The user's own words ask for a Plan, per the [conditions for opening a layer](../../AGENTS.md#choosing-a-layer).
-- Not for carrying out a Plan ([`pirl-implement`](../pirl-implement/SKILL.md)), checking an implementation ([`pirl-review`](../pirl-review/SKILL.md)), a question that only needs an explanation, a [standalone task](../../.agents/instructions/standalone-and-maintenance.instructions.md#standalone-tasks) or [framework maintenance](../../.agents/instructions/standalone-and-maintenance.instructions.md#framework-maintenance).
+- Not for carrying out a Plan ([`pirl-implement`](../pirl-implement/SKILL.md)), checking an implementation ([`pirl-review`](../pirl-review/SKILL.md)), auditing a completed package ([`pirl-learn`](../pirl-learn/SKILL.md)), a question that only needs an explanation, a [standalone task](../../.agents/instructions/standalone-and-maintenance.instructions.md#standalone-tasks) or [framework maintenance](../../.agents/instructions/standalone-and-maintenance.instructions.md#framework-maintenance).
 
 ## Resources
 
@@ -44,7 +44,7 @@ Run the commands from the Hub root.
    The coordinator performs each planning role itself, loading it per the [assignment principles](../../.agents/instructions/layered-task-execution.instructions.md#assignment-principles).
 4. **Investigate and settle decisions** ([contract](../../.agents/instructions/plan.instructions.md#investigating-and-settling-decisions)).
    Ask only about missing decisions that change the result and request the content only the user can supply, each in the form of [Asking for a decision or for content](../../CONTEXT.md#46-asking-for-a-decision-or-for-content); continue the independent parts.
-   Asking pauses the run: the next steps, self-evaluation included, follow the answers.
+   Asking pauses the run: the next steps, including appending the execution record, follow the answers.
    When no part has enough basis, write no Plan file: skip steps 5 to 7 and continue at step 8 with the `blocked` outcome of [Saving and handoff](../../.agents/instructions/plan.instructions.md#saving-and-handoff).
 5. **Split the work into tasks** ([contract](../../.agents/instructions/plan.instructions.md#splitting-tasks-for-separate-implementation-and-acceptance)), within the [scope of work](../../.agents/instructions/plan.instructions.md#scope-of-work-source-code-documentation-and-functional-tests) and with [separate implementation and verification roles](../../.agents/instructions/plan.instructions.md#separating-implementation-roles-from-verification-roles).
 6. **Write the task files** in the directory the user named, or by default under the Hub root ([format](references/plan-format.md#location-and-naming)).
@@ -63,7 +63,7 @@ Run the commands from the Hub root.
    python -B .agents/evals/validate_layer_artifact.py --kind plan --path <package directory>
    ```
 
-8. **Self-evaluate.** `process-auditor`, in a separate agent, evaluates the run, applies improvements and writes exactly one record, which `append` also checks ([Self-evaluation and improvement](../../.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)); Plan defects it finds are fixed in the Plan; after those fixes, the validator of step 7 runs again, and the record is appended only once the Plan is settled again and `process-auditor` has screened the fixes ([Issues, improvements and the record](../../.agents/instructions/layered-task-execution.instructions.md#issues-improvements-and-the-record)):
+8. **Write the execution record.** The coordinator appends exactly one `pirl-record/v4` execution record (`audit: null`, full `events`, `anomalies` and `metrics` per [`record-format.md`](../pirl-learn/references/record-format.md)), which `append` also checks ([Self-evaluation and improvement](../../.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)); do not spawn `process-auditor` during Plan:
 
    ```powershell
    python -B .agents/evals/layer_record.py append --input <JSON file>

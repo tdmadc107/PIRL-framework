@@ -77,7 +77,8 @@ PLACEHOLDER = re.compile(r"(?i)\$\{|\{\{|<[^>]*>|%s|process\.env|os\.environ|get
 
 
 def git(repo: Path, *args: str, check: bool = True) -> str | None:
-    result = subprocess.run(["git", "-C", str(repo), "-c", "core.quotepath=off", *args],
+    git_cmd = shutil.which("git") or "git"
+    result = subprocess.run([git_cmd, "-C", str(repo), "-c", "core.quotepath=off", *args],
                             capture_output=True, text=True, encoding="utf-8", errors="replace")
     if result.returncode != 0:
         if check:

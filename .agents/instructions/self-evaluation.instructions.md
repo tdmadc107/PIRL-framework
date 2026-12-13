@@ -1,18 +1,18 @@
 ---
 name: "Self-evaluation Instructions"
-description: "How process-auditor screens every conclusion of a layer run, classifies its issues, applies improvements and writes the run's record. Read in full by process-auditor; read by the coordinator only when it self-evaluates in mode: self."
+description: "How process-auditor audits package execution records in the Learn layer, classifies issues, applies framework kaizen improvements and writes records. Read in full by process-auditor during pirl-learn; read by the coordinator only in mode: self."
 applyTo: ".agents/instructions/**/*,.skills/**/*,.agents/roles/process-auditor.role.md"
 metadata:
   id: ".agents/instructions/self-evaluation"
   kind: "instruction"
-  version: "1.4.2"
+  version: "1.5.0"
   status: "active"
 ---
 
 # Self-evaluation Instructions
 
-This file holds the procedure of the [router's Self-evaluation and improvement section](layered-task-execution.instructions.md#self-evaluation-and-improvement), which owns when a Plan, Implement or Review run self-evaluates, who evaluates and how the result is reported.
-`process-auditor` reads this whole file in every layer run; the coordinator reads it only when it self-evaluates in `mode: self`.
+This file holds the audit, root-cause and kaizen procedure used by `process-auditor` in the independent **Learn** layer ([`pirl-learn`](../../.skills/pirl-learn/SKILL.md), [Learn contract](learn.instructions.md)) and referenced by the [router's Self-evaluation and improvement section](layered-task-execution.instructions.md#self-evaluation-and-improvement).
+`process-auditor` reads this whole file in every Learn run; the coordinator reads it only when it runs Learn in `mode: self`.
 Standalone tasks and framework maintenance do not apply it.
 
 ## Screening every conclusion
@@ -20,11 +20,10 @@ Standalone tasks and framework maintenance do not apply it.
 `process-auditor` finds the suspicions itself, so the self-evaluation does not depend on what the coordinator suspects.
 It works in two levels and keeps the state of each conclusion and each suspicion in its notes file ([working rules](layered-task-execution.instructions.md#working-rules)), so nothing is screened or settled twice.
 
-1. **Screening, for every conclusion and decision of the run:** each QG conclusion; each FIND, RISK and BLOCK; each conclusion a role returned from a separate agent; each decision of a planning role that the Plan records; the coordinator's decisions (choosing the team, assigning the parts, merging the results); at Review, also each conclusion of the reviewed Implement run's verification roles that the [Evaluations](review.instructions.md#evaluations-assessing-implement-roles) assess.
-   For each one, read the conclusion, its evidence and the ranges it cites, the ranges of one file in one call and each range once; for a UI QG, the measurement ranges that `layout_verification` indexes, and a screenshot only when the point checked shows only in the image.
-   Check it against the completion condition of its role's row in the layer contract and against the rules that govern it.
-   For example, for a QG conclusion: the cited ranges hold what the evidence states; the traced path has every link its row requires (entrypoint, callers, guards, writers/readers, final state); the counterexample is present and can occur within the QG's scope; every clause of the `Required logic` is addressed; no test, build or run result serves as evidence; the conclusion agrees with the other outputs of the run.
-   A point that fails one of these checks is a suspicion; a conclusion that passes them all is screened and is not opened again.
+1. **Exception-first screening across the package's execution records:** start from the digest returned by `collect_package_records.py` (`events`, `anomalies`, `metrics`, `roles`, `outcome`, `changed_since`).
+   Focus first on every recorded anomaly, repair loop, `FAIL`/`BLOCKED` outcome, Review-vs-Implement discrepancy (`FIND`, `CODE`, `repair` `SEC`, failed `EVAL`), `plan_amendments`, and cross-task friction pattern.
+   Open a Plan file (`### Run history`), Review report or cited source range only where a record flags a suspicion or discrepancy — never re-trace clean passes or read raw transcripts.
+   For each flagged conclusion, check its cited ranges against the completion condition of its role's row in the layer contract and the rules at that run's `framework_ref` (skipping rules already fixed in `changed_since`).
 2. **Settling a suspicion:** read beyond the cited ranges only the range that bears on that suspicion, once, and search only for a symbol or value the suspicion names, within the paths the working rules allow; conclude it as a wrong decision or refute it, and do not examine it again in the run.
    The suspicions the coordinator names in the assignment are settled the same way.
 
@@ -99,36 +98,39 @@ That directory is ignored by Git because records describe the user's projects: t
 
 | Field | Content |
 | --- | --- |
-| `layer` | `plan`, `implement` or `review` |
+| `layer` | `plan`, `implement`, `review` or `learn` |
 | `framework_ref` | The value `start` returned at the start of the run, with `manifest`, the ID of the version manifest `start` stored in `.agents/evals/records/manifests/` |
 | `task` | `plan_set`, `task_ids`; Review adds `report_file` |
 | `target_repo` | As in the Plan |
-| `outcome` | `status` (Plan: `ready`, `draft`, `blocked`; Implement: the Implementation Record status; Review: `completed`, `blocked`) and `summary`; Review adds `verdict` and `coding_checklist` (`PASS`, `FAIL` or `N/A`), each copied from the report's frontmatter, so the record shows a report whose `verdict` is `PASS` while CODE items still wait for a repair run |
+| `outcome` | `status` (Plan: `ready`, `draft`, `blocked`; Implement: Implementation Record status; Review: `completed`, `blocked`; Learn: `clean`, `improved`, `pending_user`, `blocked`) and `summary`; Review adds `verdict` and `coding_checklist` (`PASS`, `FAIL` or `N/A`) |
 | `roles` | Each participating role: `role`, `mode`, `assignment`, `result` (`PASS`, `FAIL`, `BLOCKED`) |
-| `audit` | `role: process-auditor`, `mode`, `result` (`clean` or `issues`) |
+| `audit` | `null` on Plan/Implement/Review execution records; `{ role: "process-auditor", mode, result }` (`clean` or `issues`) on Learn records |
+| `events` | Chronological normal/command/decision/retry/blocker events (required non-empty when `audit: null`) |
+| `anomalies` | Friction, retries, fallbacks, missed defects, prompt/tool issues (`[]` when none; required when `audit: null`) |
+| `metrics` | Optional exact counts (e.g. `repairs`, `agents_spawned`, `qg_pass`, `finds`, `code_items`, `sec_items`) |
 | `issues` | Each issue: `id` (`ISSUE-NN`), `issue_key`, `role`, `record` (null; or the record in `evaluates` when the issue belongs to the re-evaluated run), `cause`, `decision`, `rule`, `evidence`, `prior_fix` (`<record_id>#FIX-NN`, only for `ineffective_fix`) |
 | `fixes` | Each improvement: `id` (`FIX-NN`), the `issues` it addresses, `status` (`applied` or `pending_user`), `reason` when pending (`mode_self`, `safety` or `repository`), `files` (`path`, `section`), `summary`, `checks` (check commands that were run, required when `applied`) |
-| `evaluates` | Review: the record of the reviewed Implement run; other layers write null |
+| `evaluates` | Review: the record of the reviewed Implement run (or `null`); other layers write `null` |
+| `evaluates_records` | Learn: list of every execution `record_id` audited in this run (required on Learn unless `supersedes` is set) |
 | `supersedes` | The record being corrected, or null |
 
-A complete record for a Plan run, as the input of `append`.
-Values in `<...>` are placeholders; `framework_ref` is the object `start` returned, copied as is.
-A run with no issues writes `issues: []`, `fixes: []` and `audit.result: "clean"`; a Review record also has `task.report_file`, `outcome.verdict` and `outcome.coding_checklist`.
+See [`record-format.md`](../../.skills/pirl-learn/references/record-format.md) and [`learn-record-template.json`](../../.skills/pirl-learn/assets/learn-record-template.json) for full `pirl-record/v4` examples (both deferred-audit execution records and Learn audit records). Example of a Learn record input to `append`:
 
 ```json
 {
-  "layer": "plan",
+  "layer": "learn",
   "framework_ref": {"commit": "<commit>", "files": {"<path>": "<hash>"}, "manifest": "<manifest ID>"},
-  "task": {"plan_set": "<plan-set>", "task_ids": ["T01"]},
+  "task": {"plan_set": "<plan-set>", "task_ids": ["T01", "T02"]},
   "target_repo": "<as in the Plan>",
-  "outcome": {"status": "ready", "summary": "<summary>"},
-  "roles": [{"role": "code-analyst", "mode": "agent", "assignment": "<assignment>", "result": "PASS"}],
+  "outcome": {"status": "improved", "summary": "<summary>"},
+  "roles": [{"role": "process-auditor", "mode": "agent", "assignment": "Audit package records", "result": "PASS"}],
   "audit": {"role": "process-auditor", "mode": "agent", "result": "issues"},
-  "issues": [{"id": "ISSUE-01", "issue_key": "<kebab-case-key>", "role": "coordinator", "record": null,
+  "issues": [{"id": "ISSUE-01", "issue_key": "<kebab-case-key>", "role": "coordinator", "record": "<execution-record-id>",
               "cause": "instruction", "decision": "<wrong decision>", "rule": "<file#section>", "evidence": "<evidence>"}],
   "fixes": [{"id": "FIX-01", "issues": ["ISSUE-01"], "status": "applied",
              "files": [{"path": "<framework file>", "section": "<section>"}], "summary": "<change>", "checks": ["<command>"]}],
   "evaluates": null,
+  "evaluates_records": ["<execution-record-id>"],
   "supersedes": null
 }
 ```

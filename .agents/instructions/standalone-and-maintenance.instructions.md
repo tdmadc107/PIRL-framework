@@ -5,7 +5,7 @@ applyTo: ".agents/**/*,.skills/**/*,AGENTS.md,CONTEXT.md"
 metadata:
   id: ".agents/instructions/standalone-and-maintenance"
   kind: "instruction"
-  version: "1.4.0"
+  version: "1.5.0"
   status: "active"
 ---
 
@@ -15,9 +15,9 @@ Read this file only in these cases:
 
 - a standalone task: the [Standalone tasks](#standalone-tasks) and [Light review](#light-review) sections;
 - framework maintenance the user assigns: the whole file;
-- inside a Plan, Implement or Review run, only when a framework improvement is applied (`process-auditor`, or the coordinator in `mode: self`), per the [Thorough improvement](self-evaluation.instructions.md#thorough-improvement) section of the self-evaluation instructions.
+- inside a Learn run (`pirl-learn`), when `process-auditor` (or the coordinator in `mode: self`) applies a framework improvement per the [Thorough improvement](self-evaluation.instructions.md#thorough-improvement) section of the self-evaluation instructions.
 
-Plan, Implement and Review runs do not read it otherwise; a question that only needs an explanation reads it only when the question is about the framework's structure or maintenance.
+Plan, Implement and Review runs do not read it; a question that only needs an explanation reads it only when the question is about the framework's structure or maintenance.
 
 ## Standalone tasks
 
@@ -34,7 +34,7 @@ No Review is scheduled, so the person doing the work closes the loop within the 
 3. Run the [light review](#light-review); it is self-verification too.
 4. Report separately the delivery result, how it was verified and what remains unknown.
    Do not create a Plan or report unless the user asks.
-   Standalone tasks write no self-evaluation record; only the three layers write one, per the [Self-evaluation and improvement section](layered-task-execution.instructions.md#self-evaluation-and-improvement).
+   Standalone tasks write no execution or Learn record; only the four layers write records, per the [Self-evaluation and improvement section](layered-task-execution.instructions.md#self-evaluation-and-improvement).
 5. Clean up temporary resources per the [cleanup section](layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff).
 
 If the user later asks for a Review, the Review evaluates as usual; self-verification does not replace the Review's conclusions.
@@ -108,6 +108,7 @@ bin/
     plan.instructions.md                     Plan layer contract
     implement.instructions.md                Implement layer contract
     review.instructions.md                   Review layer contract
+    learn.instructions.md                    Learn layer contract (package-level audit and kaizen via process-auditor)
     layout-verification.instructions.md      layout verification with mocks, read when a diff changes the UI
     coding-checklist.instructions.md         coding checklist of the Implement roles, read when a diff changes code
     security-review.instructions.md          Security Gate of a Review round: trigger, local scan, security roles, boundary of the repository, SEC items
@@ -123,6 +124,7 @@ bin/
   pirl-plan/      Plan skill: SKILL.md, assets/, references/, scripts/
   pirl-implement/ Implement skill: same layout
   pirl-review/    Review skill: same layout; its scripts/ also holds security_scan.py, the local scan of the Security Gate
+  pirl-learn/     Learn skill: same layout; its scripts/ holds collect_package_records.py
   pirl-standalone/ standalone task skill: SKILL.md only
   pirl-maintain/  framework maintenance skill: SKILL.md only
 .github/
@@ -164,7 +166,7 @@ Each rule lives in exactly one owner; other files point to it instead of copying
 Each layer assigns work to AI Agents by role, matching the expertise the work needs.
 This table is the only catalog of role IDs.
 A role's expertise lives in `.agents/roles/<ID>.role.md`; its concrete responsibilities at each layer (what it is assigned, its inputs, when it is done) live in the role table of the corresponding layer file.
-The `Used in` column says where a role can be selected: `plan`, `implement`, `verify` (QG verification at Implement), `review`, or `audit` (self-evaluation at the end of each layer).
+The `Used in` column says where a role can be selected: `plan`, `implement`, `verify` (QG verification at Implement), `review`, or `audit` (package-level process audit and kaizen in the Learn layer).
 
 | ID | Expertise | Used in |
 | --- | --- | --- |
@@ -178,7 +180,7 @@ The `Used in` column says where a role can be selected: `plan`, `implement`, `ve
 | `code-reviewer` | Challenging the diff: bugs, regressions, permissions and security, data/state consistency, guards/validators/error handling | verify, review |
 | `security-scanner` | Finding the vulnerabilities a change creates or exposes: the repository's security mechanisms, departures from them, untrusted data flow | review |
 | `security-verifier` | Judging security candidates: reachability, exploitability, confidence score, false positives | review |
-| `process-auditor` | Self-evaluating a layer run, finding root causes, improving the framework, writing records | audit |
+| `process-auditor` | Auditing package execution records in the Learn layer, finding root causes, improving the framework, writing Learn records | audit |
 
 ### Constraints that keep roles separate from skills
 

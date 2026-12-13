@@ -1,10 +1,10 @@
 ---
 name: pirl-maintain
-description: Runs framework maintenance of the PIRL framework. Edits the framework's own files (AGENTS.md, CONTEXT.md, instructions, roles, skills or framework tools) within the scope the user assigns, finds the file that owns each rule, writes rules in their general form, runs the framework checks and closes with a light review. Use only when the user's own words ask to change the framework itself outside a Plan, Implement or Review run. Do not use for work on a product repository, a standalone task, a question that only needs an explanation, or the improvements that process-auditor applies inside a layer run.
+description: Runs framework maintenance of the PIRL framework. Edits the framework's own files (AGENTS.md, CONTEXT.md, instructions, roles, skills or framework tools) within the scope the user assigns, finds the file that owns each rule, writes rules in their general form, runs the framework checks and closes with a light review. Use only when the user's own words ask to change the framework itself outside a Learn audit. Do not use for work on a product repository, a standalone task, a question that only needs an explanation, or package-level kaizen run through pirl-learn.
 metadata:
   id: .skills/pirl-maintain
   kind: skill
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Framework maintenance
@@ -14,12 +14,12 @@ The [Framework maintenance](../../.agents/instructions/standalone-and-maintenanc
 This skill owns only the order of the steps.
 Where a step names a section, that section decides.
 No layer opens: no Plan, report or self-evaluation record is written.
-The improvements that `process-auditor` applies inside a layer run follow the [self-evaluation instructions](../../.agents/instructions/self-evaluation.instructions.md#thorough-improvement), not this skill.
+The improvements that `process-auditor` applies during a Learn run follow [`pirl-learn`](../pirl-learn/SKILL.md) and the [self-evaluation instructions](../../.agents/instructions/self-evaluation.instructions.md#thorough-improvement), not this skill.
 
 ## When to use
 
 - The user's own words ask to change the framework itself: `AGENTS.md`, `CONTEXT.md`, instructions, roles, skills or framework tools ([Choosing a layer](../../AGENTS.md#choosing-a-layer)).
-- Not for work on a product repository ([`pirl-standalone`](../pirl-standalone/SKILL.md) or a layer), a question that only needs an explanation, or a layer run ([`pirl-plan`](../pirl-plan/SKILL.md), [`pirl-implement`](../pirl-implement/SKILL.md), [`pirl-review`](../pirl-review/SKILL.md)).
+- Not for work on a product repository ([`pirl-standalone`](../pirl-standalone/SKILL.md) or a layer), a question that only needs an explanation, or a layer run ([`pirl-plan`](../pirl-plan/SKILL.md), [`pirl-implement`](../pirl-implement/SKILL.md), [`pirl-review`](../pirl-review/SKILL.md), [`pirl-learn`](../pirl-learn/SKILL.md)).
 
 ## Procedure
 

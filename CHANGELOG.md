@@ -3,6 +3,32 @@
 Every notable change to PIRL is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-14
+
+### Added
+
+- Independent fourth layer **Learn** (`pirl-learn` skill, `.agents/instructions/learn.instructions.md`, `assets/learn-record-template.json`, `references/record-format.md`) so `process-auditor` runs once at the end of a package instead of after every Plan, Implement and Review run.
+  `.skills/pirl-learn/scripts/collect_package_records.py` gathers a package's JSONL records in chronological order into a single compact digest (`events`, flattened `anomalies`, `summary_by_layer`, `unaudited_record_ids`, `prior_learn_record_ids` and `changed_since` diffs) so `process-auditor` can kaizen the framework without reading raw session transcripts.
+- `pirl-record/v4` schema in `.agents/evals/layer_record.py` (backward-compatible with `v1`–`v3`): adds the `learn` layer (`usage: audit`, outcomes `clean`, `improved`, `pending_user`, `blocked`), supports `audit: null` execution records for Plan, Implement and Review with required structured `events`, `anomalies` and optional `metrics`, and adds `evaluates_records` on Learn records for batch attribution.
+- `.skills/pirl-review/scripts/pr_diff.py` to fetch diff metadata, exact `volume` and unified diff directly from a Pull Request via `gh` CLI (with local `git diff` fallback), replacing manual `volume` reporting in Implement.
+- `.skills/pirl-implement/scripts/build_verify_brief.py` to extract REQs, `Required logic`, QGs, verification role contracts, confirmed `plan_amendments`, layout capture files and the router's `Working rules` verbatim into a non-leading `verify-brief.md` file, so the coordinator sends only a minimal pointer to the verification agent.
+- `.skills/pirl-implement/scripts/capture_layout.mjs`, a generic spec-driven Playwright layout runner (`capture-spec.json`) that isolates each `language × state × viewport` capture in a fresh `BrowserContext` and fails fast on `0×0` measured boxes (retaining `playwright-mcp` fallback for unsupported interactions).
+- Unit test suites for the new scripts: `test_pr_diff.py`, `test_build_verify_brief.py`, `test_capture_layout.py`, `test_add_implementation_record.py` and `test_collect_package_records.py`, plus expanded `pirl-record/v4` tests in `test_layer_record.py`.
+
+### Changed
+
+- Plan, Implement and Review no longer spawn `process-auditor` or edit framework files during execution; each run appends a structured `pirl-record/v4` execution record (`audit: null`) and defers root-cause framework kaizen to `pirl-learn`. At Review, `code-reviewer` writes factual `Evaluations` directly and logs missed defects into `anomalies`.
+- External host advisor tools outside the role catalog are strictly banned for all subagents across every layer (enforced in `AGENTS.md`, the router, `implement.instructions.md` and verbatim inside `verify-brief.md`), and capped for the Implement coordinator at most once per task (default `0`) only on a genuine technical blocker — never routinely after orientation or before concluding.
+- `.skills/pirl-implement/scripts/add_implementation_record.py` now supports `--new-run --run-type <implement|layout|repair>` to archive prior runs into an append-only `### Run history` table and refresh `updated_at` instead of overwriting earlier run details.
+- Implement no longer computes or records `volume`; Review obtains diff and `volume` via `pr_diff.py`. Supplemental layout captures with no code change resume the existing verification agent rather than opening a new one.
+- Per-agent scratch notes are isolated into subdirectories under `.tmp/notes/<layer>-<YYYYMMDD-HHmmss>/<agent-slug>/notes.md` (with `verify-brief.md` inside `verify-<task>/`) to prevent cross-agent note reads.
+- `README.md` updated to document the four-layer flow (`Plan → Implement → Review → Learn`) and `pirl-learn` in Quick Start.
+
+### Fixed
+
+- `.agents/evals/tests/test_security_scan.py` and `.skills/pirl-review/scripts/security_scan.py`: replaced unconditional `Path.symlink_to` in `setUp()` with a cross-platform `_expose_git()` helper (`git.cmd` shim on Windows, POSIX symlink with shell-wrapper fallback on `OSError`) and `shutil.which("git")`, fixing 14 `WinError 1314` test errors on Windows without symlink privileges.
+- `.agents/evals/tests/test_skills.py`: `test_relative_links_and_anchors_resolve` now skips `README.md` links to `.github/` when running inside an npm-installed Hub that does not ship `.github/`, eliminating the false failure on `.github/workflows/publish.yml`.
+
 ## [1.4.0] - 2026-12-11
 
 ### Added
@@ -218,6 +244,7 @@ First release on npm.
 - Line endings are compared as LF, so a CRLF checkout on Windows is not reported as a change.
 - The README is a short landing page; the details live in `AGENTS.md`, the router and the skills.
 
+[1.5.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.5.0
 [1.4.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.4.0
 [1.3.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.3.0
 [1.2.2]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.2.2

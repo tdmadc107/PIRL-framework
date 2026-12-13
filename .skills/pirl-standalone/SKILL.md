@@ -4,7 +4,7 @@ description: Runs a standalone task of the PIRL framework. Carries out work the 
 metadata:
   id: .skills/pirl-standalone
   kind: skill
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Standalone task
@@ -18,7 +18,7 @@ No layer opens: no Plan, report or self-evaluation record is written.
 ## When to use
 
 - The user assigns work directly, outside the Plan → Implement → Review chain, and the work leaves durable output ([Choosing a layer](../../AGENTS.md#choosing-a-layer)).
-- Not for a question that only needs an explanation and creates no durable output, which is answered directly; not for writing a Plan ([`pirl-plan`](../pirl-plan/SKILL.md)), carrying out a Plan task, even with a single role ([`pirl-implement`](../pirl-implement/SKILL.md)), checking an implementation ([`pirl-review`](../pirl-review/SKILL.md)) or editing the framework itself ([`pirl-maintain`](../pirl-maintain/SKILL.md)).
+- Not for a question that only needs an explanation and creates no durable output, which is answered directly; not for writing a Plan ([`pirl-plan`](../pirl-plan/SKILL.md)), carrying out a Plan task, even with a single role ([`pirl-implement`](../pirl-implement/SKILL.md)), checking an implementation ([`pirl-review`](../pirl-review/SKILL.md)), auditing a completed package ([`pirl-learn`](../pirl-learn/SKILL.md)) or editing the framework itself ([`pirl-maintain`](../pirl-maintain/SKILL.md)).
 
 ## Procedure
 

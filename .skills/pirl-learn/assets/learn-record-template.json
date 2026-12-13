@@ -1,0 +1,51 @@
+{
+  "layer": "learn",
+  "framework_ref": {
+    "commit": "<commit from layer_record.py start>",
+    "files": {},
+    "manifest": "<12-hex manifest ID from layer_record.py start>"
+  },
+  "task": {
+    "plan_set": "<plan-set or null for cross-package>",
+    "task_ids": ["T01"]
+  },
+  "target_repo": "<target_repo from Plan or '.'>",
+  "outcome": {
+    "status": "clean",
+    "summary": "<one-paragraph synthesis of audited runs, anomalies screened and kaizen outcome>"
+  },
+  "roles": [
+    {
+      "role": "process-auditor",
+      "mode": "agent",
+      "assignment": "Audit package records and apply framework improvements above the improvement threshold",
+      "result": "PASS"
+    }
+  ],
+  "audit": {
+    "role": "process-auditor",
+    "mode": "agent",
+    "result": "clean"
+  },
+  "events": [
+    {
+      "step": "collect-records",
+      "kind": "command",
+      "actor": "coordinator",
+      "detail": "collect_package_records.py gathered package execution records",
+      "result": "PASS"
+    }
+  ],
+  "anomalies": [],
+  "metrics": {
+    "audited_records": 1,
+    "anomalies_screened": 0,
+    "issues_found": 0,
+    "fixes_applied": 0
+  },
+  "issues": [],
+  "fixes": [],
+  "evaluates": null,
+  "evaluates_records": ["<record_id-1>"],
+  "supersedes": null
+}

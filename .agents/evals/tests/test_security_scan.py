@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -16,6 +17,21 @@ GIT = shutil.which("git")
 FAKE_KEY = "sk-ant-api03-" + "Ab3" * 12
 
 
+def _expose_git(bin_dir: Path, git_path: str) -> Path:
+    """Expose git inside an isolated bin directory without requiring Windows symlink privileges."""
+    if os.name == "nt":
+        shim = bin_dir / "git.cmd"
+        shim.write_text(f'@"{git_path}" %*\r\n', encoding="utf-8")
+        return shim
+    target = bin_dir / "git"
+    try:
+        target.symlink_to(git_path)
+    except OSError:
+        target.write_text(f"#!/bin/sh\nexec {shlex.quote(git_path)} \"$@\"\n", encoding="utf-8")
+        target.chmod(0o755)
+    return target
+
+
 @unittest.skipUnless(GIT, "git is required")
 class SecurityScanTests(unittest.TestCase):
     def setUp(self):
@@ -27,7 +43,7 @@ class SecurityScanTests(unittest.TestCase):
         # A PATH that holds only git, so no audit tool of the machine changes the result.
         self.bin = self.base / "bin"
         self.bin.mkdir()
-        (self.bin / "git").symlink_to(GIT)
+        _expose_git(self.bin, GIT)
         self.git("init", "-q")
         self.write(".gitignore", "node_modules/\n")
         self.write("site.css", "body { color: black; }\n")
