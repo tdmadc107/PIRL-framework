@@ -5,7 +5,7 @@ applyTo: ".agents/**/*,.skills/**/*,AGENTS.md,CONTEXT.md"
 metadata:
   id: ".agents/instructions/standalone-and-maintenance"
   kind: "instruction"
-  version: "1.2.6"
+  version: "1.5.0"
   status: "active"
 ---
 
@@ -13,11 +13,11 @@ metadata:
 
 Read this file only in these cases:
 
-- a standalone task: the [Standalone tasks](#standalone-tasks) section;
+- a standalone task: the [Standalone tasks](#standalone-tasks) and [Light review](#light-review) sections;
 - framework maintenance the user assigns: the whole file;
-- inside a Plan, Implement or Review run, only when a framework improvement is applied (`process-auditor`, or the coordinator in `mode: self`), per the [Thorough improvement](self-evaluation.instructions.md#thorough-improvement) section of the self-evaluation instructions.
+- inside a Learn run (`pirl-learn`), when `process-auditor` (or the coordinator in `mode: self`) applies a framework improvement per the [Thorough improvement](self-evaluation.instructions.md#thorough-improvement) section of the self-evaluation instructions.
 
-Plan, Implement and Review runs do not read it otherwise; a question that only needs an explanation reads it only when the question is about the framework's structure or maintenance.
+Plan, Implement and Review runs do not read it; a question that only needs an explanation reads it only when the question is about the framework's structure or maintenance.
 
 ## Standalone tasks
 
@@ -29,12 +29,13 @@ A question that only needs an explanation and creates no durable output is answe
 No Review is scheduled, so the person doing the work closes the loop within the session:
 
 1. Complete the delivery within exactly the scope the user assigned, under the core rules.
-2. Self-verify: check the output against the request and the authoritative sources, and pick a counterexample that could refute the most important claim; fix wrong output before reporting.
+2. Self-verify: check the output against the authoritative sources, and pick a counterexample that could refute the most important claim; fix wrong output before reporting.
    Record it as self-verification, not an independent review.
-3. Report separately the delivery result, how it was verified and what remains unknown.
+3. Run the [light review](#light-review); it is self-verification too.
+4. Report separately the delivery result, how it was verified and what remains unknown.
    Do not create a Plan or report unless the user asks.
-   Standalone tasks write no self-evaluation record; only the three layers write one, per the [Self-evaluation and improvement section](layered-task-execution.instructions.md#self-evaluation-and-improvement).
-4. Clean up temporary resources per the [cleanup section](layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff).
+   Standalone tasks write no execution or Learn record; only the four layers write records, per the [Self-evaluation and improvement section](layered-task-execution.instructions.md#self-evaluation-and-improvement).
+5. Clean up temporary resources per the [cleanup section](layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff).
 
 If the user later asks for a Review, the Review evaluates as usual; self-verification does not replace the Review's conclusions.
 
@@ -49,6 +50,24 @@ Applies to standalone tasks and to work done directly without a layer; the three
   A case skipped because of the platform only proves that case does not run in this environment; it does not prove the product needs another platform.
   Infer environment requirements from the user's task and the repository's actually supported behavior.
 - Report each verification with the command, its purpose, the working directory, pass/fail/blocker, a summary of the key output and the remaining risk.
+
+## Light review
+
+The light review closes every standalone task and every framework maintenance task the user assigns, once the work is verified and before temporary resources are cleaned up.
+The framework improvements that `process-auditor` applies inside a layer run follow the [self-evaluation instructions](self-evaluation.instructions.md#thorough-improvement) instead.
+The Agent that did the work reads the whole diff of the run, each changed file in its final state, and answers two questions:
+
+1. **Does the work meet the request exactly?**
+   List each thing the user's words ask for, and name for each the change that delivers it (file and section, or `path:start-end`), or state that it is not done and why.
+   Every change in the diff serves one of those items, or a consistency update that one of them makes necessary; any other change is outside the request and is undone.
+2. **Are the changes clean and the smallest complete fit?**
+   Each change is the smallest one that fully delivers its item, and it follows the existing patterns and the conventions of the files and the repository it touches.
+   The diff holds no duplicated rule or code (a rule lives in its one owner and other files point to it), no dead or leftover content (unused code, debug output, unfilled placeholders, comments about the change itself), no name that differs from the one the sources use, and no reference left wrong by the change, in the changed files or in the files that point to them.
+   A framework file also keeps the general form and line layout of [Framework maintenance](#framework-maintenance) and carries a bumped `version` when it has one.
+
+An issue found is fixed before the report; the fixed part is reviewed again and the checks that cover it run again.
+An issue that cannot be fixed within the assigned scope is reported as open.
+The report answers both questions with their evidence.
 
 ## Framework maintenance
 
@@ -69,9 +88,10 @@ Improvements that `process-auditor` applies during a layer run under the [Self-e
 - Write the prose of the framework's Markdown files, in paragraphs and list items, without hard wraps: a line ends only where a sentence ends with `.`, `?` or `!` followed by a space, and every such ending starts a new line, however long the line is; a `;` or `:` does not end the line, except a `:` that ends a paragraph or list item before a list or another block such as a table or code block.
   An ending inside a code span, a link, parentheses, a `<…>` placeholder or bold text does not end the line.
   Frontmatter, headings, tables and code blocks keep their own form.
-  The output templates in the skills' `assets/` are not broken inside a sentence, but their lines are not split further either, because the Plans, Implementation Records and reports made from them are read line by line (for example a `Label: value` line).
+  The output templates in the skills' `assets/` are not broken inside a sentence, but their lines are not split further either, because the Plans, Implementation Records and reports made from them are read line by line (for example one table row per field).
 - After editing, run the matching commands in the [Framework checks](#framework-checks) section below.
   The checks only confirm structure; they do not prove the quality of the wording.
+- Then close the task with the [light review](#light-review).
 
 ### Framework structure
 
@@ -88,28 +108,33 @@ bin/
     plan.instructions.md                     Plan layer contract
     implement.instructions.md                Implement layer contract
     review.instructions.md                   Review layer contract
+    learn.instructions.md                    Learn layer contract (package-level audit and kaizen via process-auditor)
     layout-verification.instructions.md      layout verification with mocks, read when a diff changes the UI
     coding-checklist.instructions.md         coding checklist of the Implement roles, read when a diff changes code
+    security-review.instructions.md          Security Gate of a Review round: trigger, local scan, security roles, boundary of the repository, SEC items
     self-evaluation.instructions.md          issue causes, improvements and the record of a layer run, read by process-auditor
     standalone-and-maintenance.instructions.md   standalone tasks, framework maintenance, structure, role catalog
   roles/          expertise of each role: <role-id>.role.md
   evals/
     validate_layer_artifact.py   Plan/Review validator
     layer_record.py              self-evaluation record tool: version manifests, records, rules changed since a run
-    tests/                       tests of the tools, the role catalog and the skills
+    tests/                       tests of the tools, the role catalog, the skills and the Security Gate scan
     records/                     self-evaluation records: <layer>/<YYYY-MM-DD>.jsonl, and version manifests: manifests/<id>.json (local, ignored by Git)
 .skills/
   pirl-plan/      Plan skill: SKILL.md, assets/, references/, scripts/
   pirl-implement/ Implement skill: same layout
-  pirl-review/    Review skill: same layout
+  pirl-review/    Review skill: same layout; its scripts/ also holds security_scan.py, the local scan of the Security Gate
+  pirl-learn/     Learn skill: same layout; its scripts/ holds collect_package_records.py
   pirl-standalone/ standalone task skill: SKILL.md only
   pirl-maintain/  framework maintenance skill: SKILL.md only
+.github/
+  workflows/publish.yml           publishes the npm package when main carries a version npm does not have yet, then tags it and creates its GitHub release (source repository only, not published)
 landing/          landing page and the files its site serves: index.html, 404.html, og.png, the install and layers videos with their posters, the support QR code image, icons, site.webmanifest, robots.txt, sitemap.xml (source repository only, not published)
 .tmp/             temporary output, ignored by Git (layout snapshots, the notes of a layer run's agents, tool logs, an update waiting for its conflicts to be resolved)
 <plan-set>/       Plan package and its Review reports, created at the Hub root unless the user names another directory (ignored by Git)
 ```
 
-Installed into a workspace, the Hub is the `.pirl/` folder with the tree above, minus `package.json` and `landing/` and plus `manifest.json`; the adapter files sit in the workspace, where each host looks for them:
+Installed into a workspace, the Hub is the `.pirl/` folder with the tree above, minus `package.json`, `.github/` and `landing/` and plus `manifest.json`; the adapter files sit in the workspace, where each host looks for them:
 
 ```text
 <workspace>/
@@ -123,10 +148,11 @@ Installed into a workspace, the Hub is the `.pirl/` folder with the tree above, 
 | `CONTEXT.md` | How answers, summaries, reports, proposals and syntheses sent to the user are presented |
 | Router | Boundaries between kinds of work, assignment principles, the working rules every agent follows, shared contracts (verification by reasoning, functional tests, shared snapshots and older records, when a run self-evaluates and how it reports, cleanup) |
 | Self-evaluation instructions | How every conclusion of a run is screened, how issues are classified by cause, how improvements are applied, the record and its fields |
-| Standalone and maintenance instructions | Standalone tasks, framework maintenance and its check commands, this structure, the role catalog, the constraints that keep roles separate from skills |
+| Standalone and maintenance instructions | Standalone tasks, framework maintenance and its check commands, the light review that closes both, this structure, the role catalog, the constraints that keep roles separate from skills |
 | Layer instruction | Each role's responsibilities at the layer, the decisions the layer settles, the content its output must hold and its exit conditions; the Implement contract also holds when layout verification with mocks applies, and who applies and who checks the coding checklist |
 | Layout verification instructions | How layout is captured and checked with mocks, and how Review reads the result |
 | Coding checklist instructions | The items that the code an Implement run creates or changes must hold, and how the conventions of the target repository are read |
+| Security Gate instructions | The four stages of the Security Gate at Review (trigger, local scan, analysis by the security roles, boundary of the repository), the SEC items and `security_verdict` |
 | Skill | How one layer run, standalone task or framework maintenance task is carried out: when the skill applies, the ordered procedure linking each step to the section that owns it; for a layer also the output format and template and helper scripts |
 | Role file | Shared expertise of one role, identical in every layer |
 | Evals | Checking handoff artifacts, writing and checking records, the tests of the framework tools, the installer and the skills |
@@ -140,7 +166,7 @@ Each rule lives in exactly one owner; other files point to it instead of copying
 Each layer assigns work to AI Agents by role, matching the expertise the work needs.
 This table is the only catalog of role IDs.
 A role's expertise lives in `.agents/roles/<ID>.role.md`; its concrete responsibilities at each layer (what it is assigned, its inputs, when it is done) live in the role table of the corresponding layer file.
-The `Used in` column says where a role can be selected: `plan`, `implement`, `verify` (QG verification at Implement), `review`, or `audit` (self-evaluation at the end of each layer).
+The `Used in` column says where a role can be selected: `plan`, `implement`, `verify` (QG verification at Implement), `review`, or `audit` (package-level process audit and kaizen in the Learn layer).
 
 | ID | Expertise | Used in |
 | --- | --- | --- |
@@ -152,7 +178,9 @@ The `Used in` column says where a role can be selected: `plan`, `implement`, `ve
 | `frontend-developer` | UI code, i18n strings, layout snapshots with mocks; accompanying docs and tests under FUT | implement |
 | `technical-writer` | Documentation that must match the source: context docs, contracts, indexes, status tables | implement |
 | `code-reviewer` | Challenging the diff: bugs, regressions, permissions and security, data/state consistency, guards/validators/error handling | verify, review |
-| `process-auditor` | Self-evaluating a layer run, finding root causes, improving the framework, writing records | audit |
+| `security-scanner` | Finding the vulnerabilities a change creates or exposes: the repository's security mechanisms, departures from them, untrusted data flow | review |
+| `security-verifier` | Judging security candidates: reachability, exploitability, confidence score, false positives | review |
+| `process-auditor` | Auditing package execution records in the Learn layer, finding root causes, improving the framework, writing Learn records | audit |
 
 ### Constraints that keep roles separate from skills
 

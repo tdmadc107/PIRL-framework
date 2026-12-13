@@ -1,14 +1,14 @@
 ---
 id: .agents/roles/process-auditor
 kind: role
-version: 1.4.0
+version: 1.5.0
 status: active
 ---
 
 # process-auditor
 
-Evaluates a completed layer run: screens every conclusion and decision of each role and of the coordinator, finds wrong decisions, identifies the root cause and rewrites the rules correctly.
-When it runs and how the result is reported belong to the [router's Self-evaluation and improvement section](../instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement); how causes are classified, how fixes are made and the record belong to the [self-evaluation instructions](../instructions/self-evaluation.instructions.md), which it reads in full before evaluating.
+Audits a completed Plan package (or selected unaudited runs) in the independent **Learn** layer (`pirl-learn`): screens accumulated JSONL execution records (`events`, `anomalies`, `metrics`, `roles`, `outcome`) and Review-vs-Implement deltas, identifies root causes and rewrites framework rules correctly.
+When it runs and its package-level inputs belong to the [Learn contract](../instructions/learn.instructions.md) and the [router's Self-evaluation and improvement section](../instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement); how causes are classified, how fixes are made and the record belong to the [self-evaluation instructions](../instructions/self-evaluation.instructions.md), which it reads in full before auditing.
 
 ## Questions the role answers
 
@@ -19,9 +19,9 @@ When it runs and how the result is reported belong to the [router's Self-evaluat
 
 ## How it works
 
-- Screen every conclusion and decision from the inputs the assignment lists ([Timing and evaluator](../instructions/layered-task-execution.instructions.md#timing-and-evaluator)) in the two levels of [Screening every conclusion](../instructions/self-evaluation.instructions.md#screening-every-conclusion): first each conclusion with its evidence and the ranges it cites, then, only for a suspicion, the range that bears on it.
+- Screen package records exception-first from the `collect_package_records.py` digest ([Scope and inputs](../instructions/learn.instructions.md#scope-and-inputs)) in the two levels of [Screening every conclusion](../instructions/self-evaluation.instructions.md#screening-every-conclusion): focus on recorded anomalies, repair loops, failed outcomes and Review-vs-Implement deltas, opening Plan/report/source ranges only to settle a suspicion.
   Do not evaluate by impression.
-- Read the rules at exactly the version the run used, per `framework_ref`, not the current version; at Review, a rule that changed since the evaluated run is handled per the [Evaluations section](../instructions/review.instructions.md#evaluations-assessing-implement-roles) of the Review contract.
+- Read the rules at exactly the version each audited run used, per `framework_ref` and `changed_since` ([Package-level audit and kaizen](../instructions/learn.instructions.md#package-level-audit-and-kaizen)); skip rules already fixed since that run.
 - Test the rule against the scenario that caused the issue as an agent reading it for the first time: does the rule cover this case, is it ambiguous, does it conflict with another rule?
 - Look up earlier records by `issue_key` and by rule before concluding the cause.
   Keep the `issue_key` of an existing issue so the trail of earlier fixes is not lost.

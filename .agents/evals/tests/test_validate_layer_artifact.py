@@ -65,6 +65,7 @@ repair_roles: []
 business_verdict: PASS
 verdict: PASS
 coding_checklist: PASS
+security_verdict: N/A
 status: completed
 reviewed_at: "2026-09-09T10:00:00+07:00"
 ---
@@ -72,10 +73,21 @@ reviewed_at: "2026-09-09T10:00:00+07:00"
 The selected result satisfies the request.
 ## Coding checklist
 Every unit of code the diff changes holds the coding checklist.
+## Security
+The change reaches no security touchpoint.
 ## Evaluations
 Roles and supporting sources were reviewed.
 """
 CHECKLIST_HOLDS = "holds the coding checklist.\n"
+NO_TOUCHPOINT = "The change reaches no security touchpoint.\n"
+
+
+def with_sec_items(report: str, result: str, verdict: str, *dispositions: str) -> str:
+    """The report with one SEC item per disposition in its Security section, and the given results."""
+
+    items = "".join(f"### SEC-{n:02d}\n\n| Field | Content |\n| --- | --- |\n| Disposition | {d} |\n\n" for n, d in enumerate(dispositions, 1))
+    return (report.replace("security_verdict: N/A", f"security_verdict: {result}").replace("verdict: PASS\ncoding", f"verdict: {verdict}\ncoding")
+            .replace(NO_TOUCHPOINT, NO_TOUCHPOINT + items))
 
 
 def with_code_item(report: str, result: str) -> str:
@@ -155,6 +167,37 @@ class HandoffIOTests(unittest.TestCase):
                 self.assertNotEqual(code, 0)
                 self.assertFalse(result["passed"])
 
+    def test_review_security_verdict_agrees_with_its_sec_items_and_joins_the_verdict(self):
+        report = self.root / "request_20260909-090000/t01-api/round-01.md"
+        report.parent.mkdir(parents=True)
+        # Business PASS with a Security FAIL is a report whose verdict is FAIL.
+        for valid in (
+            REVIEW.replace("security_verdict: N/A", "security_verdict: PASS"),
+            with_sec_items(REVIEW, "FAIL", "FAIL", "repair", "escalate"),
+            with_sec_items(REVIEW, "BLOCKED", "BLOCKED", "escalate"),
+            with_sec_items(REVIEW, "BLOCKED", "FAIL", "escalate").replace("business_verdict: PASS", "business_verdict: FAIL"),
+        ):
+            with self.subTest(valid=valid):
+                report.write_text(valid, encoding="utf-8")
+                code, result = self.check("review", report)
+                self.assertEqual(code, 0, result)
+        for invalid in (
+            REVIEW.replace("## Security\n", ""),
+            REVIEW.replace("security_verdict: N/A\n", ""),
+            REVIEW.replace("security_verdict: N/A", "security_verdict: FAIL"),
+            # The verdict follows the stronger result, so a Security FAIL is never hidden behind a Business PASS.
+            with_sec_items(REVIEW, "FAIL", "PASS", "repair"),
+            with_sec_items(REVIEW, "FAIL", "FAIL", "escalate"),
+            with_sec_items(REVIEW, "BLOCKED", "BLOCKED", "repair"),
+            with_sec_items(REVIEW, "PASS", "PASS", "repair"),
+            REVIEW.replace("The selected result satisfies the request.\n", "The selected result satisfies the request.\n### SEC-01\n"),
+        ):
+            with self.subTest(invalid=invalid):
+                report.write_text(invalid, encoding="utf-8")
+                code, result = self.check("review", report)
+                self.assertNotEqual(code, 0)
+                self.assertFalse(result["passed"])
+
     def test_plan_roles_come_from_the_catalog_and_verifier_differs_from_implementation_role(self):
         for invalid, field in (
             (PLAN.replace("verification_roles: [code-reviewer]", "verification_roles: []"), "verification_roles"),
@@ -207,6 +250,15 @@ class HandoffIOTests(unittest.TestCase):
         record = '\n## Implementation Record\n- status: implemented\n- updated_at: "2026-09-09T11:00:00+07:00"\n'
         self.assertEqual(self.write_plan(implemented + record)[0], 0)
         self.assertNotEqual(self.write_plan(implemented + record.replace("status: implemented", "status: failed"))[0], 0)
+
+    def test_implementation_record_fields_are_read_from_its_table(self):
+        implemented = PLAN.replace("status: planned", "status: implemented")
+        record = ("\n## Implementation Record\n\n| Field | Value |\n| --- | --- |\n| status | implemented |\n"
+                  "| updated_at | 2026-09-09T11:00:00+07:00 |\n\n### REQ-01\n\n| Field | Content |\n| --- | --- |\n"
+                  "| status | failed |\n")
+        self.assertEqual(self.write_plan(implemented + record)[0], 0)
+        self.assertNotEqual(self.write_plan(implemented + record.replace("| status | implemented |", "| status | failed |", 1))[0], 0)
+        self.assertNotEqual(self.write_plan(implemented + record.replace("2026-09-09T11:00:00+07:00", "2026-09-09T11:00:00", 1))[0], 0)
 
     def test_invalid_dependencies_and_metadata_return_errors_for_file_and_package(self):
         for invalid in ("depends_on: [[]]", "depends_on: [T99]", "depends_on: [T01]"):

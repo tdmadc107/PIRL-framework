@@ -3,9 +3,66 @@
 Every notable change to PIRL is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.5.0] - 2026-12-14
+
+### Added
+
+- Independent fourth layer **Learn** (`pirl-learn` skill, `.agents/instructions/learn.instructions.md`, `assets/learn-record-template.json`, `references/record-format.md`) so `process-auditor` runs once at the end of a package instead of after every Plan, Implement and Review run.
+  `.skills/pirl-learn/scripts/collect_package_records.py` gathers a package's JSONL records in chronological order into a single compact digest (`events`, flattened `anomalies`, `summary_by_layer`, `unaudited_record_ids`, `prior_learn_record_ids` and `changed_since` diffs) so `process-auditor` can kaizen the framework without reading raw session transcripts.
+- `pirl-record/v4` schema in `.agents/evals/layer_record.py` (backward-compatible with `v1`–`v3`): adds the `learn` layer (`usage: audit`, outcomes `clean`, `improved`, `pending_user`, `blocked`), supports `audit: null` execution records for Plan, Implement and Review with required structured `events`, `anomalies` and optional `metrics`, and adds `evaluates_records` on Learn records for batch attribution.
+- `.skills/pirl-review/scripts/pr_diff.py` to fetch diff metadata, exact `volume` and unified diff directly from a Pull Request via `gh` CLI (with local `git diff` fallback), replacing manual `volume` reporting in Implement.
+- `.skills/pirl-implement/scripts/build_verify_brief.py` to extract REQs, `Required logic`, QGs, verification role contracts, confirmed `plan_amendments`, layout capture files and the router's `Working rules` verbatim into a non-leading `verify-brief.md` file, so the coordinator sends only a minimal pointer to the verification agent.
+- `.skills/pirl-implement/scripts/capture_layout.mjs`, a generic spec-driven Playwright layout runner (`capture-spec.json`) that isolates each `language × state × viewport` capture in a fresh `BrowserContext` and fails fast on `0×0` measured boxes (retaining `playwright-mcp` fallback for unsupported interactions).
+- Unit test suites for the new scripts: `test_pr_diff.py`, `test_build_verify_brief.py`, `test_capture_layout.py`, `test_add_implementation_record.py` and `test_collect_package_records.py`, plus expanded `pirl-record/v4` tests in `test_layer_record.py`.
 
 ### Changed
+
+- Plan, Implement and Review no longer spawn `process-auditor` or edit framework files during execution; each run appends a structured `pirl-record/v4` execution record (`audit: null`) and defers root-cause framework kaizen to `pirl-learn`. At Review, `code-reviewer` writes factual `Evaluations` directly and logs missed defects into `anomalies`.
+- External host advisor tools outside the role catalog are strictly banned for all subagents across every layer (enforced in `AGENTS.md`, the router, `implement.instructions.md` and verbatim inside `verify-brief.md`), and capped for the Implement coordinator at most once per task (default `0`) only on a genuine technical blocker — never routinely after orientation or before concluding.
+- `.skills/pirl-implement/scripts/add_implementation_record.py` now supports `--new-run --run-type <implement|layout|repair>` to archive prior runs into an append-only `### Run history` table and refresh `updated_at` instead of overwriting earlier run details.
+- Implement no longer computes or records `volume`; Review obtains diff and `volume` via `pr_diff.py`. Supplemental layout captures with no code change resume the existing verification agent rather than opening a new one.
+- Per-agent scratch notes are isolated into subdirectories under `.tmp/notes/<layer>-<YYYYMMDD-HHmmss>/<agent-slug>/notes.md` (with `verify-brief.md` inside `verify-<task>/`) to prevent cross-agent note reads.
+- `README.md` updated to document the four-layer flow (`Plan → Implement → Review → Learn`) and `pirl-learn` in Quick Start.
+
+### Fixed
+
+- `.agents/evals/tests/test_security_scan.py` and `.skills/pirl-review/scripts/security_scan.py`: replaced unconditional `Path.symlink_to` in `setUp()` with a cross-platform `_expose_git()` helper (`git.cmd` shim on Windows, POSIX symlink with shell-wrapper fallback on `OSError`) and `shutil.which("git")`, fixing 14 `WinError 1314` test errors on Windows without symlink privileges.
+- `.agents/evals/tests/test_skills.py`: `test_relative_links_and_anchors_resolve` now skips `README.md` links to `.github/` when running inside an npm-installed Hub that does not ship `.github/`, eliminating the false failure on `.github/workflows/publish.yml`.
+
+## [1.4.0] - 2026-12-11
+
+### Added
+
+- A light review closes every standalone task and every framework maintenance task the user assigns (`.agents/instructions/standalone-and-maintenance.instructions.md` "Light review", a step in the `pirl-standalone` and `pirl-maintain` skills).
+  The Agent reads the whole diff and answers two questions: does the work meet the request exactly, and are the changes clean and the smallest complete fit; it fixes what it finds, runs the affected checks again and reports both answers with their evidence.
+
+### Changed
+
+- Plan files and Implementation Records present their content in tables instead of bullet lists, like Review reports already did (`pirl-plan` template and format, `pirl-implement` template and format).
+  A Plan's `What to do` holds a `REQ | Source | Requirement` table and a `Field | Content` table (`Scope`, `Allowed paths`, `Independent outcome`, `User's stage`); `How to do it` a `Step | ROLE | Work` table and a `Field | Content` table (`Prerequisite output`, `End-to-end criteria`, `Stop conditions`, `Next step`); `Participating roles` a `ROLE | Type | Role | Responsible for | Input | Done when` table and a `Planning` table (`Analysis`, `Roles`); `Required quality gates` a `QG | Requirement | Required logic` table.
+  The Implementation Record is a `Field | Value` table, with one `Field | Content` table under each `### REQ-NN` heading.
+- The `Scan` and `Residual risk` of a Review report's `Security` section are rows of a `Field | Content` table instead of two lines.
+- The rules on table cells (`<br>`, escaping `|`, blank lines, keeping every field) have their own `Table cells` heading in the report format, and the Plan and Implementation Record formats point to it.
+- A change the user confirms in a Plan table cell carries its `Confirmed change` annotation inside that cell, after a `<br>` (Implement contract).
+- The Plan validator reads the Implementation Record's `status` and `updated_at` from its table rows, and still reads a record written in the earlier `- field: value` list form; such a record keeps that form when a later run edits it.
+
+## [1.3.0] - 2026-12-09
+
+### Added
+
+- A Security Gate in every Review round, with a fourth report section `Security`, its own `SEC-NN` items and a `security_verdict` (`PASS`, `FAIL`, `BLOCKED` or `N/A`) kept apart from Business and the coding checklist (`.agents/instructions/security-review.instructions.md`, Review contract "Security: check the change against the Security Gate").
+  The Gate runs only when the change reaches a security touchpoint (authentication and authorization, data stores, external input and rendering of dynamic data, configuration and environment, dependencies); otherwise `security_verdict` is `N/A`.
+  Layer A is `.skills/pirl-review/scripts/security_scan.py`, a standard-library Python script that reads the working tree diff, the untracked files and the reviewed commits (leaving out `.pirl/` and the paths given with `--exclude`), and reports the touchpoints, secrets (never their values), `.env` files that Git tracks or would track, packages added that the Plan does not name, and the ecosystem's audit when a dependency file changed; a missing audit tool is a blocker for the user, never a pass.
+  Layer B adds two roles, `security-scanner` (three-phase analysis: repository context, comparison, data flow across six categories) and `security-verifier` (one pass over all candidates, keeps only those scored 8 or more out of 10, with hard exclusions and precedents), each in its own agent; the analysis and the filter adapt Anthropic's `claude-code-security-review` (MIT License).
+  Layer C turns what lives outside the repository (edge rules, CORS set in a dashboard, database network access, production secrets) into `escalate` items for the user instead of a guessed pass.
+- Tests of the scan (`.agents/evals/tests/test_security_scan.py`) and of `security_verdict` in the validator.
+- `.github/workflows/publish.yml` publishes the package to npm when a commit reaches `main` with a `package.json` version that npm does not have yet: it runs the framework tests, publishes with npm trusted publishing and provenance, then creates the `vX.Y.Z` tag and its GitHub release with the notes of that version's `CHANGELOG.md` section; a version already on npm publishes nothing, and a version without its changelog section stops the release.
+  The workflow is not published in the package, and the tests list it among the tracked files that are not framework content.
+
+### Changed
+
+- A Review report's `verdict` is the stronger of `business_verdict` and `security_verdict` (`FAIL` > `BLOCKED` > `PASS`, `N/A` counting as `PASS`), so a Business `PASS` with a Security `FAIL` is a `FAIL` report; `coding_checklist` still does not change it (Review contract, `pirl-review` report format and template, validator).
+- A Plan names each third-party package a task adds by its exact registry name, with its ecosystem and dependency file; Implement adds or installs only those packages, and a package the Plan does not name is a SEC item of the Review, not a CODE item (Plan contract "Content must be sufficient to execute", coding checklist CC-03).
 
 - The landing page moves to its own domain, https://pirl.dagaz.io.vn/: the canonical URL, Open Graph tags, JSON-LD, share links, `robots.txt`, `sitemap.xml` and the domain printed on `og.png` name it.
 - The landing page is animated: sections and cards rise into view as the reader scrolls, stamps land, the flow arrows nudge, and cards and buttons lift on hover. A yellow bar under the header shows reading progress, and a back-to-top button appears after the first screen. A Copy button shows a tick for six seconds after a successful copy, instead of a "Copied." line. The animations are off when the reader asks for reduced motion, and without JavaScript the page shows everything at once.
@@ -187,6 +244,9 @@ First release on npm.
 - Line endings are compared as LF, so a CRLF checkout on Windows is not reported as a change.
 - The README is a short landing page; the details live in `AGENTS.md`, the router and the skills.
 
+[1.5.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.5.0
+[1.4.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.4.0
+[1.3.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.3.0
 [1.2.2]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.2.2
 [1.2.1]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.2.1
 [1.2.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.2.0

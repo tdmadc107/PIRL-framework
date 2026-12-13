@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/layout-verification.instructions.md"
 metadata:
   id: ".agents/instructions/layout-verification"
   kind: "instruction"
-  version: "1.1.4"
+  version: "1.1.5"
   status: "active"
 ---
 
@@ -19,11 +19,12 @@ Who captures, when, and the condition itself stay in that contract.
   Also check what screenshots cannot show: text in the right language, elements inside the viewport, no horizontal scrolling, focus and the Esc key when dialogs stack, the page scrolls after closing.
   This approach is for web UIs served by a dev server; for other UIs (extensions, native apps) the layout part is `BLOCKED` with an owner, without improvising a means.
   How to run a stable server and known environment obstacles belong in the tooling notes of the target repository's context documentation ([AGENTS.md](../../AGENTS.md#target-repository)), not in the framework.
-- **Browser tools:** the page is opened, resized, mocked, measured and photographed through the browser-automation tools that the host exposes as tool calls by an MCP server (for example Playwright MCP): set the viewport, install the mocks, evaluate the measurements in the page and save the screenshots into the run directory with those tool calls.
-  Do not write capture scripts, runners or harnesses (for example a program that launches a browser and loops over states and viewports), inside or outside the repository; mock data files under `.tmp/` are allowed.
-  Code passed to a tool that runs code is the same thing: it may carry one step, never a loop over states, viewports, patterns or languages.
-  The installer registers such a server in the project-level MCP file of each installed host that has one, unless the installation opted out ([Framework structure](standalone-and-maintenance.instructions.md#framework-structure)); the host loads it when a session starts and may ask the user to approve it, so a session opened before that has no such tools.
-  When the host exposes no such tools, the layout part is `BLOCKED` with the user as owner, who enables the tools in the host (the approval or a restart of the session, for a registered server); do not substitute a script.
+- **Browser tools:** prefer the framework's built-in spec-driven runner `.skills/pirl-implement/scripts/capture_layout.mjs`: write a data-only `capture-spec.json` under `.tmp/` (URLs, viewports from context docs or defaults, languages, API mocks, per-state actions and `measureSelectors`) and run `capture_layout.mjs` once per side (`--prefix with` / `--prefix without`).
+  The runner opens a fresh `BrowserContext` per `(language × state × viewport)` so DOM state never leaks across captures, writes valid JSON measurements and PNGs, and fails fast if any required `measureSelector` returns `0×0` (element hidden or state not opened).
+  Do not write custom capture scripts, runners or harnesses inside or outside the repository; only data files (`capture-spec.json` and mock data under `.tmp/`) are allowed.
+  When Playwright Node is unavailable (`capture_layout.mjs` returns `fallback: "playwright-mcp"`) or an interaction cannot be expressed in `capture-spec.json`, fall back to the host's browser-automation MCP tools (for example Playwright MCP): reload/navigate cleanly to the target URL (`scrollY = 0`, all overlays/accordions closed) before capturing each new state, and treat a `0×0` box for an element required in an open interactive state as an incomplete capture to fix before handing over to verification.
+  The installer registers such an MCP server in the project-level MCP file of each installed host that has one, unless the installation opted out ([Framework structure](standalone-and-maintenance.instructions.md#framework-structure)); the host loads it when a session starts and may ask the user to approve it, so a session opened before that has no such tools.
+  When neither `capture_layout.mjs` nor host browser MCP tools are available, the layout part is `BLOCKED` with the user as owner; do not substitute a custom script.
 - **Capture set:** exactly the combinations of the three lists below, for each state the diff creates or changes, once with the diff and once without it; nothing else is captured, whatever the reason, including "to be safe".
   A capture outside the set is a defect of the run, not extra assurance.
   - **Patterns:** at most two kinds of mock data.

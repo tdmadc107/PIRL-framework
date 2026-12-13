@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/implement.instructions.md"
 metadata:
   id: ".agents/instructions/implement"
   kind: "instruction"
-  version: "2.9.1"
+  version: "2.11.1"
   status: "active"
 ---
 
@@ -33,7 +33,6 @@ Each role works from its role file, its row in the table together with the row o
 | [`code-reviewer`](../roles/code-reviewer.role.md) | verification | Challenge the diff: bugs, regressions, permissions and security, data/state inconsistency, guards/validators/error handling, contract violations, tests that violate FUT; the coding checklist of the diff when it owns that check per the [Clean code](#clean-code) section | `PASS\|FAIL\|BLOCKED` for each assigned QG, with the path traced, counterexamples and sources; each evidence line is a readable source with reasoning per the [router](layered-task-execution.instructions.md#verification-by-reasoning), not a run result; when the role owns the coding checklist check, each unit of code the diff creates or changes has a conclusion against the checklist, returned as the [Clean code](#clean-code) section says |
 | [`code-analyst`](../roles/code-analyst.role.md) | verification | Trace the flow from the entrypoint to the final state through every affected caller/consumer; build scenario tables for QGs with many branches/states/orderings; check documentation against the source | As `code-reviewer` |
 | [`ux-designer`](../roles/ux-designer.role.md) | verification | Check the screenshots and measurements of the layout checks per the layout verification instructions against the UI QGs and the display source | As `code-reviewer` |
-| [`process-auditor`](../roles/process-auditor.role.md) | self-evaluation | Self-evaluate the Implement run per the [router](layered-task-execution.instructions.md#self-evaluation-and-improvement); not recorded in the Plan's role lists | Record written; improvements applied or summarized for the user |
 
 - Who performs each role, including the verification agent that performs the Plan's `verification_roles`, follows the [delegation rules](../../AGENTS.md#ai-agent-roles).
 - An implementation role does not verify its own work.
@@ -43,6 +42,7 @@ Each role works from its role file, its row in the table together with the row o
 - Out-of-scope findings and every general or negative claim (a mismatch with the source, "there is no", "always", "every") in an implementation role's report belong to no QG, so no verification role receives them.
   The role states them only as observations after checking them against all sources that could refute them, per the [Evidence rule](../../AGENTS.md#evidence).
   The coordinator checks them against the source again before putting them in `residual_risk`, the record's `summary` or a response to the user, or states that they are unchecked and what was not read.
+- Verification agents consult no external reviewer or host advisor tool outside the role catalog (and `build_verify_brief.py` states this rule verbatim in `verify-brief.md`); the coordinator may consult one at most once per task (default `0`) only on a genuine technical blocker per [AGENTS.md](../../AGENTS.md#ai-agent-roles).
 - When one agent takes on both implementation and verification (only when the verification agent cannot be created under the assignment principles), the Implementation Record states that it was self-performed with the reason, and the QGs are still reasoned again on the diff by the right verification role; do not claim independent verification.
 
 ## Reading inputs and determining scope
@@ -92,7 +92,7 @@ Each role works from its role file, its row in the table together with the row o
   A retry must have a new, grounded action/condition; do not rerun hoping for luck.
   Items of another task (a RISK, FIND or BLOCK in another report) enter this repair run only when this run's source report lists them with this run's task and layer as the owner; `repair_closure_evidence` records the original report and the item ID.
   Items without such an owner keep their owner and revisit condition; if the sweep finds them, state them in `residual_risk` without fixing them along the way.
-  EVAL items record the evaluation of the previous run's roles and the framework improvements the Review applied; read them to know which rules changed, but do not turn them into new product FINDs or QGs.
+  EVAL items record Review's factual evaluation of the previous Implement run's roles (root-cause framework improvements run separately in `pirl-learn`); read them for context, but do not turn them into new product FINDs or QGs.
 - Keep before/after evidence for the mechanism to fix by reasoning on the source: the old execution path that led to the defect and the change point that blocks it, with a counterexample that distinguishes the defect from valid behavior.
   Do not build, typecheck, lint or run the application; test results under FUT, when the Plan assigns them, are only stated next to the reasoning and are not an evidence line ([sources of evidence](layered-task-execution.instructions.md#verification-by-reasoning)).
   A repair run that touches the UI captures again, per the [layout verification instructions](layout-verification.instructions.md), only the captures the repair can change, into a new run directory.
@@ -125,7 +125,7 @@ When the diff changes code, read the [coding checklist](coding-checklist.instruc
 The Plan is the standard that the verification roles and Review check against, so when the user has settled something that differs from the Plan, the Plan must match within the session, not be left for Review.
 
 - **When:** during an Implement session (first run or repair run), the implementation deviates from a value, table, scope, allowed path, REQ or QG of the Plan, and the user confirms exactly that deviation in the same session, including when they answer after Implement raised a decision outside the Plan's text.
-- **What:** before the verification roles conclude the QGs, edit the affected Plan lines in place and add right under each edited line an annotation `Confirmed change (user, <YYYY-MM-DD>): <old> -> <new>; <reason>`.
+- **What:** before the verification roles conclude the QGs, edit the affected Plan lines or table cells in place and add an annotation `Confirmed change (user, <YYYY-MM-DD>): <old> -> <new>; <reason>` right after each edited value: on the line under an edited line, or after a `<br>` at the end of an edited table cell, so the table keeps its rows.
   Recalculate every table of values or derived numbers that depends on the changed value (for example the contrast ratio of a color that just changed).
   Record each edit in the Implementation Record's `plan_amendments`.
   The verification roles conclude the QGs against the edited Plan.
@@ -147,10 +147,11 @@ Each implementation role self-challenges its own work: check the REQs and the `R
 For a QG clause that depends on a width, the role recomputes it by arithmetic before the layout capture, from the values the REQs fix and with every text width it has to assume written out, and a clause that these values cannot satisfy goes back per step 1 of [Reading inputs and determining scope](#reading-inputs-and-determining-scope) instead of being captured to find out.
 Self-challenge does not replace the verification role's conclusion.
 
-After the implementation/repair team is done, the verification agent handles the QGs one verification role at a time, each role on the QGs it owns:
+After the implementation/repair team is done, the coordinator generates the verbatim verification brief with `.skills/pirl-implement/scripts/build_verify_brief.py` (passing `--layout-dir` when layout was captured, and `--qgs` on a repair run) and launches the verification agent with a minimal pointer only (the generated brief path, the agent's notes path, `target_repo` + diff/snapshot range, and on repair the prior FAIL ID/location) — never paraphrasing QGs or adding coordinator verdicts or leading phrases (`"Conclude that ..."`).
+The verification agent then handles the QGs one verification role at a time, each role on the QGs it owns:
 
-1. Read the diff together with the surrounding source; trace from the entrypoint through callers, guards and write/read operations to the outcome and state that the `Required logic` states, including the refusal/failure branches that must hold.
-   For UI QGs, also look at the screenshots and measurements of the checks per the layout verification instructions in the latest layout capture; if they are missing when the diff changes the UI, return a FAIL to `frontend-developer`.
+1. Read the generated verification brief as the sole verbatim source for REQs, `Required logic` and QGs (ignoring any summary or leading conclusion outside the brief, and flagging any leading or contradictory coordinator prompt in the output for `process-auditor`), then read the diff together with the surrounding source; trace from the entrypoint through callers, guards and write/read operations to the outcome and state that the `Required logic` states, including the refusal/failure branches that must hold.
+   For UI QGs, also look at the screenshots and measurements of the checks per the layout verification instructions in the latest layout capture; if they are missing — or if a required interactive element's measured box is `0×0` because that state was not opened — return a FAIL to `frontend-developer` (never record `PASS` by source alone for a missing state capture).
 2. Pick a counterexample that can occur within the QG's scope, look for guards or competing explanations, then consider whether the source refutes the claim of completion.
 3. When the task has tests, read the tests in the diff and check them against FUT: traceable to a REQ, exactly the functionality under development and the affected functionality, no duplicates, no assertions the specification does not require.
    A violation is returned as a FAIL.
@@ -162,13 +163,14 @@ After the implementation/repair team is done, the verification agent handles the
 
 A FAIL is returned to the implementation role that owns that part, with the trigger, mechanism and fix target; after the fix, the verification role reasons again over the affected part.
 The coordinator carries out each repair as the implementation role that owns the part.
-Each verification after a repair runs in a new verification agent, not by resuming the agent of an earlier step: its assignment has the parts the [assignment principles](layered-task-execution.instructions.md#assignment-principles) list, and its inputs are only the FAIL or the user's decision that causes the repair, the trigger, mechanism and fix target, and the excerpts of the Plan, the diff and the Implementation Record that concern them; it loads only the verification roles that own the affected QGs.
+Each verification after a code repair runs in a new verification agent, not by resuming the agent of an earlier step: regenerate the brief with `.skills/pirl-implement/scripts/build_verify_brief.py --qgs <affected QGs>` (and `--layout-dir` if re-captured), pass only the minimal pointer plus the prior FAIL trigger/target (with no coordinator claim that the fix passes), and load only the verification roles that own the affected QGs.
+When a supplemental or repeat layout capture is taken with no code change (for example to supply a missing interactive state), resume the existing verification agent if the host supports resuming and pass only the new capture paths to settle the missing clause(s); open a new verification agent only when code changed or the host cannot resume.
 At most two repairs of the same cause per run; if it still FAILs, record `failed` with evidence.
 Do not weaken a QG to match the code or add QGs mid-run.
 
 Implement checks the product itself and does not change Review conclusions.
-After writing the Implementation Record, `process-auditor` self-evaluates the Implement run, applies framework improvements and writes the record per the [router](layered-task-execution.instructions.md#self-evaluation-and-improvement).
-Output defects that `process-auditor` finds are returned to the implementation role that owns that part, within the same two-repair limit above.
+After writing and validating the Implementation Record, the coordinator appends one structured Implement execution record (`audit: null`, full `events`, `anomalies` — including any verifier flag about leading coordinator prompts, layout retries or repair loops — and `metrics`) via `layer_record.py append` per the [router](layered-task-execution.instructions.md#self-evaluation-and-improvement) and [`record-format.md`](../../.skills/pirl-learn/references/record-format.md).
+Do not spawn `process-auditor` or edit framework files during Implement; framework kaizen runs later in `pirl-learn`.
 
 ## Layout verification with mocks
 
@@ -182,10 +184,10 @@ When this applies, read and follow the [layout verification instructions](layout
 
 ## Recording results
 
-Update the Plan status and one `Implementation Record` section below the four Plan content sections.
+Update the Plan status and the `Implementation Record` section below the four Plan content sections.
+Before updating an existing record on a later run (layout pass or repair), archive the prior top-level state into one compact append-only row under `### Run history` via `.skills/pirl-implement/scripts/add_implementation_record.py --new-run --run-type <implement|layout|repair>` (never edit or delete prior `### Run history` rows).
 Every later role reads this record, so it is complete and short: the result of the [coding checklist](#clean-code) check in `coding_checklist`; for each REQ, the implementation role, the verification role of each QG, what was done with its file and line ranges and anything done outside the Plan, the verification result of each QG in one or two sentences with its deciding source, and what the user confirmed during the run.
-`volume` classifies the size of the run's diff in the target repository: the lines added plus the lines deleted over every path of `changed_paths` (source, tests and documentation alike), without the Plan file, counted against the revision the run started from (for example with `git diff --numstat`); `small` below 300 lines, `medium` from 300 to 1000 lines, `large` above 1000 lines.
-A repair run records the `volume` of its own diff, which decides the Review team of the next round ([Review contract](review.instructions.md#ai-agent-roles-at-the-review-layer)).
+Implement does not compute or record `volume`; Review obtains the diff and `volume` directly from the Pull Request ([Review contract](review.instructions.md#ai-agent-roles-at-the-review-layer)).
 The Plan content changes only per the [Changes to the Plan confirmed by the user](#changes-to-the-plan-confirmed-by-the-user) section; do not edit the Plan to legitimize a direction the agent changed on its own.
 
 The Implementation Record follows the [template](../../.skills/pirl-implement/assets/implementation-record-template.md) and the [format reference](../../.skills/pirl-implement/references/implementation-record-format.md) of the `pirl-implement` skill.
@@ -193,7 +195,7 @@ After writing it, run the Plan validator (command in the [`pirl-implement` skill
 
 Each REQ of the task has one `### REQ-NN` block, in the Plan's order; a repair run updates the blocks of the REQs it touches; `effective_implementation_roles` contains only the implementation/repair team.
 `changed_paths` stays within the paths the Plan allows; the Plan file receiving the results is the bookkeeping exception.
-Consistency updates from the impact sweep are the second exception: list them separately in `changed_paths` with the sync reason, and state in the `Implementation result` line of the REQ concerned what was swept so readers know which parts were checked.
+Consistency updates from the impact sweep are the second exception: list them separately in `changed_paths` with the sync reason, and state in the `Implementation result` row of the REQ concerned what was swept so readers know which parts were checked.
 `root_cause_revalidation` and `review_item_disposition` are always present: the first run writes `N/A`, a repair run covers every report item in order.
 `plan_amendments` is also always present, with `N/A` when the Plan was not edited.
 When a repair run corrects a statement of an earlier Implementation Record, `repair_closure_evidence` follows the [Shared snapshots and older records section](layered-task-execution.instructions.md#shared-snapshots-and-older-records) of the router: state the time-stamped source showing the statement was wrong when written; without such a source, record the mismatch between the record and the source as a change without a record, and do not claim the old statement was wrong.
@@ -201,7 +203,7 @@ The source report must be for the same Plan/task and use `pirl-review/v1`.
 
 ## Finishing and handoff
 
-The coordinator and every role carry out the [temporary-resource cleanup](layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff) after the final verification, recording and self-evaluation, then check again before handoff.
+The coordinator and every role carry out the [temporary-resource cleanup](layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff) after the final verification and appending the execution record, then check again before handoff.
 Do not declare the Implement run complete or leave the cleanup to Review; this applies even when the result is failed/blocked, keeping the source and the official evidence under the shared contract.
 
 Record `implemented` only when the requirements and role responsibilities are met, the verification roles conclude every QG `PASS`, the coding checklist check has no open violation, self-challenge has no open doubts and, when the diff changes the UI, `layout_verification` has a capture run that passes every check, except failed checks the Plan excluded per the [layout verification instructions](layout-verification.instructions.md).
@@ -211,6 +213,6 @@ Do not claim a finding fixed when its cause was refuted.
 `awaiting_confirmation` is used only at a checkpoint that really exists in the Plan.
 A QG without enough evidence is recorded `BLOCKED`; do not claim PASS.
 
-Report the result, the decisive evidence, what is incomplete, the Plan link and the self-improvement result per the router's reporting section.
+Report the result, the decisive evidence, what is incomplete, the Plan link and the appended execution `record_id` per the router's reporting section.
 Hand off the implemented source, the exact Plan and the source report to Review or to the owner who can unblock; state the conditions to continue.
 Finish the assigned run; do not open Review, pick the next task or ask again for permission for work already assigned.

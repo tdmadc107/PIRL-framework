@@ -42,7 +42,12 @@ Write the frontmatter in the YAML subset the validator reads: one `key: value` p
 - Exactly four level-two sections, in this order: `What to do`, `How to do it`, `Participating roles`, `Required quality gates`.
   Add only details that change how the work is done; do not add per-role reports or checklists as a fifth section.
   Implement later adds one `Implementation Record` section below them.
-- Line forms: `REQ-NN | Source: … | Requirement: …`; `ROLE-NN | Type: … | Role: … | Responsible for: … | Input: … | Done when: …`; `QG-NN | Requirement: REQ-NN | Required logic: …`.
+- Each section presents its content in tables, as the template shows, not in bullet or numbered lists:
+  - `What to do`: a `REQ | Source | Requirement` table with one row per REQ, then a `Field | Content` table with the rows `Scope`, `Allowed paths`, `Independent outcome` and, only when the specification has build/test/release goals, `User's stage`.
+  - `How to do it`: a `Step | ROLE | Work` table with one row per processing step, naming the ROLE ID that performs it, in the order the work needs, then a `Field | Content` table with the rows `Prerequisite output`, `End-to-end criteria` and `Stop conditions` when their condition holds, and the `Next step` row.
+  - `Participating roles`: a `ROLE | Type | Role | Responsible for | Input | Done when` table with one row per implementation or verification role, then a `Planning | Content` table with the rows `Analysis` and `Roles`.
+  - `Required quality gates`: a `QG | Requirement | Required logic` table with one row per QG.
+- Tables follow the [table cell rules](../../pirl-review/references/review-format.md#table-cells) of the report format.
 - Write in English; keep IDs, data keys, symbols, commands and paths verbatim.
 
 ## Placeholders in the template
@@ -50,4 +55,4 @@ Write the frontmatter in the YAML subset the validator reads: one `key: value` p
 - `{{name}}`: computed values that `scripts/new_plan.py` fills in.
   When a file is written without the script, fill them by the rules above.
 - `<…>`: content the coordinator writes from the settled decisions.
-  A line of the form `<If …: …>` stays only when its condition holds.
+  A row, or a part of a cell, of the form `<If …: …>` stays only when its condition holds; otherwise it is removed, together with the `<br>` that joins it to the rest of the cell.

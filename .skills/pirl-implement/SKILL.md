@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-implement
   kind: skill
   layer: implement
-  version: 1.3.3
+  version: 1.5.0
 ---
 
 # Implement
@@ -18,7 +18,7 @@ Where a step names a section, that section decides.
 ## When to use
 
 - The user's own words ask to implement a Plan task, or to fix per a Review report, per the [conditions for opening a layer](../../AGENTS.md#choosing-a-layer).
-- Not for writing a Plan ([`pirl-plan`](../pirl-plan/SKILL.md)), checking an implementation ([`pirl-review`](../pirl-review/SKILL.md)), work assigned outside a Plan ([standalone task](../../.agents/instructions/standalone-and-maintenance.instructions.md#standalone-tasks)) or [framework maintenance](../../.agents/instructions/standalone-and-maintenance.instructions.md#framework-maintenance).
+- Not for writing a Plan ([`pirl-plan`](../pirl-plan/SKILL.md)), checking an implementation ([`pirl-review`](../pirl-review/SKILL.md)), auditing a completed package ([`pirl-learn`](../pirl-learn/SKILL.md)), work assigned outside a Plan ([standalone task](../../.agents/instructions/standalone-and-maintenance.instructions.md#standalone-tasks)) or [framework maintenance](../../.agents/instructions/standalone-and-maintenance.instructions.md#framework-maintenance).
 
 ## Resources
 
@@ -26,8 +26,10 @@ Where a step names a section, that section decides.
 | --- | --- |
 | [`assets/implementation-record-template.md`](assets/implementation-record-template.md) | Template of the Implementation Record section |
 | [`references/implementation-record-format.md`](references/implementation-record-format.md) | Where the record goes, how its fields are written, the layout capture directory |
-| [`scripts/add_implementation_record.py`](scripts/add_implementation_record.py) | Appends the record template to a Plan file that has none yet, with `updated_at` filled in |
+| [`scripts/add_implementation_record.py`](scripts/add_implementation_record.py) | Appends the record template on first run, or archives the prior run into `### Run history` and refreshes `updated_at` with `--new-run` |
 | [`scripts/new_layout_run.py`](scripts/new_layout_run.py) | Creates the directory of one layout capture run for the Plan task |
+| [`scripts/capture_layout.mjs`](scripts/capture_layout.mjs) | Generic spec-driven Playwright runner (`capture-spec.json`) that captures each state in an isolated `BrowserContext` and fails fast on `0×0` measured boxes |
+| [`scripts/build_verify_brief.py`](scripts/build_verify_brief.py) | Extracts verbatim REQs, QGs, verification role contracts, `plan_amendments`, layout files and `Working rules` into a non-leading brief for the verification agent |
 | [`validate_layer_artifact.py`](../../.agents/evals/validate_layer_artifact.py) | Checks the Plan and its record before handoff |
 | [`layer_record.py`](../../.agents/evals/layer_record.py) | Pins the framework version, finds earlier records and writes the run's record |
 
@@ -44,25 +46,32 @@ Run the commands from the Hub root.
 4. **Implement or repair** ([contract](../../.agents/instructions/implement.instructions.md#implementing-and-repairing-per-review)), with tests only under the [FUT rule](../../.agents/instructions/layered-task-execution.instructions.md#functional-tests-fut-rule) and the test command the target repository documents.
    When the diff changes code, read the conventions of the target repository first and apply the [coding checklist](../../.agents/instructions/coding-checklist.instructions.md) to each unit of code created or changed before handing over ([Clean code](../../.agents/instructions/implement.instructions.md#clean-code)).
    A deviation the user confirms follows [Changes to the Plan confirmed by the user](../../.agents/instructions/implement.instructions.md#changes-to-the-plan-confirmed-by-the-user).
-5. **Capture the layout** when the diff changes the UI, before verification ([Layout verification with mocks](../../.agents/instructions/implement.instructions.md#layout-verification-with-mocks)), through the host's browser tools and inside the closed capture set of the [layout verification instructions](../../.agents/instructions/layout-verification.instructions.md); write no capture script.
-   Each capture run gets a new directory:
+5. **Capture the layout** when the diff changes the UI, before verification ([Layout verification with mocks](../../.agents/instructions/implement.instructions.md#layout-verification-with-mocks)), inside the closed capture set of the [layout verification instructions](../../.agents/instructions/layout-verification.instructions.md).
+   Create a new run directory, write a data-only `capture-spec.json` under `.tmp/`, and run the framework's built-in `capture_layout.mjs` runner (falling back to host Playwright MCP with clean page reloads per state only when `capture_layout.mjs` reports `fallback: "playwright-mcp"` or an interaction cannot be expressed in the spec); write no custom capture script:
 
    ```powershell
    python -B .skills/pirl-implement/scripts/new_layout_run.py --plan <Plan file>
+   node .skills/pirl-implement/scripts/capture_layout.mjs --spec <capture-spec.json> --out <layout dir> [--prefix with|without]
    ```
 
 6. **Verify the quality gates by reasoning** in the verification agent ([contract](../../.agents/instructions/implement.instructions.md#verifying-quality-gates-by-reasoning)).
-   When the diff changes code, the verification role that owns the coding checklist check also checks the diff against it ([Clean code](../../.agents/instructions/implement.instructions.md#clean-code)).
-   A FAIL goes back to the implementation role that owns the part, at most two repairs of the same cause; each verification after a repair runs in a new verification agent.
-7. **Write the Implementation Record** ([Recording results](../../.agents/instructions/implement.instructions.md#recording-results), [format](references/implementation-record-format.md)).
-   When the Plan has no record yet, add the template first; set the Plan's `status` to the record's `status`; then validate and fix until it passes:
+   Generate the verbatim verification brief first and pass only a minimal pointer (brief path, notes path, `target_repo` + diff range) to the verification agent — never paraphrase QGs or include a coordinator verdict:
 
    ```powershell
-   python -B .skills/pirl-implement/scripts/add_implementation_record.py --plan <Plan file>
+   python -B .skills/pirl-implement/scripts/build_verify_brief.py --plan <Plan file> --out <run notes dir>/verify-<task>/verify-brief.md [--qgs QG-01,QG-02] [--layout-dir <layout dir>]
+   ```
+
+   When the diff changes code, the verification role that owns the coding checklist check also checks the diff against it ([Clean code](../../.agents/instructions/implement.instructions.md#clean-code)).
+   A FAIL goes back to the implementation role that owns the part, at most two repairs of the same cause; each verification after a repair regenerates the brief with `--qgs` and runs in a new verification agent.
+7. **Write the Implementation Record** ([Recording results](../../.agents/instructions/implement.instructions.md#recording-results), [format](references/implementation-record-format.md)).
+   On the first run, append the template; on any later run (layout or repair), run with `--new-run --run-type <implement|layout|repair>` first so the prior run is archived into `### Run history` and `updated_at` is refreshed before editing the current fields. Set the Plan's `status` to the record's `status`, then validate and fix until it passes:
+
+   ```powershell
+   python -B .skills/pirl-implement/scripts/add_implementation_record.py --plan <Plan file> [--new-run --run-type implement|layout|repair]
    python -B .agents/evals/validate_layer_artifact.py --kind plan --path <Plan file>
    ```
 
-8. **Self-evaluate.** `process-auditor`, in a separate agent, evaluates the run, applies improvements and writes exactly one record, which `append` also checks ([Self-evaluation and improvement](../../.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)); output defects it finds go back to the owning implementation role within the same two-repair limit; after those fixes, the validator of step 7 runs again, and the record is appended only once the output is settled again and `process-auditor` has screened the fixes ([Issues, improvements and the record](../../.agents/instructions/layered-task-execution.instructions.md#issues-improvements-and-the-record)):
+8. **Write the execution record.** The coordinator appends exactly one `pirl-record/v4` execution record (`audit: null`, full `events`, `anomalies` — including any verifier prompt flags, layout retries/fallbacks or repair loops — and `metrics` per [`record-format.md`](../pirl-learn/references/record-format.md)), which `append` also checks ([Self-evaluation and improvement](../../.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)); do not spawn `process-auditor` during Implement:
 
    ```powershell
    python -B .agents/evals/layer_record.py append --input <JSON file>

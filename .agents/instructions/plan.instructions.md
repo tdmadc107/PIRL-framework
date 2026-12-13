@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/plan.instructions.md"
 metadata:
   id: ".agents/instructions/plan"
   kind: "instruction"
-  version: "2.5.2"
+  version: "2.7.0"
   status: "active"
 ---
 
@@ -32,11 +32,10 @@ Do not add roles just to complete the process.
 | [`code-analyst`](../roles/code-analyst.role.md) | The request touches the target repository's source or documentation | Read callers/consumers, configuration and constraints; identify change points and affected documentation | Source of the target repository | The change scope and allowed paths are grounded in the source; for changes that spread to other elements or consumers (inherited properties, creating a containing block or stacking context, default configuration), the element carrying the change and the list of affected ones are stated; the basis is read from sources by the role, which runs or builds measuring tools only when the user asks for a root-cause investigation ([Investigating and settling decisions](#investigating-and-settling-decisions)) |
 | [`solution-architect`](../roles/solution-architect.role.md) | API/data/permission contracts change, or the package has several tasks | Settle contracts, ownership, permission model, boundaries and dependencies between tasks | Source, shared contracts | Each task has its own acceptance outcome; real dependencies are recorded; for each value, symbol or file that a task adds, changes or removes, every passage of a file shared between tasks (including context documentation) that mentions it is in that same task's REQs, `Allowed paths` and QGs, so the file stays right after each task completes; the basis is read from sources by the role, which runs or builds measuring tools only when the user asks for a root-cause investigation ([Investigating and settling decisions](#investigating-and-settling-decisions)) |
 | [`ux-designer`](../roles/ux-designer.role.md) | The request touches what the user sees | Settle screens, display states, interaction flows, UI strings per language and viewports; write UI QGs as state and layout logic | Request, existing UI, the repository's context documentation | Every display state created or changed has a QG; each UI QG clause whose verdict depends on a width (a threshold, the size of a block, a text or figure that must stay whole, a box that must stay inside another) is derived from the CSS with its inputs written out (the figure or text it must fit, every rule that sets the width, the paddings and borders in between), covers every layout regime the shell has inside the rule's viewport range (a sidebar, a padding or a frame that changes at a breakpoint), and is compared with the room that the values fixed by the REQs leave, so the verification role can compare each measured box with a value; a clause that this room cannot satisfy is fixed in the REQ or the QG, or asked per [Investigating and settling decisions](#investigating-and-settling-decisions), before handoff; the basis is read from sources by the role, which runs or builds measuring tools only when the user asks for a root-cause investigation ([Investigating and settling decisions](#investigating-and-settling-decisions)) |
-| [`process-auditor`](../roles/process-auditor.role.md) | Every Plan run; not recorded in `planning_roles` | Self-evaluate the Plan run per the [router](layered-task-execution.instructions.md#self-evaluation-and-improvement) | The input list of the router's [Timing and evaluator](layered-task-execution.instructions.md#timing-and-evaluator) section | Record written; improvements applied or summarized for the user |
 
 The Plan coordinator performs the planning roles itself, per the [delegation rules](../../AGENTS.md#ai-agent-roles) and the [assignment principles](layered-task-execution.instructions.md#assignment-principles), settles disagreements between the roles' conclusions by sources (not by voting), writes the Plan and self-reviews it.
 Each role's work yields expert decisions with the sources that change the approach.
-Each Plan file records the request analysis and the roles in `planning_roles` on the `Planning` line of the `Participating roles` section.
+Each Plan file records the request analysis and the roles in `planning_roles` in the `Planning` table of the `Participating roles` section.
 No planning role is an independent challenge of another, so the Plan does not claim one.
 
 ## Investigating and settling decisions
@@ -44,7 +43,7 @@ No planning role is an independent challenge of another, so the Plan does not cl
 - Before any role is loaded, the coordinator analyzes the request without a role: it states the outcome the user asks for, splits the request into its parts and classifies each part by the kind of decision it needs, using the kinds of the "Select when" column (business behavior to settle, change points in the source or documentation, contracts, ownership, permissions or several tasks, what the user sees).
   The kind of each part names the role that settles it; when the user names roles, the analysis divides the parts among exactly those roles.
   The analysis reads only the request, the existing decisions and the target repository's context documentation; reading the source to settle a part belongs to the role that owns that part.
-  The `Planning` line records the analysis: each part, its kind and its role.
+  The `Analysis` row of the `Planning` table records the analysis: each part, its kind and its role.
 - During that analysis, check that the request says what to change and, when content changes, gives the new content or where to take it from.
   When it does not and no source settles it, ask at once: investigating the repository cannot supply a choice or content only the user has, so roles loaded first only spend the run.
 - Read the request and the existing decisions; identify the target repository per [AGENTS.md](../../AGENTS.md#target-repository) and the part to change from the source.
@@ -95,7 +94,7 @@ Per the [router](layered-task-execution.instructions.md#verification-by-reasonin
   A UI QG that needs an abnormal pattern names the REQ or specification item that makes it abnormal, because that section captures only abnormal conditions that an item names.
 - When a task has tests, state the REQ/behavior under test, the affected functionality with its grounds (call path, contract or shared data that is changed), the test files allowed to be edited and exactly which tests run.
   Do not assign tests for unrelated functionality, do not assign running the whole suite, and do not invent test viewpoints beyond the specification.
-- Specification goals that belong to the user's stage (performance thresholds, device testing, running the whole system, release) do not become work in the package; write one line in `What to do` saying they belong to the user's build/test/release stage.
+- Specification goals that belong to the user's stage (performance thresholds, device testing, running the whole system, release) do not become work in the package; write them in the `User's stage` row of `What to do`, saying they belong to the user's build/test/release stage.
 - QGs do not use test/build/run results as a baseline.
   Do not write QGs like "test X is green", "the full test suite is green", "`npm run build` passes", "seen in the browser…", "evidence on the real database" or a measurement.
   Write the source logic that must hold: situation → where it is handled → outcome/state and failure branches, enough for the verification role to trace through the source and conclude.
@@ -130,6 +129,7 @@ Per the [router](layered-task-execution.instructions.md#verification-by-reasonin
   Do not hide a missing decision inside the word "integrate".
 - Settle in the Plan the decisions that the coding checklist has Implement hand back instead of making (items CC-03 and CC-28 of the [coding checklist](coding-checklist.instructions.md)).
   `How to do it` names each dependency the task adds that the repository does not have yet (for example a package, a framework or a library), with the REQ that needs it and what was read in the repository to conclude that nothing there already provides it.
+  It names each third-party package by its exact name in its registry, in a code span, with its ecosystem and the dependency file it goes in: this list is the only approval Implement has to add a package, and the [Security Gate](security-review.instructions.md#stage-2-layer-a-local-scan) of the Review compares the packages the change adds with it, so a misspelled or invented package name is caught.
   For each change to a stored format, a schema or a public contract (API, event, file format), it states how existing data and callers keep working, or the migration and the task that writes it.
   A choice among these that changes the result and that no source settles is asked per [Investigating and settling decisions](#investigating-and-settling-decisions).
 - Pick `implementation_roles` and responsibilities by the work, not by the number of layers or directories; pick `verification_roles` per the section above.
@@ -187,21 +187,21 @@ When the requested outcome cannot be reached correctly without handling one of t
 2. Run the Plan validator (command in the [`pirl-plan` skill's procedure](../../.skills/pirl-plan/SKILL.md#procedure)) and fix structural errors before handoff.
    The validator only checks the handoff input (schema, required fields, roles, dependencies, time zone); it does not grade content.
    The reviewer still has to prove the Plan is right.
-3. `process-auditor` self-evaluates the Plan run, applies improvements and writes the record per the [router](layered-task-execution.instructions.md#self-evaluation-and-improvement).
-   Defects of the Plan itself are fixed in the Plan before handoff; instruction defects do not turn into new product requirements.
+3. Append the Plan execution record (`audit: null`, full `events`, `anomalies` and `metrics`) via `layer_record.py append` per the [router](layered-task-execution.instructions.md#self-evaluation-and-improvement) and [`record-format.md`](../../.skills/pirl-learn/references/record-format.md).
+   Do not spawn `process-auditor` or edit framework files during Plan; framework kaizen runs later in `pirl-learn`.
 
 ## Saving and handoff
 
-- After the final review and self-evaluation, the coordinator and every role complete the [temporary-resource cleanup](layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff) and check again before declaring the Plan ready.
+- After validation and appending the execution record, the coordinator and every role complete the [temporary-resource cleanup](layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff) and check again before declaring the Plan ready.
   A run that ends as a draft or blocked must still clean up what is no longer needed; do not hand Plan clutter to Implement.
 - Save each task file where the user says, or by default under the Hub root, per the [Plan file format](../../.skills/pirl-plan/references/plan-format.md).
   Never overwrite a file that is history: an Implementation Record, a Review report or a self-evaluation record.
-- Adjusting an existing Plan: a task file with status `planned` and no Implementation Record is edited in place, keeping its path, file name, `plan_set`, `task_id` and `created_at`; its content is replaced by the adjusted decisions, not annotated with the old ones, and its `Planning` line records the adjustment run (date, the analysis of the adjustment, the roles that took part, what changed).
+- Adjusting an existing Plan: a task file with status `planned` and no Implementation Record is edited in place, keeping its path, file name, `plan_set`, `task_id` and `created_at`; its content is replaced by the adjusted decisions, not annotated with the old ones, and its `Planning` table records the adjustment run: the date, the analysis of the adjustment and what changed in the `Analysis` row, the roles that took part in the `Roles` row.
   A task file that has an Implementation Record or a Review report is not rewritten by this layer: the adjustment goes into a new task file of the package, except a change the user confirmed, which follows the [Changes to the Plan confirmed by the user](implement.instructions.md#changes-to-the-plan-confirmed-by-the-user) section.
 - A run ends in one of three outcomes: `ready` (every task file has all its decisions), `draft` (task files exist and some parts are marked unsettled), `blocked` (no task file written, because no part had enough basis).
-  A `blocked` run writes no package; its final reply says that, why, which decisions are asked, which content is requested, and what the `Planning` line would have held: the request analysis and the roles it named.
+  A `blocked` run writes no package; its final reply says that, why, which decisions are asked, which content is requested, and what the `Planning` table would have held: the request analysis and the roles it named.
   Its record has `plan_set: null` and `task_ids: []` ([Record](self-evaluation.instructions.md#record)).
-- State clearly whether the Plan has all decisions or still has unsettled parts, its path (or that no file was written) and the self-improvement result per the router's reporting section.
+- State clearly whether the Plan has all decisions or still has unsettled parts, its path (or that no file was written) and the appended execution `record_id` per the router's reporting section.
   Do not call a draft with insufficient input ready for Implement.
 - The final reply answers the [Clean Plan](#clean-plan) questions, one short answer each, with the warnings of question 2 in its body and each point still waiting on the user as one point of "Needs confirmation" ([CONTEXT.md](../../CONTEXT.md#5-closing-block-needs-confirmation)).
   A `blocked` run answers questions 1 and 2.

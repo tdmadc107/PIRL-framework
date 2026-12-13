@@ -1,11 +1,11 @@
 ---
 name: "Review Layer Instructions"
-description: "Check the Plan's quality gates by reasoning on the source, without relying on builds/tests, and report Business, the coding checklist result and Evaluations (assessment of the Implement roles, causes of their issues and improvements applied)."
+description: "Check the Plan's quality gates by reasoning on the source, without relying on builds/tests, and report Business, the coding checklist result, the Security Gate result and factual Evaluations of the Implement roles (deferring root-cause kaizen to pirl-learn)."
 applyTo: ".agents/instructions/review.instructions.md"
 metadata:
   id: ".agents/instructions/review"
   kind: "instruction"
-  version: "2.6.3"
+  version: "2.8.1"
   status: "active"
 ---
 
@@ -16,12 +16,12 @@ Reading or updating a Plan/report file does not activate another layer.
 
 This contract owns the decisions and the exit conditions of a Review against a Plan; the run is carried out through the [`pirl-review` skill](../../.skills/pirl-review/SKILL.md), which owns the run procedure, the report template, its presentation rules, its location and the helper script.
 Review must distinguish a wrong product, insufficient evidence and instructions that led an agent to a wrong decision.
-Use exactly the three sections `Business`, `Coding checklist` and `Evaluations`; keep IDs, symbols, role names and paths verbatim, and explain in plain English.
+Use exactly the four sections `Business`, `Coding checklist`, `Security` and `Evaluations`; keep IDs, symbols, role names and paths verbatim, and explain in plain English.
 
 ## AI Agent roles at the Review layer
 
 The role catalog lives in the [standalone and maintenance instructions](standalone-and-maintenance.instructions.md#role-catalog) and the assignment principles in the [router](layered-task-execution.instructions.md#assignment-principles); each role's expertise lives in the role file linked in the table.
-Review picks `review_roles` by the `volume` of the reviewed Implement run, recorded in the Implementation Record per the [Recording results section](implement.instructions.md#recording-results); when an older record has no `volume`, the coordinator computes it from the reviewed diff by the same rule and states it in `implementation_target`.
+Review fetches the diff and computes `volume` directly with `.skills/pirl-review/scripts/pr_diff.py` (`small` below 300 changed lines, `medium` from 300 to 1000 lines, `large` above 1000 lines, over non-Hub files) from the Pull Request via GitHub CLI (`--pr`), or falls back to local `git diff <base>...<head>` (`--base <ref> [--head <ref>]`) when `gh` is unavailable; pick `review_roles` by that `volume` and state the PR (or `base...head` refs), commits and `volume` in `implementation_target`.
 `code-reviewer` is the main role in every round: it owns the conclusion of every QG that is not a UI QG, finds the FINDs and decides every FIND, RISK and BLOCK of the round.
 The other roles join only as the "Select when" column says, and each receives only the part its row names.
 Who performs each role, including the review agent that performs the roles joining after `code-reviewer`, follows the [delegation rules](../../AGENTS.md#ai-agent-roles).
@@ -33,9 +33,11 @@ Who performs each role, including the review agent that performs the roles joini
 | [`solution-architect`](../roles/solution-architect.role.md) | `medium`: `code-reviewer`'s result has a RISK or a BLOCK caused by the implementation; `large`: every round, after `code-reviewer` | `medium`: analyze each RISK and BLOCK for the contracts, ownership, task boundaries and dependencies it touches and name its owner; `large`, contract and boundary check: whether each conclusion of `code-reviewer` still holds at the contracts, ownership, task boundaries and dependencies the diff touches (other consumers, shared components, other tasks) | As `code-analyst`, for that aspect |
 | [`business-analyst`](../roles/business-analyst.role.md) | `medium`: `code-reviewer`'s result has a RISK or a BLOCK caused by the implementation; `large`: every round, after `code-reviewer` | `medium`: analyze each RISK and BLOCK against the REQs, the `Required logic` and the user's decisions; `large`, requirement check: whether each QG verdict of `code-reviewer` is true to its REQ, its `Required logic` and the user's decisions, with no self-invented criterion | As `code-analyst`, for that aspect |
 | [`ux-designer`](../roles/ux-designer.role.md) | The diff changes the UI, at every `volume` | Read Implement's `layout_verification` and screenshots and conclude the UI QGs against them | Each UI QG has a conclusion with the screenshots and source checked |
-| [`process-auditor`](../roles/process-auditor.role.md) | Every Review round; not recorded in `review_roles` | Re-evaluate the Implement roles (Evaluations section) and return each EVAL to `code-reviewer`; self-evaluate the Review run per the [router](layered-task-execution.instructions.md#self-evaluation-and-improvement) | Evaluations, written by `code-reviewer`, cover the Implement team; record written; improvements applied or summarized for the user |
+| [`security-scanner`](../roles/security-scanner.role.md) | The [Security Gate](security-review.instructions.md#stage-1-trigger-on-security-touchpoints) finds a touchpoint, at every `volume` | Analyze the change in three phases per [Stage 3](security-review.instructions.md#security-scanner-three-phase-analysis) and return its candidates | Each touchpoint traced; each candidate has its category, `path:line`, trigger → mechanism → consequence, exploit scenario and recommendation, or no candidate is stated with the touchpoints traced |
+| [`security-verifier`](../roles/security-verifier.role.md) | `security-scanner` or `code-reviewer` returned at least one security candidate | Score each candidate from 1 to 10 and keep only those scored 8 or more, per [Stage 3](security-review.instructions.md#security-verifier-false-positive-filter) | Each candidate is kept with its score and source, or dropped with the exclusion, precedent or score that drops it |
 
 - `review_roles` lists the roles that actually ran, in the table's order.
+  The two security roles examine only the [Security Gate](security-review.instructions.md); a security suspicion of `code-reviewer` that breaks a QG stays its own question, and one that breaks no QG goes to `security-verifier` as a candidate.
   A role that joins because of a RISK or a BLOCK runs after `code-reviewer` and receives only those items.
   Under `large`, each of the three checking roles examines only its own aspect of `code-reviewer`'s conclusions, so no aspect has two owners.
   A conclusion of the review agent is an input to `code-reviewer`, which settles the item on the source; where they differ, the report states which conclusion holds and the source that decides it.
@@ -50,15 +52,16 @@ Who performs each role, including the review agent that performs the roles joini
 
 ## Inputs and permissions
 
-- Read exactly the `pirl-plan/v1` Plan, the Implementation Record, the source/diff of the assigned run and any earlier report for the same task.
-  Identify the snapshot before concluding and read it per the [Shared snapshots and older records section](layered-task-execution.instructions.md#shared-snapshots-and-older-records) of the router.
+- Require the Pull Request (number or URL) — or a base Git ref (`--base <ref>`) when `gh` CLI is unavailable — together with the `pirl-plan/v1` Plan, the Implementation Record and any earlier report for the same task; if neither a readable PR nor a base ref is provided, ask the user (or record `BLOCKED`).
+  Fetch the diff metadata, exact `volume` and unified diff with `.skills/pirl-review/scripts/pr_diff.py` (`--pr` via `gh`, falling back to `--base <ref> [--head <ref>]` via local `git diff`), identify the snapshot before concluding and read it per the [Shared snapshots and older records section](layered-task-execution.instructions.md#shared-snapshots-and-older-records) of the router.
 - Conclude each QG on the final source; when several tasks share a snapshot, record the shared snapshot in `implementation_target`.
   A mismatch with an earlier task's QG that belongs to a later task, in the order rebuilt per the router, is not a FAIL of the earlier task and is not counted against the earlier task's Implement roles; if it lies outside the later task's REQs, it is a FIND of the later task.
   An unowned change is not a FIND of any task: if it breaks a QG of the task under review, record that QG `BLOCKED` with an `escalate` BLOCK because there is no owner to assign a `repair` to; otherwise state it in `implementation_target` and `Next`.
 - A Plan with `Confirmed change` annotations is the current Plan: conclude the QGs against it, after finding the trace of each annotation per the [Implement rule](implement.instructions.md#changes-to-the-plan-confirmed-by-the-user): the `plan_amendments` field of the Implementation Record, or the record of the Plan run for the same task whose `record_id` the annotation states.
   An annotation without any trace, or whose trace does not state the user's confirmation of that change, is not a baseline: conclude the QGs against the value before the change and record an `escalate` BLOCK for the user to confirm.
 - Product source, tests, config, the Plan and the Implementation Record are read-only inputs.
-  Review writes this run's report; framework files are edited only by `process-auditor` per the [router](layered-task-execution.instructions.md#self-evaluation-and-improvement).
+  Review writes this run's report and execution record (`audit: null`); it does not spawn `process-auditor` or edit framework files (framework kaizen runs later in `pirl-learn`).
+  The scan of the [Security Gate](security-review.instructions.md#stage-2-layer-a-local-scan) reads the target repository and writes nothing in it.
   Do not edit the product, the Plan or the Implementation Record.
 
 ## Business: prove or refute each suspicion
@@ -90,7 +93,7 @@ Who performs each role, including the review agent that performs the roles joini
 6. Give instructions by the mechanism to fix, file/symbol, order and the outcome to preserve; instructions cover editing source, documentation or tests under FUT; do not assign builds or running tests outside FUT.
    A FIND within the Plan's scope uses `repair`; if it changes settled behavior, paths or decisions, use `replan`.
    While any `replan` remains, leave `repair_roles` empty and hand off to Plan.
-   If the fix stays within scope, the repair team is exactly the implementation roles accountable for `repair` FINDs, `repair` CODE items of the [Coding checklist section](#coding-checklist-check-the-code-against-the-checklist) and `retry` BLOCKs, in handoff order.
+   If the fix stays within scope, the repair team is exactly the implementation roles accountable for `repair` FINDs, `repair` CODE items of the [Coding checklist section](#coding-checklist-check-the-code-against-the-checklist), `repair` SEC items of the [Security section](#security-check-the-change-against-the-security-gate) and `retry` BLOCKs, in handoff order.
    RISKs are deferred: `Instructions` and `Revisit when` name the task and layer that will handle them or the work the user needs to assign; while there is no owning task, do not write "a later run" or "the next edit of <file>", and instructions for another task to handle name that task.
    `escalate` BLOCKs move to another owner.
    Assign `retry` only when there is a new action/condition; do not open another round for the same blocker.
@@ -109,35 +112,34 @@ This section keeps the coding checklist apart from Business: a CODE item is not 
    So no point is both a FIND and a CODE item, and no fix is assigned twice.
 4. Each CODE item covers one checklist item at one `path:start-end` range: a range that breaks several items has one CODE item per item, and an item broken at several ranges has one CODE item per range, so that no violation is merged away.
    Its fields, per the [report format](../../.skills/pirl-review/references/review-format.md), name the item ID, the REQ whose part holds the unit, the range, the rule broken and where it is stated, what the code does, what it must hold instead, the implementation role that owns the unit, instructions limited to that range and that item, and the disposition.
-5. The disposition is `repair` when the fix stays within the Plan's scope, and `replan` when it needs a decision the Plan does not hold (for example a new dependency under item CC-03, or a change to a public contract under item CC-28).
+5. The disposition is `repair` when the fix stays within the Plan's scope, and `replan` when it needs a decision the Plan does not hold (for example a change to a public contract under item CC-28).
+   A dependency the Plan does not name is a SEC item of the [Security section](#security-check-the-change-against-the-security-gate), not a CODE item of item CC-03.
 6. `coding_checklist` is `FAIL` when the section holds a CODE item, otherwise `PASS`, whatever `business_verdict` is: a report can have Business `PASS` and `coding_checklist: FAIL`.
    The implementation roles that own `repair` CODE items are part of `repair_roles` (step 6 of the [Business section](#business-prove-or-refute-each-suspicion)), and `Next` names the repair run that handles them, also when Business is `PASS`.
 
+## Security: check the change against the Security Gate
+
+This section keeps the security check apart from Business and from the coding checklist: a SEC item is not a FIND or a CODE item and concludes no QG.
+The [Security Gate instructions](security-review.instructions.md) own its four stages, its SEC items and `security_verdict`.
+
+1. The coordinator runs the scan of [Stage 2](security-review.instructions.md#stage-2-layer-a-local-scan) on the reviewed snapshot and decides the trigger of [Stage 1](security-review.instructions.md#stage-1-trigger-on-security-touchpoints); with no touchpoint, `security_verdict` is `N/A`.
+2. Otherwise `security-scanner` and then, when it or `code-reviewer` returns a candidate, `security-verifier` run per [Stage 3](security-review.instructions.md#stage-3-layer-b-analysis-by-two-security-roles), each in its own agent, and the coordinator adds the items of [Stage 4](security-review.instructions.md#stage-4-layer-c-boundary-of-the-repository).
+3. The coordinator writes the SEC items and sets `security_verdict` per [Writing SEC items](security-review.instructions.md#writing-sec-items) and [`security_verdict`](security-review.instructions.md#security_verdict).
+   The implementation roles that own `repair` SEC items are part of `repair_roles` (step 6 of the [Business section](#business-prove-or-refute-each-suspicion)), and `Next` names the repair run that handles them and the user's input that each `escalate` item waits for.
+
 ## Evaluations: assessing Implement roles
 
-This section answers: did each role of the reviewed Implement run do its assigned part correctly, and if not, what was the root cause and where was the framework improved.
-The Review's `process-auditor` carries out this section together with the Review run's self-evaluation, per the [router](layered-task-execution.instructions.md#self-evaluation-and-improvement), and returns each EVAL with its fields to `code-reviewer`, which writes them in the `Evaluations` section of the report.
-Review also knows the FINDs that the Implement run missed, so this evaluation has more evidence than Implement's own self-evaluation.
+This section answers factually: did each role of the reviewed Implement run deliver its assigned part without missed defects?
+`code-reviewer` writes this section directly during Review without spawning `process-auditor` or editing framework files; root-cause classification and framework kaizen run later in the independent **Learn** layer (`pirl-learn`).
 
-1. Find the record of the reviewed Implement run with `python -B .agents/evals/layer_record.py query --layer implement --plan-set <plan-set> --task <task-id>`.
-   In the result, pick the latest record whose `roles` list contains the Implement roles to evaluate and write it into the Review record's `evaluates`.
-   A record that only applies improvements or corrections (`supersedes` set, `roles` containing only `coordinator`) is not the evaluated record; mention it in the EVAL's Evidence field.
-   A correction record that carries all the roles is itself the evaluated record.
-   Then list the rules that changed since that run with `python -B .agents/evals/layer_record.py changed --since <record_id> --now <manifest ID>`, where the manifest ID is the one in this run's `framework_ref`, because framework maintenance and the improvements of later runs may have changed the rules since the Implement run.
+1. Look up the reviewed Implement run's record with `python -B .agents/evals/layer_record.py query --layer implement --plan-set <plan-set> --task <task-id>` and write its `record_id` into the Review record's `evaluates` (or `null` if none exists).
 2. Create one EVAL for each role in `effective_implementation_roles`, then each verification role of the Plan, in the Implementation Record's order.
-   Evaluate against the work, information and instructions actually assigned; do not fail the whole team over one bug.
-   A verification role is evaluated on its QG conclusions, each compared with the conclusion of the same QG in this report's `Business` section: where they agree, the Implement conclusion stands; where they differ, the sources cited in the report decide which conclusion holds.
-   It is also evaluated on whether it missed FINDs that Review found and whether it relied on run results instead of reasoning; the role that owned the coding checklist check at Implement is evaluated on this report's CODE items against its `coding_checklist` result.
-   The evaluation does not trace a QG again; it screens these conclusions per [Screening every conclusion](self-evaluation.instructions.md#screening-every-conclusion).
-3. Each issue of an Implement role is classified by cause and improved per the [self-evaluation instructions](self-evaluation.instructions.md#issues-and-causes), recorded in the Review record with `record` set to the record in `evaluates`; the issue is attributed to the task and run that produced it per the [Shared snapshots and older records section](layered-task-execution.instructions.md#shared-snapshots-and-older-records) of the router.
-   The EVAL records the cause, the `issue_key` and where it was fixed, or that it is pending the user.
-4. Evaluate each decision against the rules at the version the Implement run applied, its `framework_ref`.
-   When the rule that a decision follows or breaks is in a section that `changed` lists, or in a listed file when the rule names no section, also read that rule in its current version: when the current rule already leads to the right decision, the change already covers the case, so the decision needs no new improvement; the EVAL's Evidence states that the rule changed since the Implement run, names the section, and no issue is recorded for it.
-   When the current rule still leads to the wrong decision, the issue is classified as step 3 says; a change that an earlier record made for the same `issue_key` or rule makes it an `ineffective_fix`.
-   When `changed` reports `known: false` (the Implement record names no version manifest, or that manifest is not stored on this machine), the EVAL's Evidence states that the version the Implement run applied could not be compared, and the evaluation uses the current version.
-   A product defect is still a FIND or a BLOCK of the Business section, whatever the version.
-5. Do not invent issues.
-   Role or instruction issues do not lower the Business verdict and do not block handing off a delivery that already qualifies; if the report itself is wrong, fix the report before settling it.
+   Evaluate against the work and instructions actually assigned; do not fail the whole team over one bug.
+   Compare each verification role's QG conclusions against this report's `Business` section, note any FIND, CODE or `repair` SEC item missed by Implement/Verify, and attribute mismatches to the owning task per the [Shared snapshots and older records section](layered-task-execution.instructions.md#shared-snapshots-and-older-records) of the router.
+3. For a clean role, set `Result: PASS`, `Issue: none`, `Cause: none`, `Fix: none`.
+   For a role with a missed defect or grounded discrepancy, set `Result: FAIL` (or `BLOCKED`), state the factual `Issue` and `Evidence`, set `Cause: deferred to pirl-learn` and `Fix: deferred to pirl-learn`, and log a corresponding `missed-defect` (or `mismatch`) entry in the Review execution record's `anomalies` array so `pirl-learn` picks it up automatically.
+4. Do not invent issues.
+   Role or instruction issues do not lower the Business verdict and do not block handing off a delivery that already qualifies.
 
 ## Report and rounds
 
@@ -152,17 +154,17 @@ When editing a settled report, record the reason for the edit in the report and 
 
 Run the report validator (command in the [`pirl-review` skill's procedure](../../.skills/pirl-review/SKILL.md#procedure)) and fix structural errors before the final response.
 
-The coordinator and every Review role carry out the [temporary-resource cleanup](layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff) after the final verification, self-evaluation and record writing, then check again before the final response.
+The coordinator and every Review role carry out the [temporary-resource cleanup](layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff) after report validation and appending the Review execution record, then check again before the final response.
 The rule applies even when Business is FAIL or the Review is blocked; do not claim completion just because the report and validator pass.
 
-`verdict` equals `business_verdict`.
-`status: completed` means the evaluation is complete: Business has a well-grounded conclusion, the `Coding checklist` section covers every unit of code the diff creates or changes, Evaluations cover the Implement team, the Review record is written, and temporary resources have been cleaned up and checked again under the shared contract.
+`verdict` is the stronger of `business_verdict` and `security_verdict` in the order `FAIL` > `BLOCKED` > `PASS`, where `security_verdict: N/A` counts as `PASS`; `coding_checklist` has its own result and does not change `verdict`.
+`status: completed` means the evaluation is complete: Business has a well-grounded conclusion, the `Coding checklist` section covers every unit of code the diff creates or changes, the `Security` section has a `security_verdict` reached per the Security Gate, Evaluations cover the Implement team, the Review record is written, and temporary resources have been cleaned up and checked again under the shared contract.
 A Business FAIL can still be a completed Review.
 Missing input needed for the evaluation uses `status: blocked`.
 
-If the Implementation Record or the implementation run's input is missing, keep a draft that has the report's three sections and states exactly the missing input.
+If the Implementation Record or the implementation run's input is missing, keep a draft that has the report's four sections and states exactly the missing input.
 A draft that does not meet the contract cannot be used as a source for assigning product repairs.
 Complete it directly on the draft when the input arrives; do not open a round just to fill in missing information.
 
-Report the Business result and, apart from it, the coding checklist result with the number of CODE items, the level of evaluation completion, the self-improvement result per the router's reporting section and links to the report/Plan.
+Report the Business result and, apart from it, the coding checklist result with the number of CODE items, the `security_verdict` with the number of SEC items of each disposition, the level of evaluation completion, the appended execution `record_id` and any anomalies logged for `pirl-learn` per the router's reporting section and links to the report/Plan.
 Finish at handoff; do not implement the product, pick the next task or open a new Review round on your own.

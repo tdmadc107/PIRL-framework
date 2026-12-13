@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Start, append, check and query layer self-evaluation records, and list the rules changed since a run.
+"""Start, append, check and query layer execution and Learn audit records, and list rules changed since a run.
 
 Records live in .agents/evals/records/<layer>/<YYYY-MM-DD>.jsonl, one JSON object per line, append-only.
+Plan, Implement and Review runs append structured execution records (events, anomalies, metrics, roles, outcome)
+with `audit: null`; the independent Learn layer (`pirl-learn`) audits those records via `process-auditor`,
+applies framework improvements and appends a `learn` record referencing them in `evaluates_records`.
 `start` also stores the version manifest of the framework in force (a hash of every framework file and of every
 section of its Markdown files) in .agents/evals/records/manifests/<id>.json, once per version, so that `changed` can
 list the files and sections whose content differs between the version an earlier run applied and the current one.
 That directory is ignored by Git: records stay on the local machine and are still read by `query` and `check`.
-The record contract (when to write, field meanings, causes, fix rules) is owned by the router,
-section "Self-evaluation and improvement"; this tool only enforces the structure of that contract.
 """
 
 from __future__ import annotations
@@ -29,28 +30,43 @@ from validate_layer_artifact import (  # noqa: E402
 
 # Every schema ever written stays readable; bump CURRENT when the record shape changes.
 # v2 adds framework_ref.manifest, the version manifest that `start` stored for the run.
-# A v1 record names no version manifest.
-# v3 adds outcome.coding_checklist to a Review record; a stored v1 or v2 record was written without it.
+# v3 adds outcome.coding_checklist to a Review record.
+# v4 adds the independent `learn` layer, nullable `audit` on plan/implement/review records, `evaluates_records`,
+# and structured telemetry (`events`, `anomalies`, `metrics`) so `pirl-learn` can audit a package without raw transcripts.
 SCHEMA_WITHOUT_MANIFEST = "pirl-record/v1"
-CURRENT_SCHEMA = "pirl-record/v3"
-READABLE_SCHEMAS = (SCHEMA_WITHOUT_MANIFEST, "pirl-record/v2", CURRENT_SCHEMA)
+CURRENT_SCHEMA = "pirl-record/v4"
+READABLE_SCHEMAS = (SCHEMA_WITHOUT_MANIFEST, "pirl-record/v2", "pirl-record/v3", CURRENT_SCHEMA)
+SCHEMAS_WITH_CODING_CHECKLIST = ("pirl-record/v3", CURRENT_SCHEMA)
 RECORDS = ".agents/evals/records"
 # Version manifests of the framework versions that runs applied, one file per version: <id>.json, written by `start`.
 MANIFESTS = RECORDS + "/manifests"
 MANIFEST_ID = re.compile(r"[0-9a-f]{12}")
 HEADING = re.compile(r"^(#{1,6}) (.+?)\s*$")
 FENCE = re.compile(r"^(`{3,}|~{3,})")
-LAYERS = ("plan", "implement", "review")
-LAYER_USAGES = {"plan": {"plan", "audit"}, "implement": {"implement", "verify", "audit"}, "review": {"review", "audit"}}
+LAYERS = ("plan", "implement", "review", "learn")
+LAYER_USAGES = {
+    "plan": {"plan"},
+    "implement": {"implement", "verify"},
+    "review": {"review"},
+    "learn": {"audit"},
+}
 OUTCOMES = {
     "plan": ("ready", "draft", "blocked"),
     "implement": IMPLEMENT_STATUSES,
     "review": REVIEW_STATUSES,
+    "learn": ("clean", "improved", "pending_user", "blocked"),
 }
 MODES = ("agent", "self")
 RESULTS = ("PASS", "FAIL", "BLOCKED")
 CAUSES = ("instruction", "ineffective_fix", "input", "execution")
 PENDING_REASONS = ("mode_self", "safety", "repository")
+EVENT_KINDS = ("normal", "decision", "command", "retry", "workaround", "blocker")
+EVENT_RESULTS = ("PASS", "FAIL", "BLOCKED", "INFO", "SKIPPED")
+ANOMALY_KINDS = (
+    "retry", "fallback", "deviation", "blocker", "mismatch",
+    "missed-defect", "prompt-issue", "tool-error", "rule-gap", "cost-spike",
+)
+ANOMALY_IMPACTS = ("low", "medium", "high")
 FRAMEWORK_PATHS = ("AGENTS.md", "CONTEXT.md", ".agents/instructions", ".agents/roles", ".agents/evals", ".skills", "bin")
 # Tracked paths that are deliberately not framework content. Every tracked file sits under one of the two lists;
 # a test fails when a new path appears in neither, so adding one is a decision, not an accident.
@@ -61,7 +77,9 @@ LANDING = tuple("landing/" + name for name in ("404.html", "favicon.ico", "favic
                                                "og.png", "pirl-install-poster.png", "pirl-install.mp4",
                                                "pirl-layers-poster.png", "pirl-layers.mp4", "robots.txt", "site.webmanifest",
                                                "sitemap.xml", "support-qr.jpg"))
-NOT_FRAMEWORK_TRACKED = (".gitignore", "CHANGELOG.md", "LICENSE", "README.md", "package.json", MANIFEST) + LANDING
+# The workflow that publishes the npm package from main, kept in this repository only.
+PUBLISH_WORKFLOW = ".github/workflows/publish.yml"
+NOT_FRAMEWORK_TRACKED = (".gitignore", "CHANGELOG.md", "LICENSE", "README.md", "package.json", MANIFEST, PUBLISH_WORKFLOW) + LANDING
 # Inside FRAMEWORK_PATHS but not framework content: the records themselves and Python caches.
 NOT_FRAMEWORK = (RECORDS + "/", "__pycache__/")
 KEBAB = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -132,11 +150,65 @@ def _relative(value: Any, label: str, errors: list[str]) -> str:
     return text
 
 
+def _validate_events(events: Any, required: bool, errors: list[str]) -> None:
+    if events is None and not required:
+        return
+    for index, event in enumerate(_list(events, "events", errors, required=required)):
+        label = f"events[{index}]"
+        if not isinstance(event, dict):
+            errors.append(f"{label}: expected an object")
+            continue
+        _text(event.get("step"), f"{label}.step", errors)
+        if event.get("kind") not in EVENT_KINDS:
+            errors.append(f"{label}.kind: expected one of {', '.join(EVENT_KINDS)}")
+        _text(event.get("actor"), f"{label}.actor", errors)
+        _text(event.get("detail"), f"{label}.detail", errors)
+        res = event.get("result")
+        if res is not None and res not in EVENT_RESULTS:
+            errors.append(f"{label}.result: expected one of {', '.join(EVENT_RESULTS)}")
+
+
+def _validate_anomalies(anomalies: Any, required: bool, errors: list[str]) -> None:
+    if anomalies is None and not required:
+        return
+    if not isinstance(anomalies, list):
+        errors.append("anomalies: expected an array")
+        return
+    for index, item in enumerate(anomalies):
+        label = f"anomalies[{index}]"
+        if not isinstance(item, dict):
+            errors.append(f"{label}: expected an object")
+            continue
+        if item.get("kind") not in ANOMALY_KINDS:
+            errors.append(f"{label}.kind: expected one of {', '.join(ANOMALY_KINDS)}")
+        _text(item.get("actor"), f"{label}.actor", errors)
+        _text(item.get("detail"), f"{label}.detail", errors)
+        if item.get("impact") not in ANOMALY_IMPACTS:
+            errors.append(f"{label}.impact: expected one of {', '.join(ANOMALY_IMPACTS)}")
+        ref = item.get("ref")
+        if ref is not None and (not isinstance(ref, str) or not ref.strip()):
+            errors.append(f"{label}.ref: expected non-empty text or null")
+
+
+def _validate_metrics(metrics: Any, errors: list[str]) -> None:
+    if metrics is None:
+        return
+    if not isinstance(metrics, dict):
+        errors.append("metrics: expected an object")
+        return
+    for key, value in metrics.items():
+        if not isinstance(key, str) or not key.strip():
+            errors.append("metrics: keys must be non-empty strings")
+        elif isinstance(value, bool) or not isinstance(value, (int, float, str)):
+            errors.append(f"metrics.{key}: expected a number or string")
+
+
 def validate_record(record: dict[str, Any], others: list[dict[str, Any]], root: Path, catalog: dict[str, set[str]]) -> list[str]:
-    """Check one record against the v1 contract; `others` are the records written at or before it."""
+    """Check one record against the record contract; `others` are the records written at or before it."""
 
     errors: list[str] = []
-    if record.get("schema") not in READABLE_SCHEMAS:
+    schema = record.get("schema")
+    if schema not in READABLE_SCHEMAS:
         return [f"schema must be one of {', '.join(READABLE_SCHEMAS)}"]
     by_id = {item.get("record_id"): item for item in others}
     layer = record.get("layer")
@@ -149,7 +221,7 @@ def validate_record(record: dict[str, Any], others: list[dict[str, Any]], root: 
         errors.append("framework_ref.commit: expected a git commit hash or 'none' (from `start`)")
     elif not isinstance(ref.get("files"), dict) or not all(isinstance(v, str) for v in ref["files"].values()):
         errors.append("framework_ref.files: expected an object of path -> content hash (from `start`)")
-    elif record.get("schema") != SCHEMA_WITHOUT_MANIFEST:
+    elif schema != SCHEMA_WITHOUT_MANIFEST:
         manifest = ref.get("manifest")
         if not isinstance(manifest, str) or not MANIFEST_ID.fullmatch(manifest) or not _manifest_file(root, manifest).is_file():
             errors.append("framework_ref.manifest: expected the ID of a version manifest stored by `start` in " + MANIFESTS)
@@ -163,9 +235,11 @@ def validate_record(record: dict[str, Any], others: list[dict[str, Any]], root: 
         errors.append("task: expected an object")
         task = {}
     # A Plan run that stops before writing any task file ends `blocked` and has neither package nor task.
-    unwritten = (layer == "plan" and outcome.get("status") == "blocked"
-                 and task.get("plan_set") is None and task.get("task_ids") == [])
-    if not unwritten:
+    # A Learn run that audits across packages may also omit plan_set and task_ids.
+    unwritten_plan = (layer == "plan" and outcome.get("status") == "blocked"
+                      and task.get("plan_set") is None and task.get("task_ids") == [])
+    cross_package_learn = (layer == "learn" and task.get("plan_set") is None and task.get("task_ids") == [])
+    if not (unwritten_plan or cross_package_learn):
         _text(task.get("plan_set"), "task.plan_set", errors)
         ids = _list(task.get("task_ids"), "task.task_ids", errors)
         if any(not isinstance(t, str) or not TASK.fullmatch(t) for t in ids):
@@ -180,7 +254,7 @@ def validate_record(record: dict[str, Any], others: list[dict[str, Any]], root: 
         errors.append(f"outcome.status: expected one of {', '.join(OUTCOMES[layer])} for layer {layer}")
     if layer == "review" and outcome.get("verdict") not in VERDICTS:
         errors.append("outcome.verdict: expected PASS, FAIL or BLOCKED for a Review record")
-    if layer == "review" and record.get("schema") == CURRENT_SCHEMA and outcome.get("coding_checklist") not in CODING_CHECKLIST_RESULTS:
+    if layer == "review" and schema in SCHEMAS_WITH_CODING_CHECKLIST and outcome.get("coding_checklist") not in CODING_CHECKLIST_RESULTS:
         errors.append("outcome.coding_checklist: expected PASS, FAIL or N/A for a Review record")
     _text(outcome.get("summary"), "outcome.summary", errors)
 
@@ -209,21 +283,48 @@ def validate_record(record: dict[str, Any], others: list[dict[str, Any]], root: 
             errors.append(f"{label}.result: expected PASS, FAIL or BLOCKED")
         _text(entry.get("assignment"), f"{label}.assignment", errors)
 
-    audit = record.get("audit")
-    if not isinstance(audit, dict) or audit.get("mode") not in MODES:
-        errors.append("audit.mode: expected agent or self")
-        audit = {}
-    if audit.get("role") != "process-auditor":
-        errors.append("audit.role: must be process-auditor")
+    audit_raw = record.get("audit")
+    deferred_audit = (audit_raw is None and schema == CURRENT_SCHEMA and layer in ("plan", "implement", "review"))
+    audit: dict[str, Any] = {}
+    if deferred_audit:
+        # Deferred-audit execution records must capture structured events and anomalies for `pirl-learn`.
+        _validate_events(record.get("events"), required=True, errors=errors)
+        _validate_anomalies(record.get("anomalies"), required=True, errors=errors)
+    else:
+        if not isinstance(audit_raw, dict) or audit_raw.get("mode") not in MODES:
+            errors.append("audit.mode: expected agent or self")
+        else:
+            audit = audit_raw
+        if audit.get("role") != "process-auditor":
+            errors.append("audit.role: must be process-auditor")
+        _validate_events(record.get("events"), required=False, errors=errors)
+        _validate_anomalies(record.get("anomalies"), required=False, errors=errors)
+    _validate_metrics(record.get("metrics"), errors)
 
     for key in ("evaluates", "supersedes"):
         value = record.get(key)
         if value is not None and value not in by_id:
             errors.append(f"{key}: record {value} does not exist")
 
+    evaluated_ids: set[str] = set()
+    if record.get("evaluates") is not None:
+        evaluated_ids.add(str(record["evaluates"]))
+    eval_list = record.get("evaluates_records")
+    if eval_list is not None:
+        for index, rec_id in enumerate(_list(eval_list, "evaluates_records", errors, required=(layer == "learn"))):
+            if not isinstance(rec_id, str) or rec_id not in by_id:
+                errors.append(f"evaluates_records[{index}]: record {rec_id} does not exist")
+            else:
+                evaluated_ids.add(rec_id)
+    elif layer == "learn" and not evaluated_ids and record.get("supersedes") is None:
+        errors.append("evaluates_records: a learn record must name the evaluated record IDs (or supersedes)")
+
     issues = _list(record.get("issues"), "issues", errors, required=False)
     fixes = _list(record.get("fixes"), "fixes", errors, required=False)
-    if audit and audit.get("result") != ("issues" if issues else "clean"):
+    if deferred_audit:
+        if issues or fixes:
+            errors.append("audit: deferred-audit records (audit: null) must have empty issues and fixes")
+    elif audit and audit.get("result") != ("issues" if issues else "clean"):
         errors.append("audit.result: must be 'issues' when issues exist, otherwise 'clean'")
 
     issue_ids: set[str] = set()
@@ -244,8 +345,8 @@ def validate_record(record: dict[str, Any], others: list[dict[str, Any]], root: 
                 errors.append(f"{label}.role: {issue.get('role')} did not take part in this run")
         elif scope not in by_id:
             errors.append(f"{label}.record: record {scope} does not exist")
-        elif scope != record.get("evaluates"):
-            errors.append(f"{label}.record: only the record named in `evaluates` can be judged here")
+        elif scope not in evaluated_ids:
+            errors.append(f"{label}.record: only a record named in `evaluates` or `evaluates_records` can be judged here")
         elif issue.get("role") != "coordinator" and issue.get("role") not in {r.get("role") for r in by_id[scope].get("roles", []) if isinstance(r, dict)}:
             errors.append(f"{label}.role: {issue.get('role')} did not take part in {scope}")
         cause = issue.get("cause")
@@ -460,17 +561,17 @@ def framework_ref(root: Path) -> dict[str, Any]:
         recorded = manifest.get("files", {})
         current = _framework_files(root)
         # Compared with LF line endings, like the installer: a CRLF checkout on Windows is no change of content.
-        changed = sorted({rel for rel, path in current.items()
-                          if hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != recorded.get(rel)}
-                         | {rel for rel in recorded if rel not in current and _is_framework(rel)})
+        changed_files = sorted({rel for rel, path in current.items()
+                                if hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != recorded.get(rel)}
+                               | {rel for rel in recorded if rel not in current and _is_framework(rel)})
         return {"commit": "none", "version": str(manifest.get("version", "")),
-                "files": {rel: _hash(root / rel) for rel in changed}}
+                "files": {rel: _hash(root / rel) for rel in changed_files}}
     commit = (_git(root, "rev-parse", "HEAD") or "").strip() if own_repository else ""
     if not commit:
         return {"commit": "none", "files": {rel: _hash(path) for rel, path in _framework_files(root).items()}}
     status = _git(root, "-c", "core.quotepath=off", "status", "--porcelain", "--untracked-files=all", "--", *FRAMEWORK_PATHS) or ""
-    changed = {line[3:].split(" -> ")[-1].strip('"') for line in status.splitlines() if len(line) > 3}
-    return {"commit": commit, "files": {path: _hash(root / path) for path in sorted(changed) if not _excluded(path)}}
+    changed_files = {line[3:].split(" -> ")[-1].strip('"') for line in status.splitlines() if len(line) > 3}
+    return {"commit": commit, "files": {path: _hash(root / path) for path in sorted(changed_files) if not _excluded(path)}}
 
 
 def _excluded(path: str) -> bool:
@@ -498,7 +599,10 @@ def append(root: Path, data: dict[str, Any]) -> dict[str, Any]:
     now = datetime.now().astimezone()
     record = {"schema": CURRENT_SCHEMA, "record_id": "", "recorded_at": now.isoformat(timespec="seconds"), **data}
     tasks = data.get("task", {}).get("task_ids") if isinstance(data.get("task"), dict) else None
-    base = f"{data.get('layer')}-{now:%Y%m%d-%H%M%S}-{tasks[0] if isinstance(tasks, list) and tasks else 'T00'}"
+    suffix = "PKG" if data.get("layer") == "learn" and isinstance(tasks, list) and len(tasks) > 1 else (
+        tasks[0] if isinstance(tasks, list) and tasks else "T00"
+    )
+    base = f"{data.get('layer')}-{now:%Y%m%d-%H%M%S}-{suffix}"
     existing = {r.get("record_id") for r in stored}
     record_id, number = base, 1
     while record_id in existing:
@@ -565,8 +669,18 @@ def query(root: Path, args: argparse.Namespace) -> list[dict[str, Any]]:
                 continue
         ids = {i.get("id") for i in issues}
         fixes = [f for f in record.get("fixes") or [] if ids & set(f.get("issues") or [])]
-        found.append({"record_id": record.get("record_id"), "layer": record.get("layer"), "task": task,
-                      "outcome": record.get("outcome"), "issues": issues, "fixes": fixes})
+        item: dict[str, Any] = {
+            "record_id": record.get("record_id"),
+            "layer": record.get("layer"),
+            "task": task,
+            "outcome": record.get("outcome"),
+            "issues": issues,
+            "fixes": fixes,
+        }
+        for extra in ("audit", "events", "anomalies", "metrics", "evaluates_records"):
+            if extra in record:
+                item[extra] = record[extra]
+        found.append(item)
     return found
 
 

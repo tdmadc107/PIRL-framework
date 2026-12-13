@@ -116,7 +116,7 @@ class LayerRecordTests(unittest.TestCase):
         self.assertTrue(result["record_id"].startswith("implement-") and result["record_id"].endswith("-T01"))
         self.assertTrue(result["path"].startswith(".agents/evals/records/implement/"))
         [record] = self.stored()
-        self.assertEqual(record["schema"], "pirl-record/v3")
+        self.assertEqual(record["schema"], "pirl-record/v4")
         self.assertEqual(record["outcome"]["summary"], NON_ASCII)
         self.assertIsNotNone(datetime.fromisoformat(record["recorded_at"]).utcoffset())
         code, again = self.append(IMPLEMENT)
@@ -440,6 +440,134 @@ class LayerRecordTests(unittest.TestCase):
         code, result = self.run_tool("changed", "--since", written["record_id"], "--now", now)
         self.assertNotEqual(code, 0)
         self.assertIn("unreadable version manifest", result["errors"][0])
+
+
+
+    def test_v4_deferred_audit_record_requires_events_and_anomalies_and_blocks_issues(self):
+        deferred = {
+            "layer": "implement",
+            "framework_ref": REF,
+            "task": {"plan_set": "site_20261213-100000", "task_ids": ["T01"]},
+            "target_repo": ".",
+            "outcome": {"status": "implemented", "summary": "Completed T01 cleanly"},
+            "roles": [
+                {"role": "backend-developer", "mode": "self", "assignment": "Implement REQ-01", "result": "PASS"},
+                {"role": "code-reviewer", "mode": "agent", "assignment": "Verify QG-01", "result": "PASS"},
+            ],
+            "audit": None,
+            "events": [
+                {"step": "verify-qgs", "kind": "normal", "actor": "code-reviewer", "detail": "QG-01 PASS", "result": "PASS"},
+            ],
+            "anomalies": [
+                {"kind": "retry", "actor": "backend-developer", "detail": "Retried capture once", "impact": "low", "ref": "QG-01"},
+            ],
+            "metrics": {"repairs": 0, "agents_spawned": 1},
+            "issues": [],
+            "fixes": [],
+            "evaluates": None,
+            "supersedes": None,
+        }
+        code, res = self.append(deferred)
+        self.assertEqual(code, 0, res)
+        found = self.run_tool("query", "--plan-set", "site_20261213-100000")[1]
+        self.assertEqual(len(found), 1)
+        self.assertIsNone(found[0]["audit"])
+        self.assertEqual(len(found[0]["events"]), 1)
+        self.assertEqual(len(found[0]["anomalies"]), 1)
+        self.assertEqual(found[0]["metrics"]["repairs"], 0)
+
+        # Reject missing events when audit is null
+        bad_no_events = copy.deepcopy(deferred)
+        bad_no_events["events"] = []
+        code, res = self.append(bad_no_events)
+        self.assertNotEqual(code, 0)
+        self.assertIn("events", " ".join(res["errors"]))
+
+        # Reject non-empty issues when audit is null
+        bad_issues = copy.deepcopy(deferred)
+        bad_issues["issues"] = copy.deepcopy(IMPLEMENT["issues"])
+        bad_issues["fixes"] = copy.deepcopy(IMPLEMENT["fixes"])
+        code, res = self.append(bad_issues)
+        self.assertNotEqual(code, 0)
+        self.assertIn("deferred-audit", " ".join(res["errors"]))
+
+        # Reject invalid anomaly kind
+        bad_anom = copy.deepcopy(deferred)
+        bad_anom["anomalies"][0]["kind"] = "unknown-kind"
+        code, res = self.append(bad_anom)
+        self.assertNotEqual(code, 0)
+        self.assertIn("anomalies[0].kind", " ".join(res["errors"]))
+
+    def test_learn_record_audits_multiple_execution_records_and_enforces_mode_self(self):
+        plan_rec = {
+            "layer": "plan",
+            "framework_ref": REF,
+            "task": {"plan_set": "pkg_20261213-100000", "task_ids": ["T01", "T02"]},
+            "target_repo": ".",
+            "outcome": {"status": "ready", "summary": "Planned 2 tasks"},
+            "roles": [{"role": "business-analyst", "mode": "self", "assignment": "Define REQs", "result": "PASS"}],
+            "audit": None,
+            "events": [{"step": "validate", "kind": "command", "actor": "coordinator", "detail": "Plan valid", "result": "PASS"}],
+            "anomalies": [],
+            "issues": [],
+            "fixes": [],
+            "evaluates": None,
+            "supersedes": None,
+        }
+        impl_rec = {
+            "layer": "implement",
+            "framework_ref": REF,
+            "task": {"plan_set": "pkg_20261213-100000", "task_ids": ["T01"]},
+            "target_repo": ".",
+            "outcome": {"status": "implemented", "summary": "Implemented T01"},
+            "roles": [{"role": "backend-developer", "mode": "self", "assignment": "Code T01", "result": "PASS"}],
+            "audit": None,
+            "events": [{"step": "implement", "kind": "normal", "actor": "backend-developer", "detail": "Edited API", "result": "PASS"}],
+            "anomalies": [{"kind": "rule-gap", "actor": "coordinator", "detail": "Ambiguous rule", "impact": "medium"}],
+            "issues": [],
+            "fixes": [],
+            "evaluates": None,
+            "supersedes": None,
+        }
+        code1, r1 = self.append(plan_rec)
+        self.assertEqual(code1, 0, r1)
+        code2, r2 = self.append(impl_rec)
+        self.assertEqual(code2, 0, r2)
+
+        learn_rec = {
+            "layer": "learn",
+            "framework_ref": REF,
+            "task": {"plan_set": "pkg_20261213-100000", "task_ids": ["T01", "T02"]},
+            "target_repo": ".",
+            "outcome": {"status": "improved", "summary": "Audited 2 records and applied FIX-01"},
+            "roles": [{"role": "process-auditor", "mode": "agent", "assignment": "Audit pkg", "result": "PASS"}],
+            "audit": {"role": "process-auditor", "mode": "agent", "result": "issues"},
+            "issues": [{
+                "id": "ISSUE-01", "issue_key": "ambiguous-step", "role": "backend-developer",
+                "record": r2["record_id"], "cause": "instruction", "decision": "Guessed behavior",
+                "rule": ".agents/instructions/implement.instructions.md#clean-code",
+                "evidence": "Recorded anomaly in impl_rec", "prior_fix": None,
+            }],
+            "fixes": [{
+                "id": "FIX-01", "issues": ["ISSUE-01"], "status": "applied",
+                "files": [{"path": ".agents/instructions/implement.instructions.md", "section": "Clean code"}],
+                "summary": "Clarified step", "checks": ["python -B -m unittest discover"],
+            }],
+            "evaluates": None,
+            "evaluates_records": [r1["record_id"], r2["record_id"]],
+            "supersedes": None,
+        }
+        code3, r3 = self.append(learn_rec)
+        self.assertEqual(code3, 0, r3)
+        self.assertTrue(r3["record_id"].startswith("learn-") and r3["record_id"].endswith("-PKG"))
+        self.assertEqual(self.run_tool("check")[0], 0)
+
+        # Learn record cannot apply fixes in mode: self
+        bad_self = copy.deepcopy(learn_rec)
+        bad_self["audit"]["mode"] = "self"
+        code4, r4 = self.append(bad_self)
+        self.assertNotEqual(code4, 0)
+        self.assertIn("self-evaluation cannot apply", " ".join(r4["errors"]))
 
 
 if __name__ == "__main__":
