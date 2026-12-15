@@ -1,7 +1,7 @@
 {
   "name": "PIRL Framework",
   "short_name": "PIRL",
-  "description": "A Plan · Implement · Review development workflow for AI coding agents.",
+  "description": "A Plan · Implement · Review · Learn workflow with a Security Gate for AI coding agents.",
   "start_url": "/",
   "scope": "/",
   "display": "browser",
