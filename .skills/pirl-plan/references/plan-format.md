@@ -8,6 +8,7 @@ What each section must settle belongs to the [Plan contract](../../../.agents/in
 - Output directory: the directory the user names for the Plan; when the user names none, `.works/` at the Hub root.
 - Package: `<output directory>/<request-slug>_<YYYYMMDD-HHmmss>/`.
   The package directory name is the `plan_set`.
+  A package created before packages moved to `.works/` stays at the Hub root; a task added to it without a named directory joins it there.
 - Task file: `<NN>-plan-<todo-slug>-<YYYYMMDD-HHmmss>.md`, at the root of the package, where `NN` is the task number (`T01` → `01`) and the timestamp is the package timestamp, shared by every file of the package.
 - Slugs are ASCII kebab-case: lowercase letters, digits and single hyphens.
 - Timestamps use the machine's local time zone and carry its UTC offset, for example `+07:00`.

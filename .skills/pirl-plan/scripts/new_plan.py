@@ -50,6 +50,9 @@ def create(root: Path, todo_slug: str, request_slug: str | None, plan_set: str |
         if not plan_set or not PLAN_SET.fullmatch(plan_set):
             raise LayerArtifactError("--plan-set must have the form <request-slug>_<YYYYMMDD-HHmmss>")
         package = base / plan_set
+        if not out_dir and not package.is_dir() and (root / plan_set).is_dir():
+            # A package created before packages moved to .works/ stays at the Hub root.
+            package = root / plan_set
         if not package.is_dir():
             raise LayerArtifactError(f"{shown(package, root)} is not an existing Plan package")
     stamp = PLAN_SET.fullmatch(plan_set).group(1)

@@ -193,6 +193,14 @@ class SkillScriptTests(unittest.TestCase):
         self.assertEqual(second["task_id"], "T02")
         self.assertTrue(second["path"].endswith(first["plan_set"].split("_")[1] + ".md"))
         self.assertNotEqual(self.new_plan("--request-slug", "Bad Slug", "--todo-slug", "x")[0], 0)
+        # A package created at the Hub root before packages moved to .works/ still takes new tasks there.
+        earlier = self.root / "older_20261201-100000"
+        earlier.mkdir()
+        (earlier / "01-plan-a-20261201-100000.md").write_text("---\ntask_id: T01\n---\n", encoding="utf-8")
+        code, added = self.new_plan("--plan-set", earlier.name, "--todo-slug", "b")
+        self.assertEqual(code, 0, added)
+        self.assertEqual((added["task_id"], added["path"]), ("T02", f"{earlier.name}/02-plan-b-20261201-100000.md"))
+        shutil.rmtree(earlier)
         plan = self.root / first["path"]
         for path in (plan, self.root / second["path"]):
             self.fill_plan(path)
