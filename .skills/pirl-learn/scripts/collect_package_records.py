@@ -25,9 +25,8 @@ def collect(
     only_unaudited: bool = False,
     now_manifest: str | None = None,
 ) -> dict[str, Any]:
-    stored, errors = read_records(root)
-    if errors:
-        raise RecordError("existing records are unreadable; run `layer_record.py check` first: " + "; ".join(errors))
+    # A line that cannot be parsed belongs to no known package: it is reported, never a reason to stop collecting.
+    stored, unreadable = read_records(root)
 
     # Track every record ID already covered by a prior `learn` record.
     audited_ids: set[str] = set()
@@ -133,6 +132,7 @@ def collect(
         "anomaly_count": len(anomalies_flat),
         "anomalies": anomalies_flat,
         "records": compact_records,
+        "unreadable_lines": unreadable,
     }
 
 

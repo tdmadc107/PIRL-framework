@@ -11,6 +11,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Review reports are grouped by round inside the package of the reviewed Plan: `<package>/review-round-<RR>/<NN>-review-<todo-slug>-<YYYYMMDD-HHmmss>.md`, while the task files stay at the root of the package (`.skills/pirl-review/scripts/new_review.py`, `references/review-format.md`).
   When the user names no directory for a report, it now goes in the package of the reviewed Plan instead of the Hub root.
 
+### Fixed
+
+- Every record check stays inside one Plan package (`.agents/evals/layer_record.py`, `.skills/pirl-learn/scripts/collect_package_records.py`, "Framework checks" in `standalone-and-maintenance.instructions.md`).
+  `append` checks only the records of the new record's package, and `check` now needs `--plan-set <plan-set>` or `--record <record_id>`.
+  Another package's records no longer fail the check when a role's usage changed, its report was deleted with its package or its version manifest is gone.
+  A record line that cannot be parsed is listed under `unreadable` (`unreadable_lines` in the Learn digest) instead of blocking `append` and `collect_package_records.py`.
+
 ## [1.5.0] - 2026-12-14
 
 ### Added

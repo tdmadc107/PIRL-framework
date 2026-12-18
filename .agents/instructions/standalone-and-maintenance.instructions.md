@@ -5,7 +5,7 @@ applyTo: ".agents/**/*,.skills/**/*,AGENTS.md,CONTEXT.md"
 metadata:
   id: ".agents/instructions/standalone-and-maintenance"
   kind: "instruction"
-  version: "1.6.0"
+  version: "1.7.0"
   status: "active"
 ---
 
@@ -200,6 +200,10 @@ Constraints that keep roles separate from skills:
 
 ### Framework checks
 
+Every check of a Plan, a report or a record stays inside the Plan package it works on: it validates only the files of that package and the records whose `task.plan_set` names that package, or the one record that belongs to no package.
+The content, state or deletion of another package never makes a check fail; another package's record is read only to resolve an ID that a checked record names (`evaluates`, `supersedes`, `evaluates_records`, `prior_fix`).
+A record line that cannot be parsed belongs to no known package: it is reported, and it neither fails nor blocks a check.
+
 Pick the checks that match the change.
 They only validate handoff inputs and outputs and do not grade the wording; instruction content is re-read against the scenario that caused the problem.
 
@@ -212,7 +216,7 @@ node bin/pirl.mjs check
 ```
 
 The first command checks Plan/Review files (schema, required fields, roles, dependencies, time zone) and runs when they are handed off.
-The second stores the version manifest, writes and checks self-evaluation records and lists the rules changed since a run, as the router describes; `append` runs the same check as `check` after each write, and `check` runs on its own when the tool itself is edited.
+The second stores the version manifest, writes and checks self-evaluation records and lists the rules changed since a run, as the router describes; `append` runs the same check as `check` on the package of the new record after each write, and `check --plan-set <plan-set>` (or `--record <record_id>` for a record that belongs to no package) runs on its own when the tool itself is edited.
 The third command runs the tests of the two tools above, of the installer, of the role catalog, of the skills (structure, helper scripts), of the links between framework files, that private outputs stay out of Git and that every tracked file is either framework content or listed as not framework; run it when editing the tools, the installer, the role catalog, a layer's role table, a role file, a skill, `.gitignore`, the headings that other framework files link to, or when adding a top-level path.
 The installer tests need Node and Git and are skipped without them.
 The last two commands apply only to a Hub installed in a workspace and run from the Hub root: `sync` regenerates the adapter files after `AGENTS.md`, `CONTEXT.md` or the name or description of a skill changed, or after a skill was added or removed, and `check` fails while an adapter file is out of date; in the source repository nothing is installed, and `check` says so.

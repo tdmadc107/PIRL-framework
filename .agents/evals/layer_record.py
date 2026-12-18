@@ -9,6 +9,9 @@ applies framework improvements and appends a `learn` record referencing them in 
 section of its Markdown files) in .agents/evals/records/manifests/<id>.json, once per version, so that `changed` can
 list the files and sections whose content differs between the version an earlier run applied and the current one.
 That directory is ignored by Git: records stay on the local machine and are still read by `query` and `check`.
+Every check stays inside one Plan package: `check` and the check after `append` validate only the records whose
+task.plan_set names that package (or the one record that belongs to no package). Another package's records, files
+or deletion never make it fail; other records are read only to resolve the IDs a checked record names.
 """
 
 from __future__ import annotations
@@ -590,9 +593,7 @@ def _read_input(path: str | None) -> dict[str, Any]:
 
 
 def append(root: Path, data: dict[str, Any]) -> dict[str, Any]:
-    stored, broken = read_records(root)
-    if broken:
-        raise RecordError("existing records are unreadable; run `check` and repair them first: " + "; ".join(broken))
+    stored, _ = read_records(root)
     for key in ("schema", "record_id", "recorded_at"):
         if key in data:
             raise RecordError(f"{key} is set by the tool, not by the input")
@@ -616,7 +617,7 @@ def append(root: Path, data: dict[str, Any]) -> dict[str, Any]:
     target.parent.mkdir(parents=True, exist_ok=True)
     with target.open("a", encoding="utf-8", newline="\n") as handle:
         handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
-    return {"record_id": record["record_id"], "path": target.relative_to(root).as_posix()}
+    return {"record_id": record["record_id"], "plan_set": _package(record), "path": target.relative_to(root).as_posix()}
 
 
 def _instant(value: Any) -> datetime:
@@ -631,12 +632,30 @@ def _instant(value: Any) -> datetime:
     return parsed
 
 
-def check(root: Path) -> list[str]:
-    stored, errors = read_records(root)
+def _package(record: dict[str, Any]) -> str | None:
+    task = record.get("task")
+    plan_set = task.get("plan_set") if isinstance(task, dict) else None
+    return plan_set if isinstance(plan_set, str) and plan_set else None
+
+
+def check(root: Path, plan_set: str | None = None, record_id: str | None = None) -> dict[str, Any]:
+    """Validate the stored records of one Plan package, or the one record `record_id` that belongs to no package.
+
+    Records of other packages are never validated here; they are read only to resolve the IDs a checked record names.
+    Lines that cannot be parsed belong to no known package: they are listed under `unreadable` and do not fail the check.
+    """
+
+    stored, unreadable = read_records(root)
     catalog = load_roles(root)
     located = [(record.pop("_location"), record) for record in stored]
+    if record_id is not None:
+        scope = [(location, record) for location, record in located if record.get("record_id") == record_id]
+        errors = [] if scope else [f"record {record_id} does not exist"]
+    else:
+        scope = [(location, record) for location, record in located if _package(record) == plan_set]
+        errors = []
     ids: set[Any] = set()
-    for location, record in located:
+    for location, record in scope:
         if record.get("record_id") in ids:
             errors.append(f"{location}: duplicate record_id {record.get('record_id')}")
         # Layer folders sort by name, not by time, so "stored before" is judged by `recorded_at` (same instant allowed):
@@ -645,7 +664,7 @@ def check(root: Path) -> list[str]:
         earlier = [other for _, other in located if other is not record and _instant(other.get("recorded_at")) <= stamp]
         errors.extend(f"{location}: {error}" for error in validate_record(record, earlier, root, catalog))
         ids.add(record.get("record_id"))
-    return errors
+    return {"passed": not errors, "records": len(scope), "errors": errors, "unreadable": unreadable}
 
 
 def query(root: Path, args: argparse.Namespace) -> list[dict[str, Any]]:
@@ -693,9 +712,12 @@ def main() -> int:
     parser.add_argument("--root", type=Path, default=repository_root())
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("start", help="store the version manifest in force and print framework_ref for the run that is starting")
-    adding = commands.add_parser("append", help="validate one record (JSON from --input or stdin), append it, then check every stored record")
+    adding = commands.add_parser("append", help="validate one record (JSON from --input or stdin), append it, then check the records of its Plan package")
     adding.add_argument("--input", help="UTF-8 JSON file; safer than a pipe on Windows PowerShell")
-    commands.add_parser("check", help="validate every stored record")
+    checking = commands.add_parser("check", help="validate the stored records of one Plan package, or one record that belongs to no package")
+    scope = checking.add_mutually_exclusive_group(required=True)
+    scope.add_argument("--plan-set", help="the Plan package whose records are checked")
+    scope.add_argument("--record", help="record_id of a record that belongs to no package")
     finding = commands.add_parser("query", help="list stored records and their matching issues and fixes")
     for flag in ("--layer", "--plan-set", "--task"):
         finding.add_argument(flag)
@@ -713,12 +735,12 @@ def main() -> int:
             result: Any = {"framework_ref": start(root)}
         elif args.command == "append":
             result = {"passed": True, **append(root, _read_input(args.input))}
-            # The same check `check` runs, so a run needs no separate call after writing its record.
-            errors = check(root)
-            result.update({"passed": not errors, "check": {"passed": not errors, "errors": errors}})
+            # The same check `check` runs on the new record's package, so a run needs no separate call after writing.
+            checked = (check(root, plan_set=result["plan_set"]) if result["plan_set"]
+                       else check(root, record_id=result["record_id"]))
+            result.update({"passed": checked["passed"], "check": checked})
         elif args.command == "check":
-            errors = check(root)
-            result = {"passed": not errors, "errors": errors}
+            result = check(root, plan_set=args.plan_set, record_id=args.record)
         elif args.command == "changed":
             result = changed(root, args.since, args.now)
         else:

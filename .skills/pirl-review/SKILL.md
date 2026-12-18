@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-review
   kind: skill
   layer: review
-  version: 1.10.0
+  version: 1.10.1
 ---
 
 # Review
@@ -80,7 +80,7 @@ Run the commands from the Hub root.
    python -B .agents/evals/validate_layer_artifact.py --kind review --path <report file>
    ```
 
-9. **Write the execution record** of the round (`audit: null`, full `events`, `anomalies` — including any missed Implement defects — and `metrics` per [`record-format.md`](../pirl-learn/references/record-format.md)), with `evaluates` and `task.report_file` set and `outcome.verdict` and `outcome.coding_checklist` copied from the report; `append` also checks every stored record:
+9. **Write the execution record** of the round (`audit: null`, full `events`, `anomalies` — including any missed Implement defects — and `metrics` per [`record-format.md`](../pirl-learn/references/record-format.md)), with `evaluates` and `task.report_file` set and `outcome.verdict` and `outcome.coding_checklist` copied from the report; `append` also checks the stored records of the same package:
 
    ```powershell
    python -B .agents/evals/layer_record.py append --input <JSON file>
