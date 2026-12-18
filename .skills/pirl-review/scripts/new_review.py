@@ -18,6 +18,7 @@ from pathlib import Path
 SKILL = Path(__file__).resolve().parents[1]
 HUB = SKILL.parents[1]
 sys.path.insert(0, str(HUB / ".agents" / "evals"))
+from layer_record import read_records  # noqa: E402
 from validate_layer_artifact import PLAN_SCHEMA, LayerArtifactError, read_frontmatter, resolve_path  # noqa: E402
 
 TEMPLATE = SKILL / "assets" / "review-template.md"
@@ -33,6 +34,36 @@ def shown(path: Path, root: Path) -> str:
     return path.relative_to(root).as_posix() if path.is_relative_to(root) else path.as_posix()
 
 
+def _earlier_rounds(root: Path, plan_path: Path, package: Path, task_id: str, plan_set: str) -> set[tuple[int, Path]]:
+    """Every earlier report of the task, as (round, path), so that a new round never restarts the numbering.
+
+    Rounds may sit in the Plan's package, in the directory named for this call, at the Hub root where reports went by
+    default before they moved into the package, or in a directory the user named for an earlier round: the Review
+    records of the same package name those reports in task.report_file.
+    """
+
+    prefix = f"{task_id[1:]}-review-"
+    places = {package, plan_path.parent, root / plan_set}
+    found = {(int(m.group(1)), report) for place in places if place.is_dir()
+             for folder in place.iterdir() if folder.is_dir() and (m := ROUND.fullmatch(folder.name))
+             for report in folder.glob(f"{prefix}*.md")}
+    found |= {(int(m.group(1)), report) for place in places if place.is_dir()
+              for report in place.glob(f"{task_id.lower()}-*/round-*.md") if (m := EARLIER_ROUND.fullmatch(report.name))}
+    records, _ = read_records(root)
+    for record in records:
+        task = record.get("task") if isinstance(record.get("task"), dict) else {}
+        if record.get("layer") != "review" or task.get("plan_set") != plan_set or task_id not in (task.get("task_ids") or []):
+            continue
+        try:
+            report = resolve_path(task.get("report_file"), root)
+            number = read_frontmatter(report)[0].get("review_round") if report.is_file() else None
+        except (LayerArtifactError, OSError, UnicodeError):
+            continue
+        if type(number) is int and number > 0:
+            found.add((number, report))
+    return found
+
+
 def create(root: Path, plan: str, todo_slug: str, out_dir: str | None) -> dict[str, object]:
     if not SLUG.fullmatch(todo_slug):
         raise LayerArtifactError("--todo-slug must be ASCII kebab-case")
@@ -45,11 +76,7 @@ def create(root: Path, plan: str, todo_slug: str, out_dir: str | None) -> dict[s
     task_id = str(metadata["task_id"])
     package = resolve_path(out_dir, root) / str(metadata["plan_set"]) if out_dir else plan_path.parent
     prefix = f"{task_id[1:]}-review-"
-    rounds = sorted((int(m.group(1)), report)
-                    for folder in (package.iterdir() if package.is_dir() else []) if folder.is_dir() and (m := ROUND.fullmatch(folder.name))
-                    for report in folder.glob(f"{prefix}*.md"))
-    rounds = sorted(rounds + [(int(m.group(1)), report) for report in (package.glob(f"{task_id.lower()}-*/round-*.md") if package.is_dir() else [])
-                              if (m := EARLIER_ROUND.fullmatch(report.name))])
+    rounds = sorted(_earlier_rounds(root, plan_path, package, task_id, str(metadata["plan_set"])))
     number = rounds[-1][0] + 1 if rounds else 1
     prior = json.dumps(shown(rounds[-1][1], root), ensure_ascii=False) if rounds else "null"
     now = datetime.now().astimezone()

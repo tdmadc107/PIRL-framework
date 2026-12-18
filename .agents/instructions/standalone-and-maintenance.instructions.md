@@ -5,7 +5,7 @@ applyTo: ".agents/**/*,.skills/**/*,AGENTS.md,CONTEXT.md"
 metadata:
   id: ".agents/instructions/standalone-and-maintenance"
   kind: "instruction"
-  version: "1.7.1"
+  version: "1.7.2"
   status: "active"
 ---
 
@@ -200,9 +200,10 @@ Constraints that keep roles separate from skills:
 
 ### Framework checks
 
-Every check of a Plan, a report or a record stays inside the Plan package it works on: it validates only the files of that package and the records whose `task.plan_set` names that package, or the one record that belongs to no package.
-The content, state or deletion of another package never makes a check fail; another package's record is read only to resolve an ID that a checked record names (`evaluates`, `supersedes`, `evaluates_records`, `prior_fix`).
-A record line that cannot be parsed fails the check of the package its text names; a line that names no package is reported, and it neither fails nor blocks a check.
+Every check of a Plan, a report or a record stays inside the Plan package it works on: the content, state or deletion of another package never makes it fail or blocks it.
+It validates the files of that package and the records whose `task.plan_set` names that package, or the one record that belongs to no package; besides them it reads only what a checked file or record itself names, such as the target repository, the role catalog, the reviewed Plan, an earlier report or a record whose ID it names (`evaluates`, `supersedes`, `evaluates_records`, `prior_fix`).
+A record line that cannot be parsed or decoded fails the check of the package its text names; a line that names no package is reported, and it neither fails nor blocks a check.
+A check of a package that has no stored record fails, so that a mistyped package name is not taken for a clean package.
 
 Pick the checks that match the change.
 They only validate handoff inputs and outputs and do not grade the wording; instruction content is re-read against the scenario that caused the problem.

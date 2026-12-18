@@ -231,6 +231,19 @@ class SkillScriptTests(unittest.TestCase):
         self.assertEqual(code, 0, round_three)
         self.assertEqual((round_three["review_round"], round_three["prior_review"]), (3, earlier.relative_to(self.root).as_posix()))
         self.assertTrue(round_three["path"].startswith(f"{package}/review-round-03/02-review-log-email-"))
+        # A round written to a directory the user named still counts when the next round goes to the Plan's package.
+        code, named = self.run_script(review, "--plan", first["path"], "--todo-slug", "send-email", "--out-dir", "reports")
+        self.assertEqual(code, 0, named)
+        self.assertEqual((named["review_round"], named["prior_review"]), (3, round_two["path"]))
+        self.assertTrue(named["path"].startswith(f"reports/{first['plan_set']}/review-round-03/"))
+        # The round after it, without that directory, finds it through the Review record that names its report.
+        stored = self.root / ".agents/evals/records/review/2026-12-01.jsonl"
+        stored.parent.mkdir(parents=True, exist_ok=True)
+        stored.write_text(json.dumps({"layer": "review", "task": {"plan_set": first["plan_set"], "task_ids": ["T01"],
+                                                                   "report_file": named["path"]}}) + "\n", encoding="utf-8")
+        code, back = self.run_script(review, "--plan", first["path"], "--todo-slug", "send-email")
+        self.assertEqual(code, 0, back)
+        self.assertEqual((back["review_round"], back["prior_review"]), (4, named["path"]))
         code, result = self.validate("review", self.root / round_two["path"])
         self.assertEqual(code, 0, result)
 

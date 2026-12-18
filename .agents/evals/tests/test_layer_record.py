@@ -373,13 +373,30 @@ class LayerRecordTests(unittest.TestCase):
         self.assertEqual(code, 0, result)
         self.assertTrue(any("invalid JSON" in line for line in result["unreadable"]))
         self.assertEqual(self.append(IMPLEMENT)[0], 0)
-        # A broken line whose text names the package fails that package's check, and only that one.
+        # A broken line whose text names the package fails that package's check.
         with path.open("a", encoding="utf-8") as handle:
             handle.write('{"task": {"plan_set": "%s", "task_ids": ["T01"]}\n' % PACKAGE)
         code, result = self.run_tool("check", "--plan-set", PACKAGE)
         self.assertNotEqual(code, 0)
         self.assertTrue(any("names this package" in error for error in result["errors"]), result)
-        self.assertEqual(self.run_tool("check", "--plan-set", "other_20261013-090000")[0], 0)
+
+    def test_a_line_in_another_encoding_blocks_no_package(self):
+        other = self.root / ".agents/evals/records/plan/2026-10-01.jsonl"
+        other.parent.mkdir(parents=True, exist_ok=True)
+        other.write_bytes('{"task": {"plan_set": "other_20261001-100000"}, "summary": "Kh\xf4ng"}\n'.encode("cp1252"))
+        code, result = self.append(IMPLEMENT)
+        self.assertEqual(code, 0, result)
+        self.assertTrue(any("not UTF-8" in line for line in result["check"]["unreadable"]), result)
+        # Checked as its own package, the line still fails that package.
+        code, result = self.run_tool("check", "--plan-set", "other_20261001-100000")
+        self.assertNotEqual(code, 0)
+        self.assertTrue(any("not UTF-8" in error for error in result["errors"]), result)
+
+    def test_check_of_a_package_with_no_record_fails(self):
+        self.assertEqual(self.append(IMPLEMENT)[0], 0)
+        code, result = self.run_tool("check", "--plan-set", PACKAGE[:-1])
+        self.assertNotEqual(code, 0)
+        self.assertIn("no stored record names the package", " ".join(result["errors"]))
 
     def test_append_starts_a_new_line_after_a_cut_off_line(self):
         _, first = self.append(IMPLEMENT)

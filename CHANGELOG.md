@@ -18,6 +18,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   Another package's records no longer fail the check when a role's usage changed, its report was deleted with its package or its version manifest is gone.
   A record line that cannot be parsed fails the check of the package its text names; a line that names no package is listed under `unreadable` (`unreadable_lines` in the Learn digest) instead of blocking `append` and `collect_package_records.py`.
 - `append` starts a new line when the record file ends with a line cut off by an interrupted write, and fails when the new record is not stored as a line of its own, so a record is never glued to a broken line and lost.
+- `layer_record.py` reads each record line on its own: a line that is not UTF-8 is an unreadable line of the package its text names, instead of a crash of `append`, `check` and `collect_package_records.py` for every package; a U+2028 inside a record no longer splits it.
+- `check --plan-set` fails for a package with no stored record, so a mistyped package name is not taken for a clean package.
+- When `append` finds that the record was not stored as a line of its own, its output keeps the written `record_id` and `path`, so that a retry does not store the record twice; `self-evaluation.instructions.md` says how a run handles that case and an unparsable line, which no record can supersede.
+- The Learn digest lists under `unreadable_lines` only the broken lines that name the audited package, and the others under `unreadable_lines_of_unknown_package`.
+- `new_review.py` finds the earlier rounds of a task in the Plan's package, in the directory named for the call, at the Hub root and through the package's Review records, so a round written to a directory the user named no longer restarts the numbering.
 - `new_plan.py --plan-set` still finds a package created at the Hub root before packages moved to `.works/`, so a task can be added to it.
 - `new_review.py` counts the reports written before rounds had folders of their own (`<task-id-lower>-<todo-slug>/round-<RR>-review-*.md`) as earlier rounds, so the next round of such a package keeps its number and `prior_review`.
 

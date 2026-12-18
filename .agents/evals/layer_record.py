@@ -111,7 +111,17 @@ def _scan_records(root: Path) -> tuple[list[dict[str, Any]], list[tuple[str, str
     broken: list[tuple[str, str]] = []
     for path in _record_files(root):
         rel = path.relative_to(root).as_posix()
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        # Records are written one per "\n"-terminated line; split on that byte only, so that a line separator inside a
+        # string (U+2028) or a line in another encoding stays within its own line.
+        lines = path.read_bytes().split(b"\n")
+        if lines and not lines[-1]:
+            lines.pop()
+        for number, raw in enumerate(lines, 1):
+            try:
+                line = raw.decode("utf-8")
+            except UnicodeDecodeError as exc:
+                broken.append((f"{rel}:{number}: not UTF-8 ({exc.reason})", raw.decode("utf-8", errors="replace")))
+                continue
             if not line.strip():
                 broken.append((f"{rel}:{number}: empty line", line))
                 continue
@@ -629,9 +639,11 @@ def append(root: Path, data: dict[str, Any]) -> dict[str, Any]:
     with target.open("a", encoding="utf-8", newline="\n") as handle:
         handle.write(("\n" if unterminated else "") + line + "\n")
     stored_bytes, expected = target.read_bytes(), (line + "\n").encode("utf-8")
+    written = {"record_id": record["record_id"], "plan_set": _package(record), "path": target.relative_to(root).as_posix()}
     if stored_bytes != expected and not stored_bytes.endswith(b"\n" + expected):
-        raise RecordError(f"{target.relative_to(root).as_posix()}: {record_id} was not stored as a line of its own")
-    return {"record_id": record["record_id"], "plan_set": _package(record), "path": target.relative_to(root).as_posix()}
+        # The record is written but not as a line of its own: report it with its ID, so that a retry does not store it twice.
+        written["errors"] = [f"{written['path']}: {record_id} was written but not as a line of its own; do not append it again"]
+    return written
 
 
 def _instant(value: Any) -> datetime:
@@ -646,6 +658,12 @@ def _instant(value: Any) -> datetime:
     return parsed
 
 
+def names_package(raw: str, plan_set: str) -> bool:
+    """Whether the text of a line that cannot be parsed names the package `plan_set` as its task.plan_set."""
+
+    return re.search(r'"plan_set"\s*:\s*' + re.escape(json.dumps(plan_set, ensure_ascii=False)), raw) is not None
+
+
 def _package(record: dict[str, Any]) -> str | None:
     task = record.get("task")
     plan_set = task.get("plan_set") if isinstance(task, dict) else None
@@ -657,7 +675,8 @@ def check(root: Path, plan_set: str | None = None, record_id: str | None = None)
 
     Records of other packages are never validated here; they are read only to resolve the IDs a checked record names.
     A line that cannot be parsed fails the check when its text names the checked package; a line that names no package
-    it can be tied to is listed under `unreadable` and does not fail the check.
+    it can be tied to is listed under `unreadable` and does not fail the check. A scope with no record fails, so that a
+    mistyped package name is not taken for a clean package.
     """
 
     stored, broken = _scan_records(root)
@@ -668,11 +687,10 @@ def check(root: Path, plan_set: str | None = None, record_id: str | None = None)
         errors = [] if scope else [f"record {record_id} does not exist"]
     else:
         scope = [(location, record) for location, record in located if _package(record) == plan_set]
-        errors = []
-    names_package = re.compile(r'"plan_set"\s*:\s*' + re.escape(json.dumps(plan_set))) if plan_set else None
+        errors = [] if scope else [f"no stored record names the package {plan_set}"]
     unreadable = []
     for error, raw in broken:
-        if names_package and names_package.search(raw):
+        if plan_set and names_package(raw, plan_set):
             errors.append(f"{error}; the line names this package")
         else:
             unreadable.append(error)
@@ -760,7 +778,7 @@ def main() -> int:
             # The same check `check` runs on the new record's package, so a run needs no separate call after writing.
             checked = (check(root, plan_set=result["plan_set"]) if result["plan_set"]
                        else check(root, record_id=result["record_id"]))
-            result.update({"passed": checked["passed"], "check": checked})
+            result.update({"passed": checked["passed"] and not result.get("errors"), "check": checked})
         elif args.command == "check":
             result = check(root, plan_set=args.plan_set, record_id=args.record)
         elif args.command == "changed":

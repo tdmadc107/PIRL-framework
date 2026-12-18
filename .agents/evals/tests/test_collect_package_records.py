@@ -129,13 +129,15 @@ class CollectPackageRecordsTests(unittest.TestCase):
         self.assertEqual(digest2["unaudited_record_ids"], [])
         self.assertEqual(digest2["prior_learn_record_ids"], [r3["record_id"]])
 
-        # A line that cannot be parsed belongs to no known package: it is reported and does not stop collecting.
+        # A line that cannot be parsed is reported and does not stop collecting: under this package when its text
+        # names it, apart when its package is unknown.
         broken = self.root / ".agents/evals/records/implement/2026-10-01.jsonl"
-        broken.write_text("{broken\n", encoding="utf-8")
+        broken.write_text('{broken\n{"task": {"plan_set": "pkg_20261213-100000"}\n', encoding="utf-8")
         code3, digest3 = self._collect("--plan-set", "pkg_20261213-100000")
         self.assertEqual(code3, 0, digest3)
         self.assertEqual(digest3["execution_record_count"], 2)
-        self.assertTrue(any("invalid JSON" in line for line in digest3["unreadable_lines"]), digest3)
+        self.assertEqual([line.split(":")[1] for line in digest3["unreadable_lines"]], ["2"], digest3)
+        self.assertEqual([line.split(":")[1] for line in digest3["unreadable_lines_of_unknown_package"]], ["1"], digest3)
 
 
 if __name__ == "__main__":
