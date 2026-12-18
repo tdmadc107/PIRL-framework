@@ -3,6 +3,14 @@
 Every notable change to PIRL is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Plan packages are created in `.works/` at the Hub root when the user names no directory (`.skills/pirl-plan/scripts/new_plan.py`, `references/plan-format.md`), and `.gitignore` ignores the whole `.works/` folder.
+- Review reports are grouped by round inside the package of the reviewed Plan: `<package>/review-round-<RR>/<NN>-review-<todo-slug>-<YYYYMMDD-HHmmss>.md`, while the task files stay at the root of the package (`.skills/pirl-review/scripts/new_review.py`, `references/review-format.md`).
+  When the user names no directory for a report, it now goes in the package of the reviewed Plan instead of the Hub root.
+
 ## [1.5.0] - 2026-12-14
 
 ### Added

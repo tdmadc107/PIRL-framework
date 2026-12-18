@@ -187,7 +187,7 @@ class SkillScriptTests(unittest.TestCase):
         code, first = self.new_plan("--request-slug", "order-email", "--todo-slug", "send-email")
         self.assertEqual(code, 0, first)
         self.assertEqual(first["task_id"], "T01")
-        self.assertRegex(first["path"], r"^order-email_\d{8}-\d{6}/01-plan-send-email-\d{8}-\d{6}\.md$")
+        self.assertRegex(first["path"], r"^\.works/order-email_\d{8}-\d{6}/01-plan-send-email-\d{8}-\d{6}\.md$")
         code, second = self.new_plan("--plan-set", first["plan_set"], "--todo-slug", "log-email")
         self.assertEqual(code, 0, second)
         self.assertEqual(second["task_id"], "T02")
@@ -203,11 +203,18 @@ class SkillScriptTests(unittest.TestCase):
         code, round_one = self.run_script(review, "--plan", first["path"], "--todo-slug", "send-email")
         self.assertEqual(code, 0, round_one)
         self.assertEqual((round_one["review_round"], round_one["prior_review"]), (1, None))
-        self.assertTrue(round_one["path"].startswith(f"{first['plan_set']}/t01-send-email/round-01-review-send-email-"))
+        package = f".works/{first['plan_set']}"
+        self.assertTrue(round_one["path"].startswith(f"{package}/review-round-01/01-review-send-email-"))
         self.assertEqual(self.validate("review", self.root / round_one["path"])[0], 0)
+        # Another task's first round shares the round folder and leaves the first task's rounds alone.
+        code, other = self.run_script(review, "--plan", second["path"], "--todo-slug", "log-email")
+        self.assertEqual(code, 0, other)
+        self.assertEqual(other["review_round"], 1)
+        self.assertTrue(other["path"].startswith(f"{package}/review-round-01/02-review-log-email-"))
         code, round_two = self.run_script(review, "--plan", first["path"], "--todo-slug", "send-email")
         self.assertEqual(code, 0, round_two)
         self.assertEqual((round_two["review_round"], round_two["prior_review"]), (2, round_one["path"]))
+        self.assertTrue(round_two["path"].startswith(f"{package}/review-round-02/01-review-send-email-"))
         code, result = self.validate("review", self.root / round_two["path"])
         self.assertEqual(code, 0, result)
 

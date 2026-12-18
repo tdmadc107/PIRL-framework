@@ -81,8 +81,8 @@ class LayerRecordTests(unittest.TestCase):
         (self.root / "AGENTS.md").write_text("# Start here\n", encoding="utf-8")
         (self.root / CATALOG).parent.mkdir(parents=True)
         (self.root / CATALOG).write_text(ROLES, encoding="utf-8")
-        # Reports live wherever the user puts them; by default under the Hub root.
-        self.report = self.root / "sign-in_20261014-090000/t01-otp/round-01.md"
+        # Reports live wherever the user puts them; by default in the package of the reviewed Plan.
+        self.report = self.root / ".works/sign-in_20261014-090000/review-round-01/01-review-otp.md"
         self.report.parent.mkdir(parents=True)
         self.report.write_text("---\n---\n", encoding="utf-8")
         # Every record names the version manifest that `start` stored for its run.

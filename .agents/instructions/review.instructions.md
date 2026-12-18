@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/review.instructions.md"
 metadata:
   id: ".agents/instructions/review"
   kind: "instruction"
-  version: "2.8.1"
+  version: "2.9.0"
   status: "active"
 ---
 
@@ -143,7 +143,7 @@ This section answers factually: did each role of the reviewed Implement run deli
 
 ## Report and rounds
 
-Each Review round writes one `pirl-review/v1` report, built from the `review` skill's [template](../../.skills/pirl-review/assets/review-template.md) and saved where the user says, or by default under the Hub root, per the [report format](../../.skills/pirl-review/references/review-format.md).
+Each Review round writes one `pirl-review/v1` report, built from the `review` skill's [template](../../.skills/pirl-review/assets/review-template.md) and saved where the user says, or by default in the package of the reviewed Plan, per the [report format](../../.skills/pirl-review/references/review-format.md).
 The first round has `prior_review: null`; later rounds reference the report immediately before.
 A request for additional phases or evidence for the same implementation run belongs to the current Review round: update that report and keep `review_round` and `prior_review`.
 Do not increment the round just because of a message, the time of verification or an extra investigation scope.

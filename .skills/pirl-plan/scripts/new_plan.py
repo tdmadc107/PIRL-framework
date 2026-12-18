@@ -25,6 +25,7 @@ TEMPLATE = SKILL / "assets" / "plan-template.md"
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 PLAN_SET = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*_(\d{8}-\d{6})")
 TASK = re.compile(r"T(\d{2,})")
+WORKS = ".works"
 
 
 def shown(path: Path, root: Path) -> str:
@@ -36,7 +37,7 @@ def shown(path: Path, root: Path) -> str:
 def create(root: Path, todo_slug: str, request_slug: str | None, plan_set: str | None, out_dir: str | None) -> dict[str, str]:
     if not SLUG.fullmatch(todo_slug):
         raise LayerArtifactError("--todo-slug must be ASCII kebab-case")
-    base = resolve_path(out_dir, root) if out_dir else root
+    base = resolve_path(out_dir, root) if out_dir else root / WORKS
     now = datetime.now().astimezone()
     if request_slug is not None:
         if not SLUG.fullmatch(request_slug):
@@ -77,7 +78,7 @@ def main() -> int:
     start = parser.add_mutually_exclusive_group(required=True)
     start.add_argument("--request-slug", help="ASCII kebab-case slug of the request; starts a new package")
     start.add_argument("--plan-set", help="name of an existing package; adds the next task to it")
-    parser.add_argument("--out-dir", help="directory holding the package, relative to the Hub root or absolute; default: the Hub root")
+    parser.add_argument("--out-dir", help="directory holding the package, relative to the Hub root or absolute; default: .works/ at the Hub root")
     parser.add_argument("--root", type=Path, default=HUB, help="Hub root (default: the Hub containing this script)")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):

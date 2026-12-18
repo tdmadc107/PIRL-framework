@@ -22,7 +22,7 @@ from validate_layer_artifact import PLAN_SCHEMA, LayerArtifactError, read_frontm
 
 TEMPLATE = SKILL / "assets" / "review-template.md"
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-ROUND = re.compile(r"round-(\d{2,})-review-.+\.md")
+ROUND = re.compile(r"review-round-(\d{2,})")
 
 
 def shown(path: Path, root: Path) -> str:
@@ -41,12 +41,16 @@ def create(root: Path, plan: str, todo_slug: str, out_dir: str | None) -> dict[s
     if metadata.get("schema") != PLAN_SCHEMA or not metadata.get("plan_set") or not metadata.get("task_id"):
         raise LayerArtifactError(f"{plan} is not a {PLAN_SCHEMA} Plan with plan_set and task_id")
     task_id = str(metadata["task_id"])
-    folder = (resolve_path(out_dir, root) if out_dir else root) / str(metadata["plan_set"]) / f"{task_id.lower()}-{todo_slug}"
-    rounds = sorted((int(m.group(1)), p) for p in (folder.glob("*.md") if folder.is_dir() else []) if (m := ROUND.fullmatch(p.name)))
+    package = resolve_path(out_dir, root) / str(metadata["plan_set"]) if out_dir else plan_path.parent
+    prefix = f"{task_id[1:]}-review-"
+    rounds = sorted((int(m.group(1)), report)
+                    for folder in (package.iterdir() if package.is_dir() else []) if folder.is_dir() and (m := ROUND.fullmatch(folder.name))
+                    for report in folder.glob(f"{prefix}*.md"))
     number = rounds[-1][0] + 1 if rounds else 1
     prior = json.dumps(shown(rounds[-1][1], root), ensure_ascii=False) if rounds else "null"
     now = datetime.now().astimezone()
-    target = folder / f"round-{number:02d}-review-{todo_slug}-{now:%Y%m%d-%H%M%S}.md"
+    folder = package / f"review-round-{number:02d}"
+    target = folder / f"{prefix}{todo_slug}-{now:%Y%m%d-%H%M%S}.md"
     if target.exists():
         raise LayerArtifactError(f"{shown(target, root)} already exists")
     text = (TEMPLATE.read_text(encoding="utf-8")
@@ -66,7 +70,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--plan", required=True, help="the reviewed Plan file, relative to the Hub root or absolute")
     parser.add_argument("--todo-slug", required=True, help="ASCII kebab-case slug of the reviewed task")
-    parser.add_argument("--out-dir", help="directory holding the report's package folder, relative to the Hub root or absolute; default: the Hub root")
+    parser.add_argument("--out-dir", help="directory holding the report's package folder, relative to the Hub root or absolute; default: the reviewed Plan's package")
     parser.add_argument("--root", type=Path, default=HUB, help="Hub root (default: the Hub containing this script)")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):

@@ -36,7 +36,7 @@ class CollectPackageRecordsTests(unittest.TestCase):
         (self.root / "AGENTS.md").write_text("# Start here\n\n## Workflow\n\nInitial.\n", encoding="utf-8")
         (self.root / CATALOG).parent.mkdir(parents=True)
         (self.root / CATALOG).write_text(ROLES, encoding="utf-8")
-        self.report = self.root / "pkg_20261213-100000/t01/round-01.md"
+        self.report = self.root / ".works/pkg_20261213-100000/review-round-01/01-review-x.md"
         self.report.parent.mkdir(parents=True)
         self.report.write_text("---\n---\n", encoding="utf-8")
         self.ref = self._layer("start")[1]["framework_ref"]
