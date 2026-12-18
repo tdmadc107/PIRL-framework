@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*,.agents/roles/process-auditor.r
 metadata:
   id: ".agents/instructions/self-evaluation"
   kind: "instruction"
-  version: "1.5.0"
+  version: "1.6.1"
   status: "active"
 ---
 
@@ -91,8 +91,10 @@ The run that carries out that choice writes a new record whose `supersedes` poin
 Each run writes exactly one record with `python -B .agents/evals/layer_record.py append --input <JSON file>` (or by passing JSON on stdin).
 On Windows, use `--input` with a UTF-8 file so non-ASCII text is not corrupted.
 The tool adds `schema`, `record_id`, `recorded_at` and rejects malformed records; if the record is rejected, the run is not complete.
-After writing, `append` checks every stored record as `check` does; when that check fails, the new record is already written (its `record_id` is in the output), and the run corrects the stored records the errors name before it is complete.
+After writing, `append` checks the stored records of the new record's Plan package as `check` does, never the records of another package; when that check fails, the new record is already written (its `record_id` is in the output), and the run corrects the records of that package the errors name before it is complete.
 Do not edit the JSONL files by hand; correct a record with a new record that has `supersedes`.
+A line the tool cannot parse holds no record that `supersedes` can name: the run names its file and line to the user as a point of "Needs confirmation", only the user repairs or removes it, and until then that error alone does not keep the run from completing.
+When `append` answers that the record was written but not as a line of its own, the record is stored under the `record_id` it returns: the run does not append it again and names that line to the user the same way.
 Records are handoff output, stored at `.agents/evals/records/<layer>/<YYYY-MM-DD>.jsonl`.
 That directory is ignored by Git because records describe the user's projects: they stay on the local machine and are never committed, and the tool still reads them for `query` and `check`.
 

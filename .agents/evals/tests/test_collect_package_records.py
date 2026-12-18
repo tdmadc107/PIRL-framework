@@ -36,7 +36,7 @@ class CollectPackageRecordsTests(unittest.TestCase):
         (self.root / "AGENTS.md").write_text("# Start here\n\n## Workflow\n\nInitial.\n", encoding="utf-8")
         (self.root / CATALOG).parent.mkdir(parents=True)
         (self.root / CATALOG).write_text(ROLES, encoding="utf-8")
-        self.report = self.root / "pkg_20261213-100000/t01/round-01.md"
+        self.report = self.root / ".works/pkg_20261213-100000/review-round-01/01-review-x.md"
         self.report.parent.mkdir(parents=True)
         self.report.write_text("---\n---\n", encoding="utf-8")
         self.ref = self._layer("start")[1]["framework_ref"]
@@ -128,6 +128,16 @@ class CollectPackageRecordsTests(unittest.TestCase):
         self.assertEqual(digest2["execution_record_count"], 0)
         self.assertEqual(digest2["unaudited_record_ids"], [])
         self.assertEqual(digest2["prior_learn_record_ids"], [r3["record_id"]])
+
+        # A line that cannot be parsed is reported and does not stop collecting: under this package when its text
+        # names it, apart when its package is unknown.
+        broken = self.root / ".agents/evals/records/implement/2026-10-01.jsonl"
+        broken.write_text('{broken\n{"task": {"plan_set": "pkg_20261213-100000"}\n', encoding="utf-8")
+        code3, digest3 = self._collect("--plan-set", "pkg_20261213-100000")
+        self.assertEqual(code3, 0, digest3)
+        self.assertEqual(digest3["execution_record_count"], 2)
+        self.assertEqual([line.split(":")[1] for line in digest3["unreadable_lines"]], ["2"], digest3)
+        self.assertEqual([line.split(":")[1] for line in digest3["unreadable_lines_of_unknown_package"]], ["1"], digest3)
 
 
 if __name__ == "__main__":

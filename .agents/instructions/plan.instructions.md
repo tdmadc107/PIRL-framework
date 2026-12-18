@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/plan.instructions.md"
 metadata:
   id: ".agents/instructions/plan"
   kind: "instruction"
-  version: "2.7.0"
+  version: "2.8.0"
   status: "active"
 ---
 
@@ -194,7 +194,7 @@ When the requested outcome cannot be reached correctly without handling one of t
 
 - After validation and appending the execution record, the coordinator and every role complete the [temporary-resource cleanup](layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff) and check again before declaring the Plan ready.
   A run that ends as a draft or blocked must still clean up what is no longer needed; do not hand Plan clutter to Implement.
-- Save each task file where the user says, or by default under the Hub root, per the [Plan file format](../../.skills/pirl-plan/references/plan-format.md).
+- Save each task file where the user says, or by default in `.works/` at the Hub root, per the [Plan file format](../../.skills/pirl-plan/references/plan-format.md).
   Never overwrite a file that is history: an Implementation Record, a Review report or a self-evaluation record.
 - Adjusting an existing Plan: a task file with status `planned` and no Implementation Record is edited in place, keeping its path, file name, `plan_set`, `task_id` and `created_at`; its content is replaced by the adjusted decisions, not annotated with the old ones, and its `Planning` table records the adjustment run: the date, the analysis of the adjustment and what changed in the `Analysis` row, the roles that took part in the `Roles` row.
   A task file that has an Implementation Record or a Review report is not rewritten by this layer: the adjustment goes into a new task file of the package, except a change the user confirmed, which follows the [Changes to the Plan confirmed by the user](implement.instructions.md#changes-to-the-plan-confirmed-by-the-user) section.

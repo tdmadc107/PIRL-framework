@@ -187,12 +187,20 @@ class SkillScriptTests(unittest.TestCase):
         code, first = self.new_plan("--request-slug", "order-email", "--todo-slug", "send-email")
         self.assertEqual(code, 0, first)
         self.assertEqual(first["task_id"], "T01")
-        self.assertRegex(first["path"], r"^order-email_\d{8}-\d{6}/01-plan-send-email-\d{8}-\d{6}\.md$")
+        self.assertRegex(first["path"], r"^\.works/order-email_\d{8}-\d{6}/01-plan-send-email-\d{8}-\d{6}\.md$")
         code, second = self.new_plan("--plan-set", first["plan_set"], "--todo-slug", "log-email")
         self.assertEqual(code, 0, second)
         self.assertEqual(second["task_id"], "T02")
         self.assertTrue(second["path"].endswith(first["plan_set"].split("_")[1] + ".md"))
         self.assertNotEqual(self.new_plan("--request-slug", "Bad Slug", "--todo-slug", "x")[0], 0)
+        # A package created at the Hub root before packages moved to .works/ still takes new tasks there.
+        earlier = self.root / "older_20261201-100000"
+        earlier.mkdir()
+        (earlier / "01-plan-a-20261201-100000.md").write_text("---\ntask_id: T01\n---\n", encoding="utf-8")
+        code, added = self.new_plan("--plan-set", earlier.name, "--todo-slug", "b")
+        self.assertEqual(code, 0, added)
+        self.assertEqual((added["task_id"], added["path"]), ("T02", f"{earlier.name}/02-plan-b-20261201-100000.md"))
+        shutil.rmtree(earlier)
         plan = self.root / first["path"]
         for path in (plan, self.root / second["path"]):
             self.fill_plan(path)
@@ -203,11 +211,39 @@ class SkillScriptTests(unittest.TestCase):
         code, round_one = self.run_script(review, "--plan", first["path"], "--todo-slug", "send-email")
         self.assertEqual(code, 0, round_one)
         self.assertEqual((round_one["review_round"], round_one["prior_review"]), (1, None))
-        self.assertTrue(round_one["path"].startswith(f"{first['plan_set']}/t01-send-email/round-01-review-send-email-"))
+        package = f".works/{first['plan_set']}"
+        self.assertTrue(round_one["path"].startswith(f"{package}/review-round-01/01-review-send-email-"))
         self.assertEqual(self.validate("review", self.root / round_one["path"])[0], 0)
+        # Another task's first round shares the round folder and leaves the first task's rounds alone.
+        code, other = self.run_script(review, "--plan", second["path"], "--todo-slug", "log-email")
+        self.assertEqual(code, 0, other)
+        self.assertEqual(other["review_round"], 1)
+        self.assertTrue(other["path"].startswith(f"{package}/review-round-01/02-review-log-email-"))
         code, round_two = self.run_script(review, "--plan", first["path"], "--todo-slug", "send-email")
         self.assertEqual(code, 0, round_two)
         self.assertEqual((round_two["review_round"], round_two["prior_review"]), (2, round_one["path"]))
+        self.assertTrue(round_two["path"].startswith(f"{package}/review-round-02/01-review-send-email-"))
+        # A report written before rounds had folders of their own still counts as an earlier round of its task.
+        earlier = self.root / package / "t02-log-email" / "round-02-review-log-email-20261201-100000.md"
+        earlier.parent.mkdir()
+        earlier.write_text((self.root / other["path"]).read_text(encoding="utf-8").replace("review_round: 1", "review_round: 2", 1), encoding="utf-8")
+        code, round_three = self.run_script(review, "--plan", second["path"], "--todo-slug", "log-email")
+        self.assertEqual(code, 0, round_three)
+        self.assertEqual((round_three["review_round"], round_three["prior_review"]), (3, earlier.relative_to(self.root).as_posix()))
+        self.assertTrue(round_three["path"].startswith(f"{package}/review-round-03/02-review-log-email-"))
+        # A round written to a directory the user named still counts when the next round goes to the Plan's package.
+        code, named = self.run_script(review, "--plan", first["path"], "--todo-slug", "send-email", "--out-dir", "reports")
+        self.assertEqual(code, 0, named)
+        self.assertEqual((named["review_round"], named["prior_review"]), (3, round_two["path"]))
+        self.assertTrue(named["path"].startswith(f"reports/{first['plan_set']}/review-round-03/"))
+        # The round after it, without that directory, finds it through the Review record that names its report.
+        stored = self.root / ".agents/evals/records/review/2026-12-01.jsonl"
+        stored.parent.mkdir(parents=True, exist_ok=True)
+        stored.write_text(json.dumps({"layer": "review", "task": {"plan_set": first["plan_set"], "task_ids": ["T01"],
+                                                                   "report_file": named["path"]}}) + "\n", encoding="utf-8")
+        code, back = self.run_script(review, "--plan", first["path"], "--todo-slug", "send-email")
+        self.assertEqual(code, 0, back)
+        self.assertEqual((back["review_round"], back["prior_review"]), (4, named["path"]))
         code, result = self.validate("review", self.root / round_two["path"])
         self.assertEqual(code, 0, result)
 

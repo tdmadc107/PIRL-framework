@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-review
   kind: skill
   layer: review
-  version: 1.9.0
+  version: 1.10.1
 ---
 
 # Review
@@ -48,7 +48,7 @@ Run the commands from the Hub root.
 
    When `gh` is not installed, pass `--base <base ref>` (with optional `--head <head ref>`, default `HEAD`) to compute the same merge-base diff and `volume` locally via `git diff <base>...<head>`. Identify the snapshot (`base_oid..head_oid` from `pr_diff.py`) before concluding.
 3. **Round.** Decide whether this work is a new round or belongs to the current one ([Report and rounds](../../.agents/instructions/review.instructions.md#report-and-rounds)).
-   A new round creates its report in the directory the user named, or by default under the Hub root ([format](references/review-format.md#location-and-naming)); the current round edits its existing report:
+   A new round creates its report in the directory the user named, or by default in the package of the reviewed Plan ([format](references/review-format.md#location-and-naming)); the current round edits its existing report:
 
    ```powershell
    python -B .skills/pirl-review/scripts/new_review.py --plan <Plan file> --todo-slug <todo-slug> [--out-dir <dir>]
@@ -80,7 +80,7 @@ Run the commands from the Hub root.
    python -B .agents/evals/validate_layer_artifact.py --kind review --path <report file>
    ```
 
-9. **Write the execution record** of the round (`audit: null`, full `events`, `anomalies` — including any missed Implement defects — and `metrics` per [`record-format.md`](../pirl-learn/references/record-format.md)), with `evaluates` and `task.report_file` set and `outcome.verdict` and `outcome.coding_checklist` copied from the report; `append` also checks every stored record:
+9. **Write the execution record** of the round (`audit: null`, full `events`, `anomalies` — including any missed Implement defects — and `metrics` per [`record-format.md`](../pirl-learn/references/record-format.md)), with `evaluates` and `task.report_file` set and `outcome.verdict` and `outcome.coding_checklist` copied from the report; `append` also checks the stored records of the same package:
 
    ```powershell
    python -B .agents/evals/layer_record.py append --input <JSON file>

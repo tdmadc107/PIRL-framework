@@ -56,7 +56,7 @@ The caller receives the requested data.
 REVIEW = """---
 schema: pirl-review/v1
 content_language: en
-plan_file: "request_20260909-090000/task.md"
+plan_file: ".works/request_20260909-090000/task.md"
 task_id: T01
 review_round: 1
 prior_review: null
@@ -103,8 +103,8 @@ class HandoffIOTests(unittest.TestCase):
         self.root = Path(temporary.name)
         (self.root / CATALOG).parent.mkdir(parents=True)
         (self.root / CATALOG).write_text(ROLES, encoding="utf-8")
-        # With no location named by the user, Plan packages and reports sit under the Hub root.
-        self.plan = self.root / "request_20260909-090000/task.md"
+        # With no location named by the user, a Plan package sits in .works/ and its reports inside it.
+        self.plan = self.root / ".works/request_20260909-090000/task.md"
         self.plan.parent.mkdir(parents=True)
         self.plan.write_text(PLAN, encoding="utf-8")
 
@@ -123,7 +123,7 @@ class HandoffIOTests(unittest.TestCase):
     def test_plan_and_review_accept_complete_handoffs_without_scoring_prose(self):
         code, result = self.check("plan", self.plan)
         self.assertEqual(code, 0, result)
-        report = self.root / "request_20260909-090000/t01-api/round-01.md"
+        report = self.root / ".works/request_20260909-090000/review-round-01/01-review-api.md"
         report.parent.mkdir(parents=True)
         report.write_text(REVIEW, encoding="utf-8")
         code, result = self.check("review", report)
@@ -142,7 +142,7 @@ class HandoffIOTests(unittest.TestCase):
                 self.assertFalse(result["passed"])
 
     def test_review_keeps_the_coding_checklist_apart_from_business(self):
-        report = self.root / "request_20260909-090000/t01-api/round-01.md"
+        report = self.root / ".works/request_20260909-090000/review-round-01/01-review-api.md"
         report.parent.mkdir(parents=True)
         # A Business PASS with a coding checklist FAIL is a valid report: the two results are kept apart.
         for valid in (REVIEW, with_code_item(REVIEW, "FAIL"), REVIEW.replace("coding_checklist: PASS", "coding_checklist: N/A")):
@@ -168,7 +168,7 @@ class HandoffIOTests(unittest.TestCase):
                 self.assertFalse(result["passed"])
 
     def test_review_security_verdict_agrees_with_its_sec_items_and_joins_the_verdict(self):
-        report = self.root / "request_20260909-090000/t01-api/round-01.md"
+        report = self.root / ".works/request_20260909-090000/review-round-01/01-review-api.md"
         report.parent.mkdir(parents=True)
         # Business PASS with a Security FAIL is a report whose verdict is FAIL.
         for valid in (

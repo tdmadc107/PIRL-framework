@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-plan
   kind: skill
   layer: plan
-  version: 1.5.0
+  version: 1.6.0
 ---
 
 # Plan
@@ -47,7 +47,7 @@ Run the commands from the Hub root.
    Asking pauses the run: the next steps, including appending the execution record, follow the answers.
    When no part has enough basis, write no Plan file: skip steps 5 to 7 and continue at step 8 with the `blocked` outcome of [Saving and handoff](../../.agents/instructions/plan.instructions.md#saving-and-handoff).
 5. **Split the work into tasks** ([contract](../../.agents/instructions/plan.instructions.md#splitting-tasks-for-separate-implementation-and-acceptance)), within the [scope of work](../../.agents/instructions/plan.instructions.md#scope-of-work-source-code-documentation-and-functional-tests) and with [separate implementation and verification roles](../../.agents/instructions/plan.instructions.md#separating-implementation-roles-from-verification-roles).
-6. **Write the task files** in the directory the user named, or by default under the Hub root ([format](references/plan-format.md#location-and-naming)).
+6. **Write the task files** in the directory the user named, or by default in `.works/` at the Hub root ([format](references/plan-format.md#location-and-naming)).
    When the user asks to adjust an existing Plan, edit its task file per [Saving and handoff](../../.agents/instructions/plan.instructions.md#saving-and-handoff) instead of running the script.
    One call creates every task of the package in order, one `--todo-slug` per task; a task added later joins the package with `--plan-set`:
 

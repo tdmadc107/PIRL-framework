@@ -5,10 +5,12 @@ What each conclusion must prove, and when a new round opens, belongs to the [Rev
 
 ## Location and naming
 
-- Output directory: the directory the user names for the report; when the user names none, the Hub root.
-- Report: `<output directory>/<plan-set>/<task-id-lower>-<todo-slug>/round-<NN>-review-<todo-slug>-<YYYYMMDD-HHmmss>.md`, where `NN` is the two-digit round number.
-  When the Plan package also sits under the Hub root, the report lands inside the package directory, next to the Plan it reviews.
-  Inside the Hub, the `<plan-set>/` directory is ignored by Git like the Plan package ([AGENTS.md](../../../AGENTS.md#git)).
+- Package directory: the Plan package that holds the reviewed Plan; when the user names a directory for the report, `<that directory>/<plan-set>/`.
+- Report: `<package directory>/review-round-<RR>/<NN>-review-<todo-slug>-<YYYYMMDD-HHmmss>.md`, where `RR` is the two-digit round number and `NN` the task number as in the Plan file name (`T01` → `01`).
+  The task files stay at the root of the package; the folder of a round holds the reports of that round, one per task reviewed in it.
+  Reports written before rounds had folders of their own (`<package directory>/<task-id-lower>-<todo-slug>/round-<RR>-review-<todo-slug>-<YYYYMMDD-HHmmss>.md`) still count as earlier rounds of their task and stay where they are.
+  An earlier round in another directory (the Plan's package, a directory the user named for that round, or the Hub root where reports went before) also counts, found there or through the `task.report_file` of the package's Review records, so a round never restarts at 1.
+  Inside the Hub, the package directory is ignored by Git like the Plan package ([AGENTS.md](../../../AGENTS.md#git)).
 - Slugs are ASCII kebab-case; timestamps use the machine's local time zone and carry its UTC offset.
 - Every round has its own file; never overwrite or delete another round.
 

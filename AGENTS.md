@@ -92,7 +92,7 @@ Each layer runs only when the user's own words ask for that layer, per the [cond
 | Review | [`pirl-review`](.skills/pirl-review/SKILL.md) | Report (`Business`, `Coding checklist`, `Security`, `Evaluations`) | [review.instructions.md](.agents/instructions/review.instructions.md) |
 | Learn | [`pirl-learn`](.skills/pirl-learn/SKILL.md) | Package audit (`process-auditor`), kaizen fixes and Learn record | [learn.instructions.md](.agents/instructions/learn.instructions.md) |
 
-Plan files and Review reports are written where the user says; when the user names no location, they go under the Hub root, per the output format of the matching skill.
+Plan files and Review reports are written where the user says; when the user names no location, a Plan package goes in `.works/` at the Hub root and a Review report goes in the package of the Plan it reviews, per the output format of the matching skill.
 
 Plan, Implement and Review append a JSONL record (`audit: null`, `events`, `anomalies`) without `process-auditor`. Audit and kaizen run in **Learn** ([`pirl-learn`](.skills/pirl-learn/SKILL.md)), where `process-auditor` fixes issues meeting the [improvement threshold](.agents/instructions/self-evaluation.instructions.md#improvement-threshold) and writes one Learn record ([router](.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)).
 
@@ -193,4 +193,4 @@ Commit or push only when the user asks.
 Changes in a target repository are committed in that repository first; then the Hub commit carries the framework improvements of the same run.
 When the Hub is installed inside the target repository, both live in one repository: the product changes and the framework improvements (the Hub's files with the adapter files regenerated from them) still go in two separate commits, the product changes first.
 When the target repository is a submodule of the Hub, the Hub commit also updates its pointer.
-Plan packages (`<request-slug>_<YYYYMMDD-HHmmss>/`, anywhere in the Hub) with the Review reports inside them, and self-evaluation records in `.agents/evals/records/`, describe the user's projects: they are ignored by Git through the Hub's `.gitignore`, also when the Hub is installed inside a workspace, and are never committed.
+Plan packages (`<request-slug>_<YYYYMMDD-HHmmss>/`, in `.works/` or anywhere else in the Hub) with the Review reports inside them, and self-evaluation records in `.agents/evals/records/`, describe the user's projects: they are ignored by Git through the Hub's `.gitignore`, also when the Hub is installed inside a workspace, and are never committed.
