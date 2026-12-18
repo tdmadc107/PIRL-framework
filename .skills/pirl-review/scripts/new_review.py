@@ -23,6 +23,8 @@ from validate_layer_artifact import PLAN_SCHEMA, LayerArtifactError, read_frontm
 TEMPLATE = SKILL / "assets" / "review-template.md"
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 ROUND = re.compile(r"review-round-(\d{2,})")
+# Reports written before rounds had folders of their own: <package>/<task-id-lower>-<todo-slug>/round-NN-review-*.md.
+EARLIER_ROUND = re.compile(r"round-(\d{2,})-review-.+\.md")
 
 
 def shown(path: Path, root: Path) -> str:
@@ -46,6 +48,8 @@ def create(root: Path, plan: str, todo_slug: str, out_dir: str | None) -> dict[s
     rounds = sorted((int(m.group(1)), report)
                     for folder in (package.iterdir() if package.is_dir() else []) if folder.is_dir() and (m := ROUND.fullmatch(folder.name))
                     for report in folder.glob(f"{prefix}*.md"))
+    rounds = sorted(rounds + [(int(m.group(1)), report) for report in (package.glob(f"{task_id.lower()}-*/round-*.md") if package.is_dir() else [])
+                              if (m := EARLIER_ROUND.fullmatch(report.name))])
     number = rounds[-1][0] + 1 if rounds else 1
     prior = json.dumps(shown(rounds[-1][1], root), ensure_ascii=False) if rounds else "null"
     now = datetime.now().astimezone()

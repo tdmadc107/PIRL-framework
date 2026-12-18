@@ -16,7 +16,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Every record check stays inside one Plan package (`.agents/evals/layer_record.py`, `.skills/pirl-learn/scripts/collect_package_records.py`, "Framework checks" in `standalone-and-maintenance.instructions.md`).
   `append` checks only the records of the new record's package, and `check` now needs `--plan-set <plan-set>` or `--record <record_id>`.
   Another package's records no longer fail the check when a role's usage changed, its report was deleted with its package or its version manifest is gone.
-  A record line that cannot be parsed is listed under `unreadable` (`unreadable_lines` in the Learn digest) instead of blocking `append` and `collect_package_records.py`.
+  A record line that cannot be parsed fails the check of the package its text names; a line that names no package is listed under `unreadable` (`unreadable_lines` in the Learn digest) instead of blocking `append` and `collect_package_records.py`.
+- `append` starts a new line when the record file ends with a line cut off by an interrupted write, and fails when the new record is not stored as a line of its own, so a record is never glued to a broken line and lost.
+- `new_review.py` counts the reports written before rounds had folders of their own (`<task-id-lower>-<todo-slug>/round-<RR>-review-*.md`) as earlier rounds, so the next round of such a package keeps its number and `prior_review`.
 
 ## [1.5.0] - 2026-12-14
 

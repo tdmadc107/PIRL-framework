@@ -5,7 +5,7 @@ applyTo: ".agents/**/*,.skills/**/*,AGENTS.md,CONTEXT.md"
 metadata:
   id: ".agents/instructions/standalone-and-maintenance"
   kind: "instruction"
-  version: "1.7.0"
+  version: "1.7.1"
   status: "active"
 ---
 
@@ -202,7 +202,7 @@ Constraints that keep roles separate from skills:
 
 Every check of a Plan, a report or a record stays inside the Plan package it works on: it validates only the files of that package and the records whose `task.plan_set` names that package, or the one record that belongs to no package.
 The content, state or deletion of another package never makes a check fail; another package's record is read only to resolve an ID that a checked record names (`evaluates`, `supersedes`, `evaluates_records`, `prior_fix`).
-A record line that cannot be parsed belongs to no known package: it is reported, and it neither fails nor blocks a check.
+A record line that cannot be parsed fails the check of the package its text names; a line that names no package is reported, and it neither fails nor blocks a check.
 
 Pick the checks that match the change.
 They only validate handoff inputs and outputs and do not grade the wording; instruction content is re-read against the scenario that caused the problem.

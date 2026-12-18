@@ -368,11 +368,29 @@ class LayerRecordTests(unittest.TestCase):
         [path] = (self.root / ".agents/evals/records").glob("*/*.jsonl")
         with path.open("a", encoding="utf-8") as handle:
             handle.write("{broken\n")
-        # A line that cannot be parsed belongs to no known package: it is reported, and it blocks no package.
+        # A line that cannot be parsed and names no package is reported, and it blocks no package.
         code, result = self.run_tool("check", "--plan-set", PACKAGE)
         self.assertEqual(code, 0, result)
         self.assertTrue(any("invalid JSON" in line for line in result["unreadable"]))
         self.assertEqual(self.append(IMPLEMENT)[0], 0)
+        # A broken line whose text names the package fails that package's check, and only that one.
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write('{"task": {"plan_set": "%s", "task_ids": ["T01"]}\n' % PACKAGE)
+        code, result = self.run_tool("check", "--plan-set", PACKAGE)
+        self.assertNotEqual(code, 0)
+        self.assertTrue(any("names this package" in error for error in result["errors"]), result)
+        self.assertEqual(self.run_tool("check", "--plan-set", "other_20261013-090000")[0], 0)
+
+    def test_append_starts_a_new_line_after_a_cut_off_line(self):
+        _, first = self.append(IMPLEMENT)
+        path = self.root / first["path"]
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write('{"schema":"pirl-record/v4","record_id":"cut')
+        code, result = self.append(IMPLEMENT)
+        self.assertEqual(code, 0, result)
+        found = [r["record_id"] for r in self.run_tool("query", "--plan-set", PACKAGE)[1]]
+        self.assertIn(result["record_id"], found)
+        self.assertEqual(len(result["check"]["unreadable"]), 1, result)
 
     @unittest.skipUnless(shutil.which("git"), "git is required")
     def test_start_pins_commit_and_changed_framework_files(self):

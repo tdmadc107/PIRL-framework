@@ -8,6 +8,7 @@ What each conclusion must prove, and when a new round opens, belongs to the [Rev
 - Package directory: the Plan package that holds the reviewed Plan; when the user names a directory for the report, `<that directory>/<plan-set>/`.
 - Report: `<package directory>/review-round-<RR>/<NN>-review-<todo-slug>-<YYYYMMDD-HHmmss>.md`, where `RR` is the two-digit round number and `NN` the task number as in the Plan file name (`T01` → `01`).
   The task files stay at the root of the package; the folder of a round holds the reports of that round, one per task reviewed in it.
+  Reports written before rounds had folders of their own (`<package directory>/<task-id-lower>-<todo-slug>/round-<RR>-review-<todo-slug>-<YYYYMMDD-HHmmss>.md`) still count as earlier rounds of their task and stay where they are.
   Inside the Hub, the package directory is ignored by Git like the Plan package ([AGENTS.md](../../../AGENTS.md#git)).
 - Slugs are ASCII kebab-case; timestamps use the machine's local time zone and carry its UTC offset.
 - Every round has its own file; never overwrite or delete another round.

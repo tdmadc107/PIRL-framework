@@ -10,8 +10,9 @@ section of its Markdown files) in .agents/evals/records/manifests/<id>.json, onc
 list the files and sections whose content differs between the version an earlier run applied and the current one.
 That directory is ignored by Git: records stay on the local machine and are still read by `query` and `check`.
 Every check stays inside one Plan package: `check` and the check after `append` validate only the records whose
-task.plan_set names that package (or the one record that belongs to no package). Another package's records, files
-or deletion never make it fail; other records are read only to resolve the IDs a checked record names.
+task.plan_set names that package (or the one record that belongs to no package), and the unparsable lines whose text
+names it. Another package's records, files or deletion never make it fail; other records are read only to resolve the
+IDs a checked record names.
 """
 
 from __future__ import annotations
@@ -103,28 +104,35 @@ def _record_files(root: Path) -> list[Path]:
     return sorted((root / RECORDS).glob("*/*.jsonl"))
 
 
-def read_records(root: Path) -> tuple[list[dict[str, Any]], list[str]]:
-    """Return every stored record in file order, plus errors for lines that cannot be parsed."""
+def _scan_records(root: Path) -> tuple[list[dict[str, Any]], list[tuple[str, str]]]:
+    """Every stored record in file order, plus each line that cannot be parsed as (error, raw text)."""
 
     records: list[dict[str, Any]] = []
-    errors: list[str] = []
+    broken: list[tuple[str, str]] = []
     for path in _record_files(root):
         rel = path.relative_to(root).as_posix()
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if not line.strip():
-                errors.append(f"{rel}:{number}: empty line")
+                broken.append((f"{rel}:{number}: empty line", line))
                 continue
             try:
                 data = json.loads(line)
             except json.JSONDecodeError as exc:
-                errors.append(f"{rel}:{number}: invalid JSON ({exc.msg})")
+                broken.append((f"{rel}:{number}: invalid JSON ({exc.msg})", line))
                 continue
             if not isinstance(data, dict):
-                errors.append(f"{rel}:{number}: a record must be a JSON object")
+                broken.append((f"{rel}:{number}: a record must be a JSON object", line))
                 continue
             data["_location"] = f"{rel}:{number}"
             records.append(data)
-    return records, errors
+    return records, broken
+
+
+def read_records(root: Path) -> tuple[list[dict[str, Any]], list[str]]:
+    """Return every stored record in file order, plus errors for lines that cannot be parsed."""
+
+    records, broken = _scan_records(root)
+    return records, [error for error, _ in broken]
 
 
 # ---------- validation ----------
@@ -615,8 +623,14 @@ def append(root: Path, data: dict[str, Any]) -> dict[str, Any]:
         raise RecordError("; ".join(errors))
     target = root / RECORDS / str(record["layer"]) / f"{now:%Y-%m-%d}.jsonl"
     target.parent.mkdir(parents=True, exist_ok=True)
+    # A line cut off by an interrupted write has no newline: start on a line of its own so the record is not glued to it.
+    unterminated = target.is_file() and target.stat().st_size > 0 and not target.read_bytes().endswith(b"\n")
+    line = json.dumps(record, ensure_ascii=False, separators=(",", ":"))
     with target.open("a", encoding="utf-8", newline="\n") as handle:
-        handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
+        handle.write(("\n" if unterminated else "") + line + "\n")
+    stored_bytes, expected = target.read_bytes(), (line + "\n").encode("utf-8")
+    if stored_bytes != expected and not stored_bytes.endswith(b"\n" + expected):
+        raise RecordError(f"{target.relative_to(root).as_posix()}: {record_id} was not stored as a line of its own")
     return {"record_id": record["record_id"], "plan_set": _package(record), "path": target.relative_to(root).as_posix()}
 
 
@@ -642,10 +656,11 @@ def check(root: Path, plan_set: str | None = None, record_id: str | None = None)
     """Validate the stored records of one Plan package, or the one record `record_id` that belongs to no package.
 
     Records of other packages are never validated here; they are read only to resolve the IDs a checked record names.
-    Lines that cannot be parsed belong to no known package: they are listed under `unreadable` and do not fail the check.
+    A line that cannot be parsed fails the check when its text names the checked package; a line that names no package
+    it can be tied to is listed under `unreadable` and does not fail the check.
     """
 
-    stored, unreadable = read_records(root)
+    stored, broken = _scan_records(root)
     catalog = load_roles(root)
     located = [(record.pop("_location"), record) for record in stored]
     if record_id is not None:
@@ -654,6 +669,13 @@ def check(root: Path, plan_set: str | None = None, record_id: str | None = None)
     else:
         scope = [(location, record) for location, record in located if _package(record) == plan_set]
         errors = []
+    names_package = re.compile(r'"plan_set"\s*:\s*' + re.escape(json.dumps(plan_set))) if plan_set else None
+    unreadable = []
+    for error, raw in broken:
+        if names_package and names_package.search(raw):
+            errors.append(f"{error}; the line names this package")
+        else:
+            unreadable.append(error)
     ids: set[Any] = set()
     for location, record in scope:
         if record.get("record_id") in ids:

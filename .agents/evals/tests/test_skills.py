@@ -215,6 +215,14 @@ class SkillScriptTests(unittest.TestCase):
         self.assertEqual(code, 0, round_two)
         self.assertEqual((round_two["review_round"], round_two["prior_review"]), (2, round_one["path"]))
         self.assertTrue(round_two["path"].startswith(f"{package}/review-round-02/01-review-send-email-"))
+        # A report written before rounds had folders of their own still counts as an earlier round of its task.
+        earlier = self.root / package / "t02-log-email" / "round-02-review-log-email-20261201-100000.md"
+        earlier.parent.mkdir()
+        earlier.write_text((self.root / other["path"]).read_text(encoding="utf-8").replace("review_round: 1", "review_round: 2", 1), encoding="utf-8")
+        code, round_three = self.run_script(review, "--plan", second["path"], "--todo-slug", "log-email")
+        self.assertEqual(code, 0, round_three)
+        self.assertEqual((round_three["review_round"], round_three["prior_review"]), (3, earlier.relative_to(self.root).as_posix()))
+        self.assertTrue(round_three["path"].startswith(f"{package}/review-round-03/02-review-log-email-"))
         code, result = self.validate("review", self.root / round_two["path"])
         self.assertEqual(code, 0, result)
 
