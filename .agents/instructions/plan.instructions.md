@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/plan.instructions.md"
 metadata:
   id: ".agents/instructions/plan"
   kind: "instruction"
-  version: "2.8.0"
+  version: "2.8.1"
   status: "active"
 ---
 
@@ -198,6 +198,8 @@ When the requested outcome cannot be reached correctly without handling one of t
   Never overwrite a file that is history: an Implementation Record, a Review report or a self-evaluation record.
 - Adjusting an existing Plan: a task file with status `planned` and no Implementation Record is edited in place, keeping its path, file name, `plan_set`, `task_id` and `created_at`; its content is replaced by the adjusted decisions, not annotated with the old ones, and its `Planning` table records the adjustment run: the date, the analysis of the adjustment and what changed in the `Analysis` row, the roles that took part in the `Roles` row.
   A task file that has an Implementation Record or a Review report is not rewritten by this layer: the adjustment goes into a new task file of the package, except a change the user confirmed, which follows the [Changes to the Plan confirmed by the user](implement.instructions.md#changes-to-the-plan-confirmed-by-the-user) section.
+  When the new task file replaces the outcome of an earlier task by the user's decision, it names that earlier task and the QGs whose outcome it replaces, and quotes the user's decision with its source, so that the Review of the earlier task leaves those QGs out ([Review contract](review.instructions.md#inputs-and-permissions)).
+- When work outside an Implement run (for example a standalone task or the user's own edit) already made changes of a task before its Implement run, and the investigation observed them, the task file records them as observed fact: the revision that holds them or that they are uncommitted, and their paths, so that Implement sets the base of its snapshot right before them ([Implement contract](implement.instructions.md#reading-inputs-and-determining-scope), step 3).
 - A run ends in one of three outcomes: `ready` (every task file has all its decisions), `draft` (task files exist and some parts are marked unsettled), `blocked` (no task file written, because no part had enough basis).
   A `blocked` run writes no package; its final reply says that, why, which decisions are asked, which content is requested, and what the `Planning` table would have held: the request analysis and the roles it named.
   Its record has `plan_set: null` and `task_ids: []` ([Record](self-evaluation.instructions.md#record)).

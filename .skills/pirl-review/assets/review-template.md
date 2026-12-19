@@ -127,6 +127,6 @@ implementation_target: "<PR number/URL or base...head refs, base..head commits, 
 | Role | <Implement implementation or verification role> |
 | Result | <PASS / FAIL / BLOCKED> |
 | Issue | <the role's grounded wrong decision; or none> |
-| Cause | <instruction / ineffective_fix / input / execution with `issue_key`; or none> |
-| Improvement | <file and section edited, old → new version; or pending the user (safety or repository); or not needed> |
+| Cause | <none; or deferred to pirl-learn> |
+| Improvement | <not needed; or deferred to pirl-learn> |
 | Evidence | <Implementation Record, Implement record, sources/diff checked> |

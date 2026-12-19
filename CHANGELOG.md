@@ -3,6 +3,33 @@
 Every notable change to PIRL is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-19
+
+### Added
+
+- `capture_layout.mjs` takes `styleProps` in `capture-spec.json`: camelCase computed-style names (for example `color`) added to the default properties, so a Plan that asks for other properties needs no second measurement tool; a name that is not camelCase fails the spec, a name the browser does not compute is written as `null`, and `--dry-run` lists the properties under `style_props`.
+- `build_verify_brief.py` copies the Plan's `How to do it` section verbatim into the verification brief, so a QG that cites a step is read from the Plan.
+- When the working tree already holds uncommitted changes of other work in a path the run edits, Implement copies each file before its first edit into `.tmp/implement-base/...` and uses the copies as the base of the snapshot; before each repair within the run it copies the files the repair edits, so the verification that follows reads only the repair's diff (`implement.instructions.md`, "Reading inputs and determining scope").
+  Changes of the task made before the run by work outside Implement count in the run's diff when the Plan records them.
+- The Plan records the changes of a task that work outside Implement made before its run, and a task that replaces an earlier task's outcome by the user's decision names that task and its QGs; Review leaves the replaced QGs out (`plan.instructions.md`, "Saving and handoff"; `review.instructions.md`, "Inputs and permissions").
+- Implement asks one point of "Needs confirmation" when the user asks, after a run, for a change to what the run delivered without naming a layer: a new Implement run of the task, or a standalone task.
+- The layout verification instructions define the state with the diff for a capture taken after other tasks changed the same displayed source, and Implement captures again whenever the displayed source changes after a capture run, in a new run directory.
+
+### Changed
+
+- Coding checklist: CC-09 counts a function without a name of its own written inside the body (callback, handler, closure) as a level of nesting, and CC-18 also rejects a condition or operand that cannot change the outcome; a size or count is concluded from the measured value, not from the look of the code.
+- Implement roles: the done conditions of `backend-developer` require every path, range, symbol and "none" written in the Implementation Record to hold against the source after the role's last edit, each QG result to state its deciding source and counterexample, and every general or negative claim to be checked; `frontend-developer` indexes each UI QG by measurement file and line range; `code-reviewer` runs no script to compute a value and returns every checklist item that fails in code the diff touches as a violation.
+- `plan_amendments` lists every Plan edit of an Implement run that still carries a `Confirmed change` annotation, the edits of earlier runs included; an annotation written by a Plan run after the Implement session reads `Confirmed change (user, <date>, Plan run)` and its trace is the Plan run record whose summary quotes the user's confirmation.
+- The Review EVAL field is `Improvement`, as in the report template; the template's `Cause` and `Improvement` rows offer the values the Review contract sets (`deferred to pirl-learn`).
+- The self-evaluation counts a slip named in the `summary` of an earlier record as already recorded, and that summary names the rule the slip broke.
+- `implementation-record-format.md` sets `updated_at` again at every write from the machine's clock; the `pirl-implement` skill states that `--run-type` labels the archived prior run.
+- The Implement handoff names the layout capture directories and the record, which stay in the Hub folder, and states that Review needs a session in that same folder.
+
+### Fixed
+
+- A UI QG whose capture is missing because no usable browser tools are available is `BLOCKED` with its owner, not a FAIL of the verification role or a `repair` FIND of Review.
+- `test_capture_layout.py` runs the Playwright fallback test without `NODE_PATH`, so it no longer fails on a machine where Playwright is installed globally.
+
 ## [1.6.0] - 2026-12-18
 
 ### Changed
@@ -267,6 +294,7 @@ First release on npm.
 - Line endings are compared as LF, so a CRLF checkout on Windows is not reported as a change.
 - The README is a short landing page; the details live in `AGENTS.md`, the router and the skills.
 
+[1.7.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.7.0
 [1.6.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.6.0
 [1.5.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.5.0
 [1.4.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.4.0

@@ -26,5 +26,6 @@ What each field must hold, and what a repair run records, belongs to the [Record
 
 ## Placeholders in the template
 
-- `{{updated_at}}`: filled by `scripts/add_implementation_record.py`; update it on every later write of the record.
+- `{{updated_at}}`: filled by `scripts/add_implementation_record.py`.
+  On every later write of the record, set it again to the machine's current local time, read with a command at that write (for example `python -c "from datetime import datetime; print(datetime.now().astimezone().isoformat(timespec='seconds'))"`), never typed from memory or estimated, so it is not later than the write itself.
 - `<…>` and the `a / b / c` alternatives: the coordinator writes the actual value and keeps exactly one alternative.

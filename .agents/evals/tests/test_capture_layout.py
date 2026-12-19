@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import tempfile
 import unittest
@@ -12,10 +13,11 @@ REPO = EVALS.parents[1]
 RUNNER = REPO / ".skills" / "pirl-implement" / "scripts" / "capture_layout.mjs"
 
 
-def _run_node(args: list[str], cwd: Path | None = None) -> tuple[int, dict]:
+def _run_node(args: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> tuple[int, dict]:
     proc = subprocess.run(
         ["node", str(RUNNER), *args],
         cwd=str(cwd or REPO),
+        env=env,
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -130,6 +132,29 @@ class CaptureLayoutTests(unittest.TestCase):
             self.assertIn("with_en_menu-panel_390x844", stems)
             self.assertNotIn("with_vi_menu-panel_1920x1080", stems)
 
+    def test_style_props_extend_the_defaults_and_reject_other_names(self):
+        spec = {
+            "baseUrl": "http://localhost:4321",
+            "styleProps": ["color", "backgroundColor", "fontSize"],
+            "states": [{"name": "top", "path": "/", "measureSelectors": ["header"]}],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            spec_path = Path(tmp) / "spec.json"
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            code, data = _run_node(["--spec", str(spec_path), "--dry-run"])
+            self.assertEqual(code, 0)
+            self.assertEqual(data["style_props"].count("fontSize"), 1)
+            self.assertIn("display", data["style_props"])
+            self.assertIn("color", data["style_props"])
+            self.assertIn("backgroundColor", data["style_props"])
+
+            spec["styleProps"] = ["color; alert(1)"]
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            code, data = _run_node(["--spec", str(spec_path), "--dry-run"])
+            self.assertNotEqual(code, 0)
+            self.assertFalse(data["passed"])
+            self.assertTrue(any("styleProps" in e for e in data["errors"]))
+
     def test_invalid_viewport_reference_fails_cleanly(self):
         spec = {
             "baseUrl": "http://localhost:4321",
@@ -211,8 +236,10 @@ class CaptureLayoutTests(unittest.TestCase):
             spec_path.write_text(json.dumps(spec), encoding="utf-8")
             out_dir = tmp_path / "captures"
 
-            # Run from empty tmp_path where playwright is not installed in node_modules
-            code, data = _run_node(["--spec", str(spec_path), "--out", str(out_dir)], cwd=tmp_path)
+            # Run from empty tmp_path where playwright is not installed in node_modules, and without the
+            # global module folders NODE_PATH adds, so a machine with a global Playwright still has none to find
+            env = {key: value for key, value in os.environ.items() if key != "NODE_PATH"}
+            code, data = _run_node(["--spec", str(spec_path), "--out", str(out_dir)], cwd=tmp_path, env=env)
             self.assertNotEqual(code, 0)
             self.assertFalse(data["passed"])
             self.assertEqual(data.get("fallback"), "playwright-mcp")
