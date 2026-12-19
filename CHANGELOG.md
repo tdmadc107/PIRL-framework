@@ -8,9 +8,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - Direct runs of `pirl-implement`: `/pirl-implement <request>` without a Plan task carries out the user's request as its requirements, with no Plan and no file of its own; the team is the one the user names or the smallest one the coordinator picks, the verification agent concludes each part of the request quoted verbatim, layout verification still runs when the diff changes the UI, and the execution record keeps the request (`task.request`) and the changed paths (`outcome.changed_paths`).
-- Direct runs of `pirl-review`: `/pirl-review` on a Pull Request, the uncommitted changes or existing code reviews without any Plan, Implementation Record or record, against the user's request or the behaviors inferred from the diff and the code it affects, with the coding checklist and the Security Gate unchanged; it writes no report and no record, gives its whole result in the reply, and may run in the session that made the change.
+- Direct runs of `pirl-review`: `/pirl-review` on a Pull Request, the uncommitted changes or existing code reviews without any Plan, Implementation Record or record, against the user's request or the behaviors inferred from the diff and the code it affects, with the coding checklist and the Security Gate unchanged; it writes no report, gives its whole result in the reply, keeps the history in its execution record (`task.request`, `task.source`), and may run in the session that made the change.
 - `pr_diff.py --uncommitted` and `--paths`, and `security_scan.py --paths`, to read the uncommitted changes or existing code with no change.
-- `build_verify_brief.py --request-text` and `new_layout_run.py --direct` for direct runs; `layer_record.py` accepts direct Implement records.
+- `build_verify_brief.py --request-text` and `new_layout_run.py --direct` for direct runs; `layer_record.py` accepts direct Implement and Review records.
 
 ### Changed
 

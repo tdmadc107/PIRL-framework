@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*"
 metadata:
   id: ".agents/instructions/layered-task-execution"
   kind: "instruction"
-  version: "2.12.1"
+  version: "2.12.2"
   status: "active"
 ---
 
@@ -186,7 +186,7 @@ Review applies these rules to conclude QGs and attribute issues to Implement rol
 
 Execution logging and process auditing are separated into two stages so Plan, Implement and Review stay fast and low-token while `process-auditor` has full package context for kaizen:
 
-1. **Execution telemetry (Plan, Implement, Review):** each Plan, Implement or Review run (including repair runs, direct Implement runs and every Review round, but not a direct Review, which writes nothing) appends one structured `pirl-record/v4` JSONL record before handoff, whether the result is PASS, FAIL or blocked, with `audit: null`, `issues: []`, `fixes: []`, and complete `events`, `anomalies` and `metrics` per the [record format](../../.skills/pirl-learn/references/record-format.md).
+1. **Execution telemetry (Plan, Implement, Review):** each Plan, Implement or Review run (including repair runs, direct runs and every Review round) appends one structured `pirl-record/v4` JSONL record before handoff, whether the result is PASS, FAIL or blocked, with `audit: null`, `issues: []`, `fixes: []`, and complete `events`, `anomalies` and `metrics` per the [record format](../../.skills/pirl-learn/references/record-format.md).
    Plan, Implement and Review runs do **not** spawn `process-auditor` and do **not** edit framework files.
    Asking the user for a decision or for content is not a handoff: the run pauses and appends its record once the output is settled, never at a pause.
 2. **Package-level audit and kaizen (Learn):** [`process-auditor`](../roles/process-auditor.role.md) runs independently in the **Learn** layer ([`pirl-learn`](../../.skills/pirl-learn/SKILL.md), [Learn contract](learn.instructions.md)) once a Plan package finishes (or on demand), auditing the accumulated JSONL records, classifying root causes, applying framework improvements that meet the [improvement threshold](self-evaluation.instructions.md#improvement-threshold) and writing one `learn` record.
@@ -208,7 +208,7 @@ Standalone tasks and framework maintenance do not apply this section.
 
 ### Reporting
 
-- **Plan, Implement, Review:** report the appended execution `record_id` (a direct Review has none) (and a one-line note of any anomalies logged for `pirl-learn`, or none); do not open a "Self-improvement" section.
+- **Plan, Implement, Review:** report the appended execution `record_id` (and a one-line note of any anomalies logged for `pirl-learn`, or none); do not open a "Self-improvement" section.
 - **Learn (`pirl-learn`):** the final response has a "Self-improvement" section stating the `record_id`, the audited scope, and for each applied improvement the issue, cause, file and section edited, old → new version, and a summary of the change; or a single sentence "no issue meets the improvement threshold".
   In `mode: self`, the `record_id` is the maintenance record that supersedes the Learn audit record.
   An improvement pending the user for reason `safety` is described in "Self-improvement", and the decision about it is one point of "Needs confirmation" per [Self-evaluation when `mode: self`](self-evaluation.instructions.md#self-evaluation-when-mode-self).

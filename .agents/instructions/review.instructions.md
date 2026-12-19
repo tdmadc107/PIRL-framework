@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/review.instructions.md"
 metadata:
   id: ".agents/instructions/review"
   kind: "instruction"
-  version: "2.11.0"
+  version: "2.11.1"
   status: "active"
 ---
 
@@ -52,7 +52,7 @@ Who performs each role, including the review agent that performs the roles joini
 
 ## Inputs and permissions
 
-A direct Review takes its inputs per the [Direct Review](#direct-review) section; the permissions below apply to it, except that it writes no report and no record.
+A direct Review takes its inputs per the [Direct Review](#direct-review) section; the permissions below apply to it, except that it writes no report.
 
 - Require the Pull Request (number or URL) — or a base Git ref (`--base <ref>`) when `gh` CLI is unavailable — together with the `pirl-plan/v1` Plan, the Implementation Record and any earlier report for the same task; if neither a readable PR nor a base ref is provided, ask the user (or record `BLOCKED`).
   Fetch the diff metadata, exact `volume` and unified diff with `.skills/pirl-review/scripts/pr_diff.py` (`--pr` via `gh`, falling back to `--base <ref> [--head <ref>]` via local `git diff`), identify the snapshot before concluding and read it per the [Shared snapshots and older records section](layered-task-execution.instructions.md#shared-snapshots-and-older-records) of the router.
@@ -149,7 +149,7 @@ This section answers factually: did each role of the reviewed Implement run deli
 
 A direct Review checks the source the user names after the command, outside any Plan task: a Pull Request, the uncommitted changes of a repository, or existing code with no change.
 The change may come from any author: an Implement run, a standalone task, manual work or any Pull Request.
-It needs no Plan, Implementation Record, REQ or execution record as input, writes no file and no record, and everything it produces stays in the session's reply; it follows this contract with these differences:
+It needs no Plan, Implementation Record, REQ or execution record as input and writes no file of its own: its result stays in the session's reply and its execution record keeps the history; it follows this contract with these differences:
 
 | In a Review of a Plan task | In a direct Review |
 | --- | --- |
@@ -159,11 +159,12 @@ It needs no Plan, Implementation Record, REQ or execution record as input, write
 | `replan` FINDs and CODE items | None: an item whose fix needs a decision that neither the request nor the source settles names the user as owner with the disposition `escalate` |
 | Coding checklist and Security Gate | Unchanged, on the reviewed source; the [Security Gate](security-review.instructions.md#stage-2-layer-a-local-scan) says how an added dependency is judged without a Plan |
 | Evaluations | The team of a direct Implement run that made the change, in the same session or named by the user with its `record_id`; otherwise one sentence that no Implement run is evaluated |
-| The report, its rounds, its validator and the execution record | None: the reply holds the four sections in the order and form of the [report format](../../.skills/pirl-review/references/review-format.md#presentation-rules), without frontmatter, and the verdicts that frontmatter would hold |
+| The report, its rounds and its validator | None: the reply holds the four sections in the order and form of the [report format](../../.skills/pirl-review/references/review-format.md#presentation-rules), without frontmatter, and the verdicts that frontmatter would hold |
+| The execution record | Written as for a Plan task, with the user's request verbatim in `task.request` (a secret in it replaced by a placeholder, per [Safety](../../AGENTS.md#safety)), the reviewed source and its snapshot in `task.source`, and no `task.report_file` |
 | The session | The same session as the work that made the change is allowed; the reply states the actual level of independence: `code-reviewer`, performed by the coordinator, then checks work of its own session, while the review agent and the security agents stay separate agents that do not read that session's drafts |
 | `Next` | Names the `/pirl-implement` request that fixes the `repair` items when `repair_roles` is not empty, and the user's decision that each `escalate` item waits for |
 
-Everything else applies unchanged: the roles and their selection by `volume`, reasoning on the source without builds or tests, the CODE and SEC items, and the cleanup.
+Everything else applies unchanged: the roles and their selection by `volume`, reasoning on the source without builds or tests, the CODE and SEC items, the execution record and the cleanup.
 
 ## Report and rounds
 

@@ -260,18 +260,22 @@ def validate_record(record: dict[str, Any], others: list[dict[str, Any]], root: 
     unwritten_plan = (layer == "plan" and outcome.get("status") == "blocked"
                       and task.get("plan_set") is None and task.get("task_ids") == [])
     cross_package_learn = (layer == "learn" and task.get("plan_set") is None and task.get("task_ids") == [])
-    # A direct Implement run has no Plan and writes no file: the record itself holds the user's request and what changed.
-    direct_implement = layer == "implement" and task.get("plan_set") is None and task.get("task_ids") == []
-    if direct_implement:
+    # A direct Implement or Review run has no Plan and writes no file of its own: the record itself keeps the history,
+    # the user's request with what changed (Implement) or the source reviewed (Review).
+    direct = layer in ("implement", "review") and task.get("plan_set") is None and task.get("task_ids") == []
+    if direct:
         _text(task.get("request"), "task.request", errors)
-        if not isinstance(outcome.get("changed_paths"), list) or not all(isinstance(p, str) and p.strip() for p in outcome["changed_paths"]):
+        if layer == "implement" and (not isinstance(outcome.get("changed_paths"), list)
+                                     or not all(isinstance(p, str) and p.strip() for p in outcome["changed_paths"])):
             errors.append("outcome.changed_paths: a direct Implement record lists the changed paths (an array, [] when none)")
+        if layer == "review":
+            _text(task.get("source"), "task.source", errors)
     elif not (unwritten_plan or cross_package_learn):
         _text(task.get("plan_set"), "task.plan_set", errors)
         ids = _list(task.get("task_ids"), "task.task_ids", errors)
         if any(not isinstance(t, str) or not TASK.fullmatch(t) for t in ids):
             errors.append("task.task_ids: each entry must be a task ID such as T01")
-    if layer == "review":
+    if layer == "review" and not direct:
         report = _text(task.get("report_file"), "task.report_file", errors)
         if report and not resolve_path(report, root).is_file():
             errors.append(f"task.report_file: {report} does not exist (relative to the Hub root or absolute)")
@@ -625,7 +629,7 @@ def append(root: Path, data: dict[str, Any]) -> dict[str, Any]:
     record = {"schema": CURRENT_SCHEMA, "record_id": "", "recorded_at": now.isoformat(timespec="seconds"), **data}
     tasks = data.get("task", {}).get("task_ids") if isinstance(data.get("task"), dict) else None
     suffix = "PKG" if data.get("layer") == "learn" and isinstance(tasks, list) and len(tasks) > 1 else (
-        tasks[0] if isinstance(tasks, list) and tasks else "DIRECT" if data.get("layer") == "implement" else "T00"
+        tasks[0] if isinstance(tasks, list) and tasks else "DIRECT" if data.get("layer") in ("implement", "review") else "T00"
     )
     base = f"{data.get('layer')}-{now:%Y%m%d-%H%M%S}-{suffix}"
     existing = {r.get("record_id") for r in stored}

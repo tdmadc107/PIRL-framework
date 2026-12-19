@@ -563,7 +563,7 @@ class LayerRecordTests(unittest.TestCase):
         self.assertNotEqual(code, 0)
         self.assertIn("anomalies[0].kind", " ".join(res["errors"]))
 
-    def test_a_direct_implement_run_records_without_a_plan_task(self):
+    def test_direct_runs_record_without_a_plan_task(self):
         common = {
             "framework_ref": REF, "target_repo": ".", "audit": None,
             "events": [{"step": "verify", "kind": "normal", "actor": "coordinator", "detail": "Done", "result": "PASS"}],
@@ -585,6 +585,18 @@ class LayerRecordTests(unittest.TestCase):
         no_paths = copy.deepcopy(implement)
         del no_paths["outcome"]["changed_paths"]
         self.assertNotEqual(self.append(no_paths)[0], 0)
+        # A direct Review writes no report: its record holds the request and the source reviewed, with no report_file.
+        review = {**common, "layer": "review",
+                  "task": {"plan_set": None, "task_ids": [], "request": "PR #42", "source": "PR #42 at 0123abc; volume small"},
+                  "outcome": {"status": "completed", "verdict": "PASS", "coding_checklist": "N/A", "summary": "Reviewed PR 42"},
+                  "roles": [{"role": "code-reviewer", "mode": "self", "assignment": "Conclude the behaviors checked", "result": "PASS"}]}
+        code, res = self.append(review)
+        self.assertEqual(code, 0, res)
+        self.assertIn("review-", res["record_id"])
+        self.assertIn("-DIRECT", res["record_id"])
+        no_source = copy.deepcopy(review)
+        del no_source["task"]["source"]
+        self.assertNotEqual(self.append(no_source)[0], 0)
 
     def test_learn_record_audits_multiple_execution_records_and_enforces_mode_self(self):
         plan_rec = {
