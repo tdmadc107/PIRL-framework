@@ -40,19 +40,23 @@ The installer copies the framework into `.pirl/`, asks which hosts you use and w
 In a script or CI, name the hosts: `npx pirl-framework init --host claude,codex`.
 
 Commit `.pirl/` and the adapter files so the whole team shares the same rules; Plans, reports and records stay out of Git through `.pirl/.gitignore`.
-Then open your host at the repository root and ask in plain words:
+Then open your host at the repository root and invoke a skill by its command, followed by your request in plain words:
 
 | You want to | Example request |
 | --- | --- |
-| Plan | "Create a Plan: customers get an email when an order is cancelled" |
-| Implement | "Implement Plan T01" |
-| Review | "Review the implementation of Plan T01" |
-| Fix per a Review | "Fix per report `<report path>`" |
-| Learn (audit package) | "Run Learn for plan set `<plan-set>`" |
-| Work outside a Plan | "Update the AGENTS.md of this repository" |
-| Change the framework | "Fix the cleanup rule in the router" |
+| Plan | `/pirl-plan Customers get an email when an order is cancelled` |
+| Implement a Plan task | `/pirl-implement Plan T01` |
+| Implement a request directly | `/pirl-implement Add a "Copy link" button to the order page` |
+| Review a Plan task | `/pirl-review the implementation of Plan T01` |
+| Review directly | `/pirl-review PR #42`, `/pirl-review the uncommitted changes` or `/pirl-review src/billing/` |
+| Fix per a Review | `/pirl-implement Fix per report <report path>` |
+| Learn (audit package) | `/pirl-learn plan set <plan-set>` |
+| Work outside a Plan | `/pirl-standalone Update the AGENTS.md of this repository` |
+| Change the framework | `/pirl-maintain Fix the cleanup rule in the router` |
 
-Each layer runs only when you ask for it.
+A skill runs only when you invoke its command; a request without a command is answered as ordinary work, and a Plan, a Review or a framework change is not started without its command.
+Codex CLI invokes a skill with `$` in place of `/` (`$pirl-implement …`).
+A direct `/pirl-implement` makes no Plan and writes no file of its own: your request is the requirements, and the run is kept in its execution record; a direct `/pirl-review` needs no Plan or record, writes no file of its own, gives its result in the reply and keeps the history in its execution record, reviewing against your request, or against the behaviors the change itself shows.
 
 ---
 
@@ -66,6 +70,9 @@ Each layer runs only when you ask for it.
 | Cursor | `cursor` | `.cursor/rules/pirl.mdc` | `.cursor/skills/pirl-*/` |
 | Gemini CLI | `gemini` | A marked block in `GEMINI.md` | `.gemini/skills/pirl-*/` |
 | Antigravity | `antigravity` | `.agents/rules/pirl.md` | `.agents/skills/pirl-*/` |
+
+Claude Code, GitHub Copilot and Cursor read `disable-model-invocation: true` in each skill entry, and Codex CLI reads `allow_implicit_invocation: false` in each skill's `agents/openai.yaml`.
+Gemini CLI and Antigravity have no such setting, so each skill entry tells the agent not to follow a skill you did not invoke; Gemini CLI also gets the `/pirl-*` commands in `.gemini/commands/`.
 
 In a file you own, PIRL writes only between `<!-- pirl:begin -->` and `<!-- pirl:end -->`, and it never writes to `CLAUDE.md`.
 Antigravity does not read the `.gemini/` folder of the workspace, so it has its own adapter.

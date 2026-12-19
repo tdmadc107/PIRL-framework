@@ -141,7 +141,7 @@ Each point holds, in this order:
 
 1. **Problem**: what is wrong, missing or not yet decided, and its consequence, in one sentence that a reader understands without the body; when the body raises the problem in more detail (section 4.2), name that part by its heading.
 2. **Question**: the one decision asked, answerable briefly (yes/no, or picking one solution).
-   One point asks one decision; a point asking whether to open a layer names only one layer ([conditions for opening a layer](.agents/instructions/layered-task-execution.instructions.md#choosing-a-layer)).
+   One point asks one decision; a point about running a layer names only one layer and the command the user invokes to run it ([conditions for opening a layer](.agents/instructions/layered-task-execution.instructions.md#choosing-a-layer)).
 3. **Proposal**: the solution, or the solutions to choose from, per section 4.3, each a complete answer per [section 4.6](#46-asking-for-a-decision-or-for-content), with the recommended one marked.
 4. **If not answered**: which work stays stopped, or what stays at risk, until the user decides.
 

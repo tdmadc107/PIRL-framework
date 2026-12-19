@@ -1,10 +1,10 @@
 ---
 name: pirl-standalone
-description: Runs a standalone task of the PIRL framework. Carries out work the user assigns directly, outside a Plan, that closes within the same run and leaves durable output, such as writing or updating documentation on request, an investigation with durable output or a small fix the user specifies, then self-verifies it, closes it with a light review and reports it. Use only for such direct work. Do not use for a question that only needs an explanation, to create, implement or review a Plan, or to edit the framework itself.
+description: Runs a standalone task of the PIRL framework. Carries out work the user assigns directly, outside a Plan, that closes within the same run and leaves durable output, such as writing or updating documentation on request, an investigation with durable output or a small fix the user specifies, then self-verifies it, closes it with a light review and reports it. Use only when the user invokes /pirl-standalone for such direct work; never selected on its own. Do not use for a question that only needs an explanation, to create, implement or review a Plan, for a request given to /pirl-implement or /pirl-review, or to edit the framework itself.
 metadata:
   id: .skills/pirl-standalone
   kind: skill
-  version: 1.2.0
+  version: 1.3.0
 ---
 
 # Standalone task
@@ -17,8 +17,8 @@ No layer opens: no Plan, report or self-evaluation record is written.
 
 ## When to use
 
-- The user assigns work directly, outside the Plan → Implement → Review chain, and the work leaves durable output ([Choosing a layer](../../AGENTS.md#choosing-a-layer)).
-- Not for a question that only needs an explanation and creates no durable output, which is answered directly; not for writing a Plan ([`pirl-plan`](../pirl-plan/SKILL.md)), carrying out a Plan task, even with a single role ([`pirl-implement`](../pirl-implement/SKILL.md)), checking an implementation ([`pirl-review`](../pirl-review/SKILL.md)), auditing a completed package ([`pirl-learn`](../pirl-learn/SKILL.md)) or editing the framework itself ([`pirl-maintain`](../pirl-maintain/SKILL.md)).
+- The user invokes `/pirl-standalone` to assign work directly, outside the Plan → Implement → Review chain, and the work leaves durable output ([Choosing a layer](../../AGENTS.md#choosing-a-layer)); without that command this skill is not followed, even when the host selected it.
+- Not for a question that only needs an explanation and creates no durable output, which is answered directly; not for writing a Plan ([`pirl-plan`](../pirl-plan/SKILL.md)), carrying out a Plan task, even with a single role, or a request the user gives to `/pirl-implement` ([`pirl-implement`](../pirl-implement/SKILL.md)), checking an implementation or source the user gives to `/pirl-review` ([`pirl-review`](../pirl-review/SKILL.md)), auditing a completed package ([`pirl-learn`](../pirl-learn/SKILL.md)) or editing the framework itself ([`pirl-maintain`](../pirl-maintain/SKILL.md)).
 
 ## Procedure
 

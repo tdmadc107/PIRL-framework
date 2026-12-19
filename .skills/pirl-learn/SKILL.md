@@ -1,11 +1,11 @@
 ---
 name: pirl-learn
-description: Runs the Learn layer of the PIRL framework. Audits a completed Plan package (or selected unaudited runs) from structured JSONL execution records, Plans and Review reports via process-auditor, identifies root causes of anomalies and missed defects, applies framework kaizen improvements, runs framework checks and writes a Learn record. Use only when the user's own words ask to run Learn, audit a completed package, or kaizen the framework from past runs. Do not use to write, implement or review a Plan, for a standalone task or for direct user-specified framework edits outside an audit.
+description: Runs the Learn layer of the PIRL framework. Audits a completed Plan package (or selected unaudited runs) from structured JSONL execution records, Plans and Review reports via process-auditor, identifies root causes of anomalies and missed defects, applies framework kaizen improvements, runs framework checks and writes a Learn record. Use only when the user invokes /pirl-learn to run Learn, audit a completed package, or kaizen the framework from past runs; never selected on its own. Do not use to write, implement or review a Plan, for a standalone task or for direct user-specified framework edits outside an audit.
 metadata:
   id: .skills/pirl-learn
   kind: skill
   layer: learn
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Learn
@@ -17,7 +17,7 @@ Where a step names a section, that section decides.
 
 ## When to use
 
-- The user's own words ask to run the Learn phase, audit a completed Plan package, or analyze execution records for framework kaizen, per the [conditions for opening a layer](../../AGENTS.md#choosing-a-layer).
+- The user invokes `/pirl-learn` to run the Learn phase, audit a completed Plan package, or analyze execution records for framework kaizen, per the [conditions for opening a layer](../../AGENTS.md#choosing-a-layer); without that command this skill is not followed, even when the host selected it.
 - Not for writing a Plan ([`pirl-plan`](../pirl-plan/SKILL.md)), implementing or repairing ([`pirl-implement`](../pirl-implement/SKILL.md)), reviewing an implementation ([`pirl-review`](../pirl-review/SKILL.md)), work outside a Plan ([`pirl-standalone`](../pirl-standalone/SKILL.md)) or direct user-specified framework edits ([`pirl-maintain`](../pirl-maintain/SKILL.md)).
 
 ## Resources

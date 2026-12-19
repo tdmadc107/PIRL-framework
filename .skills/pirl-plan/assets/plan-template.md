@@ -42,7 +42,7 @@ verification_roles: [<verification-role>]
 | Prerequisite output | <If depends_on is set: the concrete output to receive from each prerequisite task> |
 | End-to-end criteria | <If end-to-end criteria are assigned to another task: the owning task and the integration part to verify; not a QG of this task> |
 | Stop conditions | <If any: the input conditions or decisions to stop at> |
-| Next step | The user names this Plan file for Implement once the Plan content fixes are complete; Implement carries out only this task within the scope above. |
+| Next step | The user invokes `/pirl-implement` with this Plan file once the Plan content fixes are complete; Implement carries out only this task within the scope above. |
 
 ## Participating roles
 
