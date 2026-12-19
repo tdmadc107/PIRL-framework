@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/review.instructions.md"
 metadata:
   id: ".agents/instructions/review"
   kind: "instruction"
-  version: "2.9.0"
+  version: "2.9.2"
   status: "active"
 ---
 
@@ -54,10 +54,13 @@ Who performs each role, including the review agent that performs the roles joini
 
 - Require the Pull Request (number or URL) — or a base Git ref (`--base <ref>`) when `gh` CLI is unavailable — together with the `pirl-plan/v1` Plan, the Implementation Record and any earlier report for the same task; if neither a readable PR nor a base ref is provided, ask the user (or record `BLOCKED`).
   Fetch the diff metadata, exact `volume` and unified diff with `.skills/pirl-review/scripts/pr_diff.py` (`--pr` via `gh`, falling back to `--base <ref> [--head <ref>]` via local `git diff`), identify the snapshot before concluding and read it per the [Shared snapshots and older records section](layered-task-execution.instructions.md#shared-snapshots-and-older-records) of the router.
+  When the Implementation Record's `changed_paths` names a directory of base copies ([Implement contract](implement.instructions.md#reading-inputs-and-determining-scope), step 3) and the changes are still uncommitted, so that no PR or ref separates them, that directory is the base in place of a ref: the diff of each changed path is read against its copy (for example `git diff --no-index <copy>/<path> <path>`, a path without a copy being wholly its diff), and `volume` is counted from those diffs.
 - Conclude each QG on the final source; when several tasks share a snapshot, record the shared snapshot in `implementation_target`.
   A mismatch with an earlier task's QG that belongs to a later task, in the order rebuilt per the router, is not a FAIL of the earlier task and is not counted against the earlier task's Implement roles; if it lies outside the later task's REQs, it is a FIND of the later task.
+  When a later task's Plan records that it replaces an earlier task's outcome by the user's decision, the earlier task's QGs that describe the replaced outcome are not concluded, neither on the final source, which holds the later task's outcome, nor at an earlier snapshot; the Review of the later task covers the removal.
+  A Review of the earlier task concludes only its other QGs and is not run when none remains; the output names the replaced task with this reason.
   An unowned change is not a FIND of any task: if it breaks a QG of the task under review, record that QG `BLOCKED` with an `escalate` BLOCK because there is no owner to assign a `repair` to; otherwise state it in `implementation_target` and `Next`.
-- A Plan with `Confirmed change` annotations is the current Plan: conclude the QGs against it, after finding the trace of each annotation per the [Implement rule](implement.instructions.md#changes-to-the-plan-confirmed-by-the-user): the `plan_amendments` field of the Implementation Record, or the record of the Plan run for the same task whose `record_id` the annotation states.
+- A Plan with `Confirmed change` annotations is the current Plan: conclude the QGs against it, after finding the trace of each annotation per the [Implement rule](implement.instructions.md#changes-to-the-plan-confirmed-by-the-user): the `plan_amendments` field of the Implementation Record, or, for an annotation marked `Plan run`, a record of a Plan run for the same task (`python -B .agents/evals/layer_record.py query --layer plan --plan-set <plan_set> --task <task_id>`) whose `outcome.summary` quotes the user's confirmation of that change.
   An annotation without any trace, or whose trace does not state the user's confirmation of that change, is not a baseline: conclude the QGs against the value before the change and record an `escalate` BLOCK for the user to confirm.
 - Product source, tests, config, the Plan and the Implementation Record are read-only inputs.
   Review writes this run's report and execution record (`audit: null`); it does not spawn `process-auditor` or edit framework files (framework kaizen runs later in `pirl-learn`).
@@ -136,8 +139,8 @@ This section answers factually: did each role of the reviewed Implement run deli
 2. Create one EVAL for each role in `effective_implementation_roles`, then each verification role of the Plan, in the Implementation Record's order.
    Evaluate against the work and instructions actually assigned; do not fail the whole team over one bug.
    Compare each verification role's QG conclusions against this report's `Business` section, note any FIND, CODE or `repair` SEC item missed by Implement/Verify, and attribute mismatches to the owning task per the [Shared snapshots and older records section](layered-task-execution.instructions.md#shared-snapshots-and-older-records) of the router.
-3. For a clean role, set `Result: PASS`, `Issue: none`, `Cause: none`, `Fix: none`.
-   For a role with a missed defect or grounded discrepancy, set `Result: FAIL` (or `BLOCKED`), state the factual `Issue` and `Evidence`, set `Cause: deferred to pirl-learn` and `Fix: deferred to pirl-learn`, and log a corresponding `missed-defect` (or `mismatch`) entry in the Review execution record's `anomalies` array so `pirl-learn` picks it up automatically.
+3. For a clean role, set `Result: PASS`, `Issue: none`, `Cause: none`, `Improvement: not needed`.
+   For a role with a missed defect or grounded discrepancy, set `Result: FAIL` (or `BLOCKED`), state the factual `Issue` and `Evidence`, set `Cause: deferred to pirl-learn` and `Improvement: deferred to pirl-learn`, and log a corresponding `missed-defect` (or `mismatch`) entry in the Review execution record's `anomalies` array so `pirl-learn` picks it up automatically.
 4. Do not invent issues.
    Role or instruction issues do not lower the Business verdict and do not block handing off a delivery that already qualifies.
 

@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*,.agents/roles/process-auditor.r
 metadata:
   id: ".agents/instructions/self-evaluation"
   kind: "instruction"
-  version: "1.6.1"
+  version: "1.6.2"
   status: "active"
 ---
 
@@ -37,6 +37,7 @@ An issue is a decision or output that is wrong against the request, the source, 
 Each issue records the role (or `coordinator`), the wrong decision, the related rule as `file#section`, the evidence and an `issue_key`: a kebab-case key describing the issue; an issue already present in an earlier record keeps its existing key.
 
 Before classifying, look up earlier records in one call, `layer_record.py query --issue-key <key> --rule <file#section>`, repeating both flags for every issue of the run: an issue in an earlier record matches when it has one of the keys or one of the rules.
+A slip that stayed below the [improvement threshold](#improvement-threshold) is named only in the `summary` of its record, which that call does not search, so in the same step read once the `outcome.summary` of the stored records of the run's layer (`layer_record.py query --layer <layer>`, with the run's `--plan-set` when it has one) for each rule or checklist item of the run's wrong decisions; a summary that names the same rule counts as an earlier record that recorded it.
 Classify by evidence, not by how many times it repeated:
 
 | Cause | When | Required improvement |
@@ -50,12 +51,12 @@ Classify by evidence, not by how many times it repeated:
 
 A wrong decision is recorded as an issue, and improves the framework, only when all three hold:
 
-1. Its cause lies in the framework: the cause is `instruction`, `ineffective_fix`, or `input` produced by a layer or skill of the framework, or it is `execution` of a rule that an earlier record already recorded under the same `issue_key` or rule.
+1. Its cause lies in the framework: the cause is `instruction`, `ineffective_fix`, or `input` produced by a layer or skill of the framework, or it is `execution` of a rule that an earlier record already recorded, as an issue or by name in its `summary`, under the same `issue_key` or rule.
 2. It affects how the framework runs: choosing or assigning roles, reading and passing inputs, verification and evidence, recording and handoff, safety, or the cost of a run; not the content of one product.
 3. It can recur in another task or another repository of the same kind.
 
 A wrong decision that fails any of the three, for example a value, a mock row or a sentence that is wrong only in this task, or a first `execution` slip of a clear rule, changes no framework file.
-An output defect among them is still returned to the owning role within the run, and the record's `summary` (at Review also the EVAL) states it in one sentence with the reason it is below the threshold.
+An output defect among them is still returned to the owning role within the run, and the record's `summary` (at Review also the EVAL) states it in one sentence with the rule it broke and the reason it is below the threshold.
 When the threshold is met, the improvement edits the one file that owns the cause; it is not copied into role files, other contracts or templates that only point to that owner.
 
 ## Thorough improvement

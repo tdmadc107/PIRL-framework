@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-implement
   kind: skill
   layer: implement
-  version: 1.5.0
+  version: 1.5.2
 ---
 
 # Implement
@@ -29,7 +29,7 @@ Where a step names a section, that section decides.
 | [`scripts/add_implementation_record.py`](scripts/add_implementation_record.py) | Appends the record template on first run, or archives the prior run into `### Run history` and refreshes `updated_at` with `--new-run` |
 | [`scripts/new_layout_run.py`](scripts/new_layout_run.py) | Creates the directory of one layout capture run for the Plan task |
 | [`scripts/capture_layout.mjs`](scripts/capture_layout.mjs) | Generic spec-driven Playwright runner (`capture-spec.json`) that captures each state in an isolated `BrowserContext` and fails fast on `0×0` measured boxes |
-| [`scripts/build_verify_brief.py`](scripts/build_verify_brief.py) | Extracts verbatim REQs, QGs, verification role contracts, `plan_amendments`, layout files and `Working rules` into a non-leading brief for the verification agent |
+| [`scripts/build_verify_brief.py`](scripts/build_verify_brief.py) | Extracts verbatim REQs, the `How to do it` steps, QGs, verification role contracts, `plan_amendments`, layout files and `Working rules` into a non-leading brief for the verification agent |
 | [`validate_layer_artifact.py`](../../.agents/evals/validate_layer_artifact.py) | Checks the Plan and its record before handoff |
 | [`layer_record.py`](../../.agents/evals/layer_record.py) | Pins the framework version, finds earlier records and writes the run's record |
 
@@ -44,6 +44,7 @@ Run the commands from the Hub root.
 3. **Team.** The Plan's `implementation_roles` (or the report's `repair_roles` for a repair run), then the Plan's `verification_roles` ([AI Agent roles at the Implement layer](../../.agents/instructions/implement.instructions.md#ai-agent-roles-at-the-implement-layer)).
    The coordinator performs the implementation or repair roles itself, and one verification agent performs the verification roles, each role loaded per the [assignment principles](../../.agents/instructions/layered-task-execution.instructions.md#assignment-principles).
 4. **Implement or repair** ([contract](../../.agents/instructions/implement.instructions.md#implementing-and-repairing-per-review)), with tests only under the [FUT rule](../../.agents/instructions/layered-task-execution.instructions.md#functional-tests-fut-rule) and the test command the target repository documents.
+   Before the first edit, set the base of the snapshot given to the verification agent per [Reading inputs and determining scope](../../.agents/instructions/implement.instructions.md#reading-inputs-and-determining-scope), step 3: the copy of the files before the run when the working tree already holds uncommitted changes of other work in a path the run edits, otherwise a revision, which is the state right before the task's changes when the Plan records them as already made before the run.
    When the diff changes code, read the conventions of the target repository first and apply the [coding checklist](../../.agents/instructions/coding-checklist.instructions.md) to each unit of code created or changed before handing over ([Clean code](../../.agents/instructions/implement.instructions.md#clean-code)).
    A deviation the user confirms follows [Changes to the Plan confirmed by the user](../../.agents/instructions/implement.instructions.md#changes-to-the-plan-confirmed-by-the-user).
 5. **Capture the layout** when the diff changes the UI, before verification ([Layout verification with mocks](../../.agents/instructions/implement.instructions.md#layout-verification-with-mocks)), inside the closed capture set of the [layout verification instructions](../../.agents/instructions/layout-verification.instructions.md).
@@ -64,7 +65,8 @@ Run the commands from the Hub root.
    When the diff changes code, the verification role that owns the coding checklist check also checks the diff against it ([Clean code](../../.agents/instructions/implement.instructions.md#clean-code)).
    A FAIL goes back to the implementation role that owns the part, at most two repairs of the same cause; each verification after a repair regenerates the brief with `--qgs` and runs in a new verification agent.
 7. **Write the Implementation Record** ([Recording results](../../.agents/instructions/implement.instructions.md#recording-results), [format](references/implementation-record-format.md)).
-   On the first run, append the template; on any later run (layout or repair), run with `--new-run --run-type <implement|layout|repair>` first so the prior run is archived into `### Run history` and `updated_at` is refreshed before editing the current fields. Set the Plan's `status` to the record's `status`, then validate and fix until it passes:
+   On the first run, append the template; on any later run (layout or repair), run with `--new-run --run-type <implement|layout|repair>` first, where the run type labels the prior run that is archived (the first run of a task is `implement`), not the run that starts, so the prior run is archived into `### Run history` and `updated_at` is refreshed before editing the current fields.
+   Set the Plan's `status` to the record's `status`, then validate and fix until it passes:
 
    ```powershell
    python -B .skills/pirl-implement/scripts/add_implementation_record.py --plan <Plan file> [--new-run --run-type implement|layout|repair]
