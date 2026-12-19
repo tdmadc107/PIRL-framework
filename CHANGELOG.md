@@ -3,6 +3,13 @@
 Every notable change to PIRL is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+
+- The framework no longer names files outside it: `.agents/evals/layer_record.py` drops the list of tracked files that are not framework content (the landing page files, the publish workflow, the README and the other repository files), the test that required every tracked file to sit in that list or in the framework is gone, the link test reads only framework files, and the framework structure in `.agents/instructions/standalone-and-maintenance.instructions.md` no longer lists `.github/` and `landing/`.
+  Changing a file outside the framework no longer requires a change to the framework.
+
 ## [1.5.0] - 2026-12-14
 
 ### Added

@@ -14,7 +14,7 @@ EVALS = Path(__file__).resolve().parents[1]
 REPO = EVALS.parents[1]
 SKILLS = REPO / ".skills"
 sys.path.insert(0, str(EVALS))
-from layer_record import FRAMEWORK_PATHS, LAYERS, NOT_FRAMEWORK, NOT_FRAMEWORK_TRACKED, RECORDS  # noqa: E402
+from layer_record import FRAMEWORK_PATHS, LAYERS, NOT_FRAMEWORK, RECORDS  # noqa: E402
 from validate_layer_artifact import CATALOG, parse_yaml_subset  # noqa: E402
 
 # Skills for the kinds of work outside a layer, as listed in AGENTS.md under "Choosing a layer".
@@ -31,6 +31,13 @@ def repository_files(pattern: str = "*") -> list[str]:
     """Every file Git tracks or would track (ignored outputs excluded), so no hand-kept list decides what is checked."""
 
     return sorted(set(git("ls-files", "--cached", "--others", "--exclude-standard", "--", pattern).stdout.splitlines()))
+
+
+def framework(path: str) -> bool:
+    """Whether a repository path is framework content: under FRAMEWORK_PATHS and not a record or a cache."""
+
+    return any(path == base or path.startswith(base + "/") for base in FRAMEWORK_PATHS) and \
+        not any(prefix in path for prefix in NOT_FRAMEWORK)
 
 
 HAS_GIT = shutil.which("git") is not None and git("rev-parse", "--git-dir").returncode == 0
@@ -76,15 +83,12 @@ class SkillPackageTests(unittest.TestCase):
 @unittest.skipUnless(HAS_GIT, "a git checkout is required")
 class FrameworkLinkTests(unittest.TestCase):
     def test_relative_links_and_anchors_resolve(self):
-        has_github_dir = (REPO / ".github").is_dir()
-        for source in (REPO / name for name in repository_files("*.md")):
+        for source in (REPO / name for name in repository_files("*.md") if framework(name)):
             text = FENCE.sub("", source.read_text(encoding="utf-8"))
             for target in LINK.findall(text):
                 if re.match(r"[a-z]+:", target):
                     continue
                 file_part, _, anchor = target.partition("#")
-                if source.name == "README.md" and file_part.startswith(".github/") and not has_github_dir:
-                    continue
                 resolved = (source.parent / file_part).resolve() if file_part else source
                 with self.subTest(source=source.relative_to(REPO).as_posix(), target=target):
                     self.assertTrue(resolved.exists(), "link target does not exist")
@@ -128,17 +132,6 @@ class PrivateOutputTests(unittest.TestCase):
 
     def test_no_tracked_file_is_ignored(self):
         self.assertEqual(git("ls-files", "--cached", "--ignored", "--exclude-standard").stdout.splitlines(), [])
-
-    def test_every_tracked_file_is_classified(self):
-        def framework(path):
-            return any(path == base or path.startswith(base + "/") for base in FRAMEWORK_PATHS)
-
-        for path in repository_files():
-            if any(prefix in path for prefix in NOT_FRAMEWORK):
-                continue
-            with self.subTest(path=path):
-                self.assertTrue(framework(path) or path in NOT_FRAMEWORK_TRACKED,
-                                "add the path to FRAMEWORK_PATHS or NOT_FRAMEWORK_TRACKED in layer_record.py")
 
 
 class SkillScriptTests(unittest.TestCase):

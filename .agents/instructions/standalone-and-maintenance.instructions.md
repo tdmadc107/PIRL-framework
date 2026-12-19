@@ -5,7 +5,7 @@ applyTo: ".agents/**/*,.skills/**/*,AGENTS.md,CONTEXT.md"
 metadata:
   id: ".agents/instructions/standalone-and-maintenance"
   kind: "instruction"
-  version: "1.5.0"
+  version: "1.5.1"
   status: "active"
 ---
 
@@ -127,14 +127,11 @@ bin/
   pirl-learn/     Learn skill: same layout; its scripts/ holds collect_package_records.py
   pirl-standalone/ standalone task skill: SKILL.md only
   pirl-maintain/  framework maintenance skill: SKILL.md only
-.github/
-  workflows/publish.yml           publishes the npm package when main carries a version npm does not have yet, then tags it and creates its GitHub release (source repository only, not published)
-landing/          landing page and the files its site serves: index.html, 404.html, og.png, the install and layers videos with their posters, the support QR code image, icons, site.webmanifest, robots.txt, sitemap.xml (source repository only, not published)
 .tmp/             temporary output, ignored by Git (layout snapshots, the notes of a layer run's agents, tool logs, an update waiting for its conflicts to be resolved)
 <plan-set>/       Plan package and its Review reports, created at the Hub root unless the user names another directory (ignored by Git)
 ```
 
-Installed into a workspace, the Hub is the `.pirl/` folder with the tree above, minus `package.json`, `.github/` and `landing/` and plus `manifest.json`; the adapter files sit in the workspace, where each host looks for them:
+Installed into a workspace, the Hub is the `.pirl/` folder with the tree above, minus `package.json` and plus `manifest.json`; the adapter files sit in the workspace, where each host looks for them:
 
 ```text
 <workspace>/
@@ -211,6 +208,6 @@ node bin/pirl.mjs check
 
 The first command checks Plan/Review files (schema, required fields, roles, dependencies, time zone) and runs when they are handed off.
 The second stores the version manifest, writes and checks self-evaluation records and lists the rules changed since a run, as the router describes; `append` runs the same check as `check` after each write, and `check` runs on its own when the tool itself is edited.
-The third command runs the tests of the two tools above, of the installer, of the role catalog, of the skills (structure, helper scripts), of the links between framework files, that private outputs stay out of Git and that every tracked file is either framework content or listed as not framework; run it when editing the tools, the installer, the role catalog, a layer's role table, a role file, a skill, `.gitignore`, the headings that other framework files link to, or when adding a top-level path.
+The third command runs the tests of the two tools above, of the installer, of the role catalog, of the skills (structure, helper scripts), of the links between framework files and that private outputs stay out of Git; run it when editing the tools, the installer, the role catalog, a layer's role table, a role file, a skill, `.gitignore` or the headings that other framework files link to.
 The installer tests need Node and Git and are skipped without them.
 The last two commands apply only to a Hub installed in a workspace and run from the Hub root: `sync` regenerates the adapter files after `AGENTS.md`, `CONTEXT.md` or the name or description of a skill changed, or after a skill was added or removed, and `check` fails while an adapter file is out of date; in the source repository nothing is installed, and `check` says so.
