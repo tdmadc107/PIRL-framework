@@ -3,19 +3,22 @@
 Every notable change to PIRL is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.8.0] - 2026-12-19
 
 ### Added
 
 - Direct runs of `pirl-implement`: `/pirl-implement <request>` without a Plan task carries out the user's request as its requirements, with no Plan and no file of its own; the team is the one the user names or the smallest one the coordinator picks, the verification agent concludes each part of the request quoted verbatim, layout verification still runs when the diff changes the UI, and the execution record keeps the request (`task.request`) and the changed paths (`outcome.changed_paths`).
 - Direct runs of `pirl-review`: `/pirl-review` on a Pull Request, the uncommitted changes or existing code reviews without any Plan, Implementation Record or record, against the user's request or the behaviors inferred from the diff and the code it affects, with the coding checklist and the Security Gate unchanged; it writes no report, gives its whole result in the reply, keeps the history in its execution record (`task.request`, `task.source`), and may run in the session that made the change.
 - `pr_diff.py --uncommitted` and `--paths`, and `security_scan.py --paths`, to read the uncommitted changes or existing code with no change.
-- `build_verify_brief.py --request-text` and `new_layout_run.py --direct` for direct runs; `layer_record.py` accepts direct Implement and Review records.
+- `build_verify_brief.py --request-text` and `new_layout_run.py --direct` for direct runs, the brief naming only verification roles the role catalog registers; `layer_record.py` accepts direct Implement and Review records, which belong to no package and are collected by `pirl-learn` with `--all`.
 
 ### Changed
 
 - A skill runs only when the user invokes it by its command (`/pirl-<name>`, or `$pirl-<name>` in Codex CLI); without the command no skill runs, and work only a layer produces is not started.
   The installer marks each skill entry `disable-model-invocation: true` for Claude Code, GitHub Copilot and Cursor, writes `agents/openai.yaml` with `allow_implicit_invocation: false` for Codex CLI, writes `/pirl-*` commands into `.gemini/commands/` for Gemini CLI, and every entry carries the rule for hosts without such a setting.
+  A Hub already installed picks this up with `node .pirl/bin/pirl.mjs sync`.
+- A point of "Needs confirmation" about a layer names the command that runs it, and the Plan template, the skills' handoff and the README name `/pirl-implement` and `/pirl-review` where they said "the user asks".
+- A Review of a Plan task still runs in a session that did not produce the change; a direct Review may run in the same session and states its level of independence.
 
 ## [1.7.0] - 2026-12-19
 
@@ -308,6 +311,7 @@ First release on npm.
 - Line endings are compared as LF, so a CRLF checkout on Windows is not reported as a change.
 - The README is a short landing page; the details live in `AGENTS.md`, the router and the skills.
 
+[1.8.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.8.0
 [1.7.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.7.0
 [1.6.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.6.0
 [1.5.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.5.0
