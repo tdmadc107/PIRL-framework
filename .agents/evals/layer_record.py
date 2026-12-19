@@ -72,18 +72,8 @@ ANOMALY_KINDS = (
 )
 ANOMALY_IMPACTS = ("low", "medium", "high")
 FRAMEWORK_PATHS = ("AGENTS.md", "CONTEXT.md", ".agents/instructions", ".agents/roles", ".agents/evals", ".skills", "bin")
-# Tracked paths that are deliberately not framework content. Every tracked file sits under one of the two lists;
-# a test fails when a new path appears in neither, so adding one is a decision, not an accident.
 # Written by the installer into a copy of the framework inside a workspace: the installed version and file hashes.
 MANIFEST = "manifest.json"
-# The landing page and the files its site serves, published from this repository and not shipped in the package.
-LANDING = tuple("landing/" + name for name in ("404.html", "favicon.ico", "favicon.png", "favicon.svg", "icon-512.png", "index.html",
-                                               "og.png", "pirl-install-poster.png", "pirl-install.mp4",
-                                               "pirl-layers-poster.png", "pirl-layers.mp4", "robots.txt", "site.webmanifest",
-                                               "sitemap.xml", "support-qr.jpg"))
-# The workflow that publishes the npm package from main, kept in this repository only.
-PUBLISH_WORKFLOW = ".github/workflows/publish.yml"
-NOT_FRAMEWORK_TRACKED = (".gitignore", "CHANGELOG.md", "LICENSE", "README.md", "package.json", MANIFEST, PUBLISH_WORKFLOW) + LANDING
 # Inside FRAMEWORK_PATHS but not framework content: the records themselves and Python caches.
 NOT_FRAMEWORK = (RECORDS + "/", "__pycache__/")
 KEBAB = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")

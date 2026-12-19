@@ -3,6 +3,13 @@
 Every notable change to PIRL is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.1] - 2026-12-19
+
+### Removed
+
+- The framework no longer names files outside it: `.agents/evals/layer_record.py` drops the list of tracked files that are not framework content (the landing page files, the publish workflow, the README and the other repository files), the test that required every tracked file to sit in that list or in the framework is gone, the link test reads only framework files, and the framework structure in `.agents/instructions/standalone-and-maintenance.instructions.md` no longer lists `.github/` and `landing/`.
+  Changing a file outside the framework no longer requires a change to the framework.
+
 ## [1.8.0] - 2026-12-19
 
 ### Added
@@ -311,6 +318,7 @@ First release on npm.
 - Line endings are compared as LF, so a CRLF checkout on Windows is not reported as a change.
 - The README is a short landing page; the details live in `AGENTS.md`, the router and the skills.
 
+[1.8.1]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.8.1
 [1.8.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.8.0
 [1.7.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.7.0
 [1.6.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.6.0
