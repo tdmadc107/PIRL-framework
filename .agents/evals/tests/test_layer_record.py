@@ -563,10 +563,7 @@ class LayerRecordTests(unittest.TestCase):
         self.assertNotEqual(code, 0)
         self.assertIn("anomalies[0].kind", " ".join(res["errors"]))
 
-    def test_direct_runs_record_without_a_plan_task(self):
-        report = self.root / "pr-42_20261219-100000/review-pr-42-20261219-100000.md"
-        report.parent.mkdir()
-        report.write_text("---\nplan_file: null\ntask_id: null\n---\n", encoding="utf-8")
+    def test_a_direct_implement_run_records_without_a_plan_task(self):
         common = {
             "framework_ref": REF, "target_repo": ".", "audit": None,
             "events": [{"step": "verify", "kind": "normal", "actor": "coordinator", "detail": "Done", "result": "PASS"}],
@@ -588,16 +585,6 @@ class LayerRecordTests(unittest.TestCase):
         no_paths = copy.deepcopy(implement)
         del no_paths["outcome"]["changed_paths"]
         self.assertNotEqual(self.append(no_paths)[0], 0)
-        review = {**common, "layer": "review",
-                  "task": {"plan_set": report.parent.name, "task_ids": [], "report_file": report.relative_to(self.root).as_posix()},
-                  "outcome": {"status": "completed", "verdict": "PASS", "coding_checklist": "N/A", "summary": "Reviewed PR 42"},
-                  "roles": [{"role": "code-reviewer", "mode": "self", "assignment": "Conclude the request", "result": "PASS"}]}
-        code, res = self.append(review)
-        self.assertEqual(code, 0, res)
-        # An empty task list is refused for the report of a Plan task.
-        plan_review = copy.deepcopy(review)
-        plan_review["task"]["report_file"] = self.report.relative_to(self.root).as_posix()
-        self.assertNotEqual(self.append(plan_review)[0], 0)
 
     def test_learn_record_audits_multiple_execution_records_and_enforces_mode_self(self):
         plan_rec = {

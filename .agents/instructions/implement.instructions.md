@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/implement.instructions.md"
 metadata:
   id: ".agents/instructions/implement"
   kind: "instruction"
-  version: "2.12.1"
+  version: "2.12.2"
   status: "active"
 ---
 
@@ -90,7 +90,7 @@ It plans nothing and writes no file of its own: the user's words are the require
 | [Changes to the Plan confirmed by the user](#changes-to-the-plan-confirmed-by-the-user) | A deviation from the request that the user confirms joins the request as their answer, quoted verbatim |
 | The verification brief | Built from the user's messages about the request, copied verbatim into the run's notes with any secret replaced by a placeholder, per [Safety](../../AGENTS.md#safety), never paraphrased |
 | The Implementation Record | None: the execution record holds the request as the brief quotes it in `task.request`, the changed paths in `outcome.changed_paths`, and each verification conclusion and layout capture in `events` |
-| A repair run per a Review report | When the request names the report of a [direct Review](review.instructions.md#direct-review), its `repair` FINDs, CODE items and SEC items are the work and its `repair_roles` the implementation team |
+| A repair run per a Review report | When the request asks to fix what a [direct Review](review.instructions.md#direct-review) of the session found, its `repair` FINDs, CODE items and SEC items are the work and its `repair_roles` the implementation team |
 
 Everything else applies unchanged: the delegation rules, the [clean code](#clean-code) section, tests under FUT, [layout verification with mocks](#layout-verification-with-mocks) when the diff changes the UI, the verification agent, the two-repair limit, the execution record and the final report.
 

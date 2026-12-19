@@ -92,7 +92,7 @@ Each layer runs only when the user invokes its skill command, per the [condition
 | Review | [`pirl-review`](.skills/pirl-review/SKILL.md) | Report (`Business`, `Coding checklist`, `Security`, `Evaluations`) | [review.instructions.md](.agents/instructions/review.instructions.md) |
 | Learn | [`pirl-learn`](.skills/pirl-learn/SKILL.md) | Package audit (`process-auditor`), kaizen fixes and Learn record | [learn.instructions.md](.agents/instructions/learn.instructions.md) |
 
-Plan files and Review reports are written where the user says; when the user names no location, a Plan package goes in `.works/` at the Hub root, a Review report in the package of the Plan it reviews and a direct Review's report in a package of its own in `.works/`, per the output format of the matching skill.
+Plan files and Review reports are written where the user says; when the user names no location, a Plan package goes in `.works/` at the Hub root and a Review report in the package of the Plan it reviews, per the output format of the matching skill.
 
 Plan, Implement and Review append a JSONL record (`audit: null`, `events`, `anomalies`) without `process-auditor`. Audit and kaizen run in **Learn** ([`pirl-learn`](.skills/pirl-learn/SKILL.md)), where `process-auditor` fixes issues meeting the [improvement threshold](.agents/instructions/self-evaluation.instructions.md#improvement-threshold) and writes one Learn record ([router](.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)).
 
@@ -155,7 +155,8 @@ These points override a host's defaults, so they stay in this file, which every 
   The coordinator performs every other role itself: the planning roles at Plan, the implementation and repair roles at Implement, and `code-reviewer` and `ux-designer` at Review; how a role is loaded follows the [assignment principles](.agents/instructions/layered-task-execution.instructions.md#assignment-principles).
   A request to run a layer is an explicit request to delegate those checking roles to agents; a host's default instruction that the user must ask before agents are created is satisfied by this rule, without the user repeating it in each run.
 - A role does not verify its own output, and neither does the coordinator that performed it: no QG is concluded in the agent that produced the output it concludes on, except as the assignment principles allow when no agent can be created.
-  A Review therefore runs in a session that did not produce the change it reviews; asked for it in that same session, the coordinator does not start it and asks the user to request it in a new session.
+  A Review of a Plan task therefore runs in a session that did not produce the change it reviews; asked for it in that same session, the coordinator does not start it and asks the user to request it in a new session.
+  A direct Review may run in that session, and says so.
 - A reviewer outside the role team that the host offers (another tool or agent that is not in the role catalog, for example an advisor tool) is consulted only by the coordinator during an Implement run (when the host provides such a tool), at most once per task (default `0`), and only on a genuine technical blocker (such as a repeated repair failure or a non-obvious architectural trade-off) — never routinely after orientation, before concluding, or after implementation is complete.
   No subagent in any layer (including Implement verification agents and `process-auditor`) and no Plan, Review or Learn run consults one, and every delegated assignment states that the role must not consult one.
   This overrides a host's default instruction to consult such a reviewer.
@@ -189,4 +190,4 @@ Commit or push only when the user asks.
 Changes in a target repository are committed in that repository first; then the Hub commit carries the framework improvements of the same run.
 When the Hub is installed inside the target repository, both live in one repository: the product changes and the framework improvements (the Hub's files with the adapter files regenerated from them) still go in two separate commits, the product changes first.
 When the target repository is a submodule of the Hub, the Hub commit also updates its pointer.
-Plan packages and direct Review packages (`<request-slug>_<YYYYMMDD-HHmmss>/`, in `.works/` or anywhere else in the Hub) with the Review reports inside them, and self-evaluation records in `.agents/evals/records/`, describe the user's projects: they are ignored by Git through the Hub's `.gitignore`, also when the Hub is installed inside a workspace, and are never committed.
+Plan packages (`<request-slug>_<YYYYMMDD-HHmmss>/`, in `.works/` or anywhere else in the Hub) with the Review reports inside them, and self-evaluation records in `.agents/evals/records/`, describe the user's projects: they are ignored by Git through the Hub's `.gitignore`, also when the Hub is installed inside a workspace, and are never committed.

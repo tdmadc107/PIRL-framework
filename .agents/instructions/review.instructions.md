@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/review.instructions.md"
 metadata:
   id: ".agents/instructions/review"
   kind: "instruction"
-  version: "2.10.0"
+  version: "2.11.0"
   status: "active"
 ---
 
@@ -52,7 +52,7 @@ Who performs each role, including the review agent that performs the roles joini
 
 ## Inputs and permissions
 
-A direct Review takes its inputs per the [Direct Review](#direct-review) section; the permissions below apply to it unchanged.
+A direct Review takes its inputs per the [Direct Review](#direct-review) section; the permissions below apply to it, except that it writes no report and no record.
 
 - Require the Pull Request (number or URL) — or a base Git ref (`--base <ref>`) when `gh` CLI is unavailable — together with the `pirl-plan/v1` Plan, the Implementation Record and any earlier report for the same task; if neither a readable PR nor a base ref is provided, ask the user (or record `BLOCKED`).
   Fetch the diff metadata, exact `volume` and unified diff with `.skills/pirl-review/scripts/pr_diff.py` (`--pr` via `gh`, falling back to `--base <ref> [--head <ref>]` via local `git diff`), identify the snapshot before concluding and read it per the [Shared snapshots and older records section](layered-task-execution.instructions.md#shared-snapshots-and-older-records) of the router.
@@ -149,20 +149,21 @@ This section answers factually: did each role of the reviewed Implement run deli
 
 A direct Review checks the source the user names after the command, outside any Plan task: a Pull Request, the uncommitted changes of a repository, or existing code with no change.
 The change may come from any author: an Implement run, a standalone task, manual work or any Pull Request.
-It needs no Plan, Implementation Record, REQ or execution record as input, and follows this contract with these differences:
+It needs no Plan, Implementation Record, REQ or execution record as input, writes no file and no record, and everything it produces stays in the session's reply; it follows this contract with these differences:
 
 | In a Review of a Plan task | In a direct Review |
 | --- | --- |
 | The PR or base ref, the Plan, its Implementation Record and earlier reports | The source the user names, read with `pr_diff.py`: a Pull Request (or its base ref when `gh` is unavailable), the uncommitted changes, or the paths of existing code; and the target repository's context documentation. For existing code with no change, every line of the named paths counts as the change, for `volume` and for every section |
-| QGs and `Required logic` from the Plan | The `Behaviors checked` of the report: each behavior the user's request states, with its words quoted; when the request states none, each behavior that the diff and the code it affects (callers, consumers, documentation it touches) show the change intends, with the `path:start-end` it is inferred from and labeled `inferred`; for existing code with no change, the behavior that code and its documentation state. A behavior that two readings of the source support differently is not a criterion: it is a BLOCK for the user |
+| QGs and `Required logic` from the Plan | The behaviors the reply checks: each behavior the user's request states, with its words quoted; when the request states none, each behavior that the diff and the code it affects (callers, consumers, documentation it touches) show the change intends, with the `path:start-end` it is inferred from and labeled `inferred`; for existing code with no change, the behavior that code and its documentation state. A behavior that two readings of the source support differently is not a criterion: it is a BLOCK for the user |
 | Business concludes each QG | Business concludes each behavior `PASS\|FAIL\|BLOCKED` as [Business](#business-prove-or-refute-each-suspicion) concludes a QG, and each FIND, RISK and BLOCK names the behavior it concerns |
 | `replan` FINDs and CODE items | None: an item whose fix needs a decision that neither the request nor the source settles names the user as owner with the disposition `escalate` |
 | Coding checklist and Security Gate | Unchanged, on the reviewed source; the [Security Gate](security-review.instructions.md#stage-2-layer-a-local-scan) says how an added dependency is judged without a Plan |
-| Evaluations | One sentence that no Implement run is evaluated, and `evaluates: null` in the record; when the user names the `record_id` of the direct Implement run that made the change, the EVALs cover the team that record lists |
-| Report and rounds | One report per direct Review, `plan_file: null`, `task_id: null`, round 1, `prior_review: null`, in its own package per the [report format](../../.skills/pirl-review/references/review-format.md#location-and-naming); reviewing the same source again is a new direct Review |
-| `Next` | Names the direct Implement run that takes this report as its request when `repair_roles` is not empty, and the user's decision that each `escalate` item waits for |
+| Evaluations | The team of a direct Implement run that made the change, in the same session or named by the user with its `record_id`; otherwise one sentence that no Implement run is evaluated |
+| The report, its rounds, its validator and the execution record | None: the reply holds the four sections in the order and form of the [report format](../../.skills/pirl-review/references/review-format.md#presentation-rules), without frontmatter, and the verdicts that frontmatter would hold |
+| The session | The same session as the work that made the change is allowed; the reply states the actual level of independence: `code-reviewer`, performed by the coordinator, then checks work of its own session, while the review agent and the security agents stay separate agents that do not read that session's drafts |
+| `Next` | Names the `/pirl-implement` request that fixes the `repair` items when `repair_roles` is not empty, and the user's decision that each `escalate` item waits for |
 
-Everything else applies unchanged: the roles and their selection by `volume`, the delegation rules (a session that produced the change does not review it), reasoning on the source without builds or tests, the CODE and SEC items, the validator, the execution record and the cleanup.
+Everything else applies unchanged: the roles and their selection by `volume`, reasoning on the source without builds or tests, the CODE and SEC items, and the cleanup.
 
 ## Report and rounds
 
