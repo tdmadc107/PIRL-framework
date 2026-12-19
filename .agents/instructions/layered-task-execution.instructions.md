@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*"
 metadata:
   id: ".agents/instructions/layered-task-execution"
   kind: "instruction"
-  version: "2.11.0"
+  version: "2.11.1"
   status: "active"
 ---
 
@@ -51,7 +51,7 @@ For all four layers, together with the delegation rules in AGENTS.md:
   2. The questions the role owns, each with the check to perform and the condition at which that check is done, then the questions that other roles own (bullet above).
      A request to confirm or check a conclusion asks whether the sources that conclusion cites support it; it does not ask for the conclusion to be produced again.
      The exception is a check that a layer contract assigns as a question of its own (bullet above): the role carries it out to the extent its row in that contract states, including a path that the row has it trace again.
-  3. The inputs: for Implement verification, generate a verbatim brief file from the Plan with `.skills/pirl-implement/scripts/build_verify_brief.py` (which extracts REQs, QGs, verification role contracts, confirmed `plan_amendments`, layout files and the [working rules](#working-rules) byte-for-byte) and send the verification agent only a minimal pointer (brief file path, agent notes path, `target_repo` + diff/snapshot range, and on repair only the prior FAIL ID/location) with no free-form coordinator narrative.
+  3. The inputs: for Implement verification, generate a verbatim brief file from the Plan with `.skills/pirl-implement/scripts/build_verify_brief.py` (which extracts REQs, the `How to do it` steps, QGs, verification role contracts, confirmed `plan_amendments`, layout files and the [working rules](#working-rules) byte-for-byte) and send the verification agent only a minimal pointer (brief file path, agent notes path, `target_repo` + diff/snapshot range, and on repair only the prior FAIL ID/location) with no free-form coordinator narrative.
      For other delegated roles, pass the Plan file path and the exact REQ/QG IDs so the role reads them verbatim from the Plan instead of from a coordinator paraphrase, together with the snapshot and any already-located symbol paths/ranges.
      For `process-auditor` in the Learn layer, the inputs are the package digest from `collect_package_records.py` and the `framework_ref` per [Scope and inputs](learn.instructions.md#scope-and-inputs).
      The coordinator identifies the snapshot once (the revision under review or the base revision, the command that shows the diff, and the changed paths) and copies it into every assignment; a role does not derive the snapshot again unless its part is the snapshot itself.

@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/coding-checklist.instructions.md"
 metadata:
   id: ".agents/instructions/coding-checklist"
   kind: "instruction"
-  version: "1.2.0"
+  version: "1.2.2"
   status: "active"
 ---
 
@@ -49,7 +49,7 @@ Items:
 ## Functions and units
 
 - **CC-08** Each function does one thing at one level of abstraction: a function whose body has parts (for example validating, computing, saving and notifying) is split into functions named after those parts, and the calling function reads as the list of steps.
-- **CC-09** A function stays short enough to be read at once, within the sizes the repository's own functions keep; nesting stays shallow, and a body that needs a blank line or a comment to separate its parts, or that nests blocks more than two levels deep, is split.
+- **CC-09** A function stays short enough to be read at once, within the sizes the repository's own functions keep; nesting stays shallow, and a body that needs a blank line or a comment to separate its parts, or that nests blocks more than two levels deep, is split; a function without a name of its own written inside the body (a callback, a handler, a closure) counts as one of those levels.
 - **CC-10** A function takes few arguments (three at most, unless an existing signature or interface fixes more; otherwise related arguments become one object); no boolean or selector argument switches its behavior, and no argument is used as an output.
 - **CC-11** A function either changes state or returns information about it, not both, unless it follows an established pattern of the repository (for example a create call that returns the created record).
 - **CC-12** A function has no hidden side effect: it changes only what its name says, not its arguments, global or shared state; when calls must happen in a given order, each call takes the result of the one before it, so they cannot be called out of order.
@@ -61,7 +61,7 @@ Items:
 - **CC-15** No magic value: a number or string whose meaning is not obvious from the line is a named constant, an enumeration or the existing configuration value.
 - **CC-16** A complex expression or condition is broken into variables or functions named after their intent; a condition is stated positively where the language allows; a boundary computation (for example the next index, the last element or an offset by one) is computed once into a named variable.
 - **CC-17** A comment says why (the intent, a warning, a constraint the code cannot show), never what the next line does; no comment holds a change history, an author or a date, and no code is left commented out; a comment that the change makes wrong is updated or removed.
-- **CC-18** The change leaves no dead code or clutter: no unused variable, parameter, import, function or type, no branch that cannot run, no debug output and no temporary code.
+- **CC-18** The change leaves no dead code or clutter: no unused variable, parameter, import, function or type, no branch that cannot run, no condition or operand that cannot change the outcome for any input or event the unit can receive (unless the language or its type checker requires it), no debug output and no temporary code.
 
 ## Correctness and error handling
 
