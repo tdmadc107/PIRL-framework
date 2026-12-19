@@ -19,18 +19,53 @@ from pathlib import Path
 SKILL = Path(__file__).resolve().parents[1]
 HUB = SKILL.parents[1]
 sys.path.insert(0, str(HUB / ".agents" / "evals"))
+from layer_record import read_records  # noqa: E402
 from validate_layer_artifact import PLAN_SCHEMA, LayerArtifactError, read_frontmatter, resolve_path  # noqa: E402
 
 TEMPLATE = SKILL / "assets" / "review-template.md"
 DIRECT_TEMPLATE = SKILL / "assets" / "direct-review-template.md"
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-ROUND = re.compile(r"round-(\d{2,})-review-.+\.md")
+ROUND = re.compile(r"review-round-(\d{2,})")
+# Reports written before rounds had folders of their own: <package>/<task-id-lower>-<todo-slug>/round-NN-review-*.md.
+EARLIER_ROUND = re.compile(r"round-(\d{2,})-review-.+\.md")
+# Where a direct Review's package goes when the user names no directory, like a Plan package.
+WORKS = ".works"
 
 
 def shown(path: Path, root: Path) -> str:
     """A path as Plans and reports write it: relative to the Hub root when inside it, otherwise absolute."""
 
     return path.relative_to(root).as_posix() if path.is_relative_to(root) else path.as_posix()
+
+
+def _earlier_rounds(root: Path, plan_path: Path, package: Path, task_id: str, plan_set: str) -> set[tuple[int, Path]]:
+    """Every earlier report of the task, as (round, path), so that a new round never restarts the numbering.
+
+    Rounds may sit in the Plan's package, in the directory named for this call, at the Hub root where reports went by
+    default before they moved into the package, or in a directory the user named for an earlier round: the Review
+    records of the same package name those reports in task.report_file.
+    """
+
+    prefix = f"{task_id[1:]}-review-"
+    places = {package, plan_path.parent, root / plan_set}
+    found = {(int(m.group(1)), report) for place in places if place.is_dir()
+             for folder in place.iterdir() if folder.is_dir() and (m := ROUND.fullmatch(folder.name))
+             for report in folder.glob(f"{prefix}*.md")}
+    found |= {(int(m.group(1)), report) for place in places if place.is_dir()
+              for report in place.glob(f"{task_id.lower()}-*/round-*.md") if (m := EARLIER_ROUND.fullmatch(report.name))}
+    records, _ = read_records(root)
+    for record in records:
+        task = record.get("task") if isinstance(record.get("task"), dict) else {}
+        if record.get("layer") != "review" or task.get("plan_set") != plan_set or task_id not in (task.get("task_ids") or []):
+            continue
+        try:
+            report = resolve_path(task.get("report_file"), root)
+            number = read_frontmatter(report)[0].get("review_round") if report.is_file() else None
+        except (LayerArtifactError, OSError, UnicodeError):
+            continue
+        if type(number) is int and number > 0:
+            found.add((number, report))
+    return found
 
 
 def create(root: Path, plan: str, todo_slug: str, out_dir: str | None) -> dict[str, object]:
@@ -43,12 +78,14 @@ def create(root: Path, plan: str, todo_slug: str, out_dir: str | None) -> dict[s
     if metadata.get("schema") != PLAN_SCHEMA or not metadata.get("plan_set") or not metadata.get("task_id"):
         raise LayerArtifactError(f"{plan} is not a {PLAN_SCHEMA} Plan with plan_set and task_id")
     task_id = str(metadata["task_id"])
-    folder = (resolve_path(out_dir, root) if out_dir else root) / str(metadata["plan_set"]) / f"{task_id.lower()}-{todo_slug}"
-    rounds = sorted((int(m.group(1)), p) for p in (folder.glob("*.md") if folder.is_dir() else []) if (m := ROUND.fullmatch(p.name)))
+    package = resolve_path(out_dir, root) / str(metadata["plan_set"]) if out_dir else plan_path.parent
+    prefix = f"{task_id[1:]}-review-"
+    rounds = sorted(_earlier_rounds(root, plan_path, package, task_id, str(metadata["plan_set"])))
     number = rounds[-1][0] + 1 if rounds else 1
     prior = json.dumps(shown(rounds[-1][1], root), ensure_ascii=False) if rounds else "null"
     now = datetime.now().astimezone()
-    target = folder / f"round-{number:02d}-review-{todo_slug}-{now:%Y%m%d-%H%M%S}.md"
+    folder = package / f"review-round-{number:02d}"
+    target = folder / f"{prefix}{todo_slug}-{now:%Y%m%d-%H%M%S}.md"
     if target.exists():
         raise LayerArtifactError(f"{shown(target, root)} already exists")
     text = (TEMPLATE.read_text(encoding="utf-8")
@@ -68,7 +105,7 @@ def create_direct(root: Path, review_slug: str, out_dir: str | None) -> dict[str
     if not SLUG.fullmatch(review_slug):
         raise LayerArtifactError("--direct must be an ASCII kebab-case slug")
     now = datetime.now().astimezone()
-    folder = (resolve_path(out_dir, root) if out_dir else root) / f"{review_slug}_{now:%Y%m%d-%H%M%S}"
+    folder = (resolve_path(out_dir, root) if out_dir else root / WORKS) / f"{review_slug}_{now:%Y%m%d-%H%M%S}"
     if folder.exists():
         raise LayerArtifactError(f"{shown(folder, root)} already exists")
     target = folder / f"review-{review_slug}-{now:%Y%m%d-%H%M%S}.md"
@@ -86,7 +123,7 @@ def main() -> int:
     source.add_argument("--plan", help="the reviewed Plan file, relative to the Hub root or absolute")
     source.add_argument("--direct", metavar="REVIEW_SLUG", help="ASCII kebab-case slug of a direct Review, which reviews no Plan task")
     parser.add_argument("--todo-slug", help="ASCII kebab-case slug of the reviewed task (with --plan)")
-    parser.add_argument("--out-dir", help="directory holding the report's package folder, relative to the Hub root or absolute; default: the Hub root")
+    parser.add_argument("--out-dir", help="directory holding the report's package folder, relative to the Hub root or absolute; default: the reviewed Plan's package, or .works/ at the Hub root for a direct Review")
     parser.add_argument("--root", type=Path, default=HUB, help="Hub root (default: the Hub containing this script)")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):

@@ -3,8 +3,8 @@
  * Generic, spec-driven layout capture runner for PIRL (`pirl-implement`).
  *
  * Reads a data-only `capture-spec.json` (URLs, viewports, languages, API mocks,
- * per-state actions and CSS selectors to measure), opens a fresh Playwright
- * BrowserContext per (language x state x viewport) to prevent DOM state leaks,
+ * per-state actions, CSS selectors to measure and extra computed-style names),
+ * opens a fresh Playwright BrowserContext per (language x state x viewport) to prevent DOM state leaks,
  * writes PNG screenshots and valid UTF-8 measurement JSONs, and fails fast if
  * any required measured selector is missing or has a 0x0 bounding box.
  *
@@ -25,7 +25,7 @@ const DEFAULT_VIEWPORTS = [
   { name: "mobile", width: 390, height: 844 },
 ];
 
-const STYLE_PROPS = [
+const DEFAULT_STYLE_PROPS = [
   "display",
   "visibility",
   "opacity",
@@ -36,6 +36,27 @@ const STYLE_PROPS = [
   "overflowY",
   "transform",
 ];
+
+// Computed-style names (camelCase) a spec adds to the defaults through `styleProps`, so a Plan that asks
+// for other properties (for example colors) needs no second measurement tool.
+function normalizeStyleProps(raw) {
+  if (raw === undefined) {
+    return [...DEFAULT_STYLE_PROPS];
+  }
+  if (!Array.isArray(raw)) {
+    throw new Error("`styleProps` must be an array of computed-style property names");
+  }
+  const names = [...DEFAULT_STYLE_PROPS];
+  for (const entry of raw) {
+    if (typeof entry !== "string" || !/^[a-z][A-Za-z]*$/.test(entry)) {
+      throw new Error(`Invalid \`styleProps\` entry ${JSON.stringify(entry)}: expected a camelCase computed-style name such as "color"`);
+    }
+    if (!names.includes(entry)) {
+      names.push(entry);
+    }
+  }
+  return names;
+}
 
 function sanitizeSegment(raw) {
   return String(raw || "item")
@@ -201,6 +222,7 @@ function buildCapturePlan(spec) {
     viewports,
     languages: languages.map((l) => l.name),
     mocks: Array.isArray(spec.mocks) ? spec.mocks : [],
+    styleProps: normalizeStyleProps(spec.styleProps),
     jobs,
   };
 }
@@ -361,7 +383,8 @@ async function executePlan(plan, outDir, prefix, playwright) {
                 const cs = window.getComputedStyle(el);
                 const styles = {};
                 for (const prop of styleProps) {
-                  styles[prop] = cs[prop];
+                  // null, not a dropped key, when the browser computes no such property (for example a misspelled name)
+                  styles[prop] = cs[prop] ?? null;
                 }
                 return {
                   x: Math.round(rect.x * 100) / 100,
@@ -376,7 +399,7 @@ async function executePlan(plan, outDir, prefix, playwright) {
             }
             return { page: pageMetrics, elements };
           },
-          { selectors: job.measureSelectors, styleProps: STYLE_PROPS },
+          { selectors: job.measureSelectors, styleProps: plan.styleProps },
         );
 
         const stem = buildStem(prefix, job);
@@ -457,6 +480,7 @@ async function main() {
         dry_run: true,
         viewports: plan.viewports,
         languages: plan.languages,
+        style_props: plan.styleProps,
         captures_planned: plan.jobs.map((job) => ({
           stem: buildStem(args.prefix, job),
           state: job.stateName,

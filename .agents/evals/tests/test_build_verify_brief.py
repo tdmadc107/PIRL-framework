@@ -101,6 +101,8 @@ class BuildVerifyBriefTests(unittest.TestCase):
             self.assertIn("Hero beam width stays between 38% and 42% on desktop.", brief)
             self.assertIn("Desktop 1440px -> beam width ratio is in [0.38, 0.42] inclusive.", brief)
             self.assertIn("Mobile 375px -> header height <= 64px with no overflow.", brief)
+            self.assertIn("## How to do it (verbatim from Plan)", brief)
+            self.assertIn("| 1 | ROLE-01 | Update Hero.astro and global.css |", brief)
             self.assertIn("QG-02 confirmed cap changed to 68px by user", brief)
             self.assertIn("`.agents/roles/ux-designer.role.md`", brief)
             self.assertIn("desktop.png", brief)

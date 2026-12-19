@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate a verbatim, non-leading verification brief from a `pirl-plan/v1` Plan, or from the user's request in a direct run.
 
-Implement runs this script before delegating to the verification agent so REQs, QGs (`Required logic`),
-verification role contracts, confirmed `plan_amendments`, layout capture files and the router's
+Implement runs this script before delegating to the verification agent so REQs, the `How to do it` steps that a
+QG may cite, QGs (`Required logic`), verification role contracts, confirmed `plan_amendments`, layout capture files and the router's
 `Working rules` come byte-for-byte from their source files instead of a coordinator paraphrase.
 A direct run has no Plan and no QGs: its brief carries the user's request verbatim, from a file in the run's notes.
 """
@@ -291,6 +291,7 @@ def build_brief(
         raise LayerArtifactError(f"{plan} is not a valid {PLAN_SCHEMA} Plan with task_id")
 
     what_to_do = _extract_h2(body, "What to do")
+    how_to_do_it = _extract_h2(body, "How to do it")
     roles_section = _extract_h2(body, "Participating roles")
     qg_section = _extract_h2(body, "Required quality gates")
     if not what_to_do:
@@ -335,6 +336,8 @@ def build_brief(
         parts.extend(["### Participating Verification Role Contracts (verbatim from Plan)", "", ver_role_table, ""])
 
     parts.extend(["## What to do (verbatim from Plan)", "", what_to_do, ""])
+    if how_to_do_it:
+        parts.extend(["## How to do it (verbatim from Plan)", "", how_to_do_it, ""])
     parts.extend(["## Required quality gates (verbatim from Plan)", "", qg_table, ""])
 
     if amendments:
