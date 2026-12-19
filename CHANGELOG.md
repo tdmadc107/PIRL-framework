@@ -3,7 +3,7 @@
 Every notable change to PIRL is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.8.1] - 2026-12-19
 
 ### Removed
 
@@ -318,6 +318,7 @@ First release on npm.
 - Line endings are compared as LF, so a CRLF checkout on Windows is not reported as a change.
 - The README is a short landing page; the details live in `AGENTS.md`, the router and the skills.
 
+[1.8.1]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.8.1
 [1.8.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.8.0
 [1.7.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.7.0
 [1.6.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.6.0
