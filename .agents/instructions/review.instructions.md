@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/review.instructions.md"
 metadata:
   id: ".agents/instructions/review"
   kind: "instruction"
-  version: "2.9.2"
+  version: "2.9.1"
   status: "active"
 ---
 
@@ -54,7 +54,6 @@ Who performs each role, including the review agent that performs the roles joini
 
 - Require the Pull Request (number or URL) — or a base Git ref (`--base <ref>`) when `gh` CLI is unavailable — together with the `pirl-plan/v1` Plan, the Implementation Record and any earlier report for the same task; if neither a readable PR nor a base ref is provided, ask the user (or record `BLOCKED`).
   Fetch the diff metadata, exact `volume` and unified diff with `.skills/pirl-review/scripts/pr_diff.py` (`--pr` via `gh`, falling back to `--base <ref> [--head <ref>]` via local `git diff`), identify the snapshot before concluding and read it per the [Shared snapshots and older records section](layered-task-execution.instructions.md#shared-snapshots-and-older-records) of the router.
-  When the Implementation Record's `changed_paths` names a directory of base copies ([Implement contract](implement.instructions.md#reading-inputs-and-determining-scope), step 3) and the changes are still uncommitted, so that no PR or ref separates them, that directory is the base in place of a ref: the diff of each changed path is read against its copy (for example `git diff --no-index <copy>/<path> <path>`, a path without a copy being wholly its diff), and `volume` is counted from those diffs.
 - Conclude each QG on the final source; when several tasks share a snapshot, record the shared snapshot in `implementation_target`.
   A mismatch with an earlier task's QG that belongs to a later task, in the order rebuilt per the router, is not a FAIL of the earlier task and is not counted against the earlier task's Implement roles; if it lies outside the later task's REQs, it is a FIND of the later task.
   When a later task's Plan records that it replaces an earlier task's outcome by the user's decision, the earlier task's QGs that describe the replaced outcome are not concluded, neither on the final source, which holds the later task's outcome, nor at an earlier snapshot; the Review of the later task covers the removal.

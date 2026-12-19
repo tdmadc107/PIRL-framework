@@ -10,7 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `capture_layout.mjs` takes `styleProps` in `capture-spec.json`: camelCase computed-style names (for example `color`) added to the default properties, so a Plan that asks for other properties needs no second measurement tool; a name that is not camelCase fails the spec, a name the browser does not compute is written as `null`, and `--dry-run` lists the properties under `style_props`.
 - `build_verify_brief.py` copies the Plan's `How to do it` section verbatim into the verification brief, so a QG that cites a step is read from the Plan.
 - When the working tree already holds uncommitted changes of other work in a path the run edits, Implement copies each file before its first edit into `.tmp/implement-base/...` and uses the copies as the base of the snapshot; before each repair within the run it copies the files the repair edits, so the verification that follows reads only the repair's diff (`implement.instructions.md`, "Reading inputs and determining scope").
-  Changes of the task made before the run by work outside Implement count in the run's diff when the Plan records them, and Review reads a snapshot against the base copies when no PR or ref separates the changes.
+  Changes of the task made before the run by work outside Implement count in the run's diff when the Plan records them.
 - The Plan records the changes of a task that work outside Implement made before its run, and a task that replaces an earlier task's outcome by the user's decision names that task and its QGs; Review leaves the replaced QGs out (`plan.instructions.md`, "Saving and handoff"; `review.instructions.md`, "Inputs and permissions").
 - Implement asks one point of "Needs confirmation" when the user asks, after a run, for a change to what the run delivered without naming a layer: a new Implement run of the task, or a standalone task.
 - The layout verification instructions define the state with the diff for a capture taken after other tasks changed the same displayed source, and Implement captures again whenever the displayed source changes after a capture run, in a new run directory.
@@ -23,7 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The Review EVAL field is `Improvement`, as in the report template; the template's `Cause` and `Improvement` rows offer the values the Review contract sets (`deferred to pirl-learn`).
 - The self-evaluation counts a slip named in the `summary` of an earlier record as already recorded, and that summary names the rule the slip broke.
 - `implementation-record-format.md` sets `updated_at` again at every write from the machine's clock; the `pirl-implement` skill states that `--run-type` labels the archived prior run.
-- The Implement handoff names the layout capture directories, the base copies and the record, which stay in the Hub folder, and states that Review needs a session in that same folder.
+- The Implement handoff names the layout capture directories and the record, which stay in the Hub folder, and states that Review needs a session in that same folder.
 
 ### Fixed
 
