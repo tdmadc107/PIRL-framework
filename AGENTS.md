@@ -92,7 +92,7 @@ Each layer runs only when the user invokes its skill command, per the [condition
 | Review | [`pirl-review`](.skills/pirl-review/SKILL.md) | Report (`Business`, `Coding checklist`, `Security`, `Evaluations`) | [review.instructions.md](.agents/instructions/review.instructions.md) |
 | Learn | [`pirl-learn`](.skills/pirl-learn/SKILL.md) | Package audit (`process-auditor`), kaizen fixes and Learn record | [learn.instructions.md](.agents/instructions/learn.instructions.md) |
 
-Plan files and Review reports are written where the user says; when the user names no location, a Plan package goes in `.works/` at the Hub root and a Review report goes in the package of the Plan it reviews, per the output format of the matching skill.
+Plan files and Review reports are written where the user says; when the user names no location, a Plan package goes in `.works/` at the Hub root, a Review report in the package of the Plan it reviews and a direct Review's report in a package of its own in `.works/`, per the output format of the matching skill.
 
 Plan, Implement and Review append a JSONL record (`audit: null`, `events`, `anomalies`) without `process-auditor`. Audit and kaizen run in **Learn** ([`pirl-learn`](.skills/pirl-learn/SKILL.md)), where `process-auditor` fixes issues meeting the [improvement threshold](.agents/instructions/self-evaluation.instructions.md#improvement-threshold) and writes one Learn record ([router](.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)).
 

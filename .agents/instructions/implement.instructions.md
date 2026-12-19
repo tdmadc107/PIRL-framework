@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/implement.instructions.md"
 metadata:
   id: ".agents/instructions/implement"
   kind: "instruction"
-  version: "2.12.0"
+  version: "2.12.1"
   status: "active"
 ---
 
@@ -155,8 +155,8 @@ The Plan is the standard that the verification roles and Review check against, s
   Recalculate every table of values or derived numbers that depends on the changed value (for example the contrast ratio of a color that just changed).
   Record each edit in the Implementation Record's `plan_amendments`, which lists every edit made in an Implement run that still carries a `Confirmed change` annotation in the Plan, the edits of earlier runs included: a later run adds its edits to the field and never rewrites it with its own edits only, because the annotation of an earlier run has no other trace for the verification brief and for the [Review](review.instructions.md#inputs-and-permissions) to find.
   The verification roles conclude the QGs against the edited Plan.
-- **A change the user asks for after the run:** when, in the session of an Implement run that has ended (its execution record is appended), the user asks for a change to what that run delivered, meaning a value, design or behavior that a REQ or QG of the task fixes, and their words name no layer, the coordinator does not choose the kind of work itself.
-  It asks one point of "Needs confirmation" ([CONTEXT.md](../../CONTEXT.md#5-closing-block-needs-confirmation)) that names one layer: a new Implement run of the same task, in which the change is verified and recorded and the Plan is edited as the bullets above say, with a standalone task as the other answer.
+- **A change the user asks for after the run:** when, in the session of an Implement run that has ended (its execution record is appended), the user asks for a change to what that run delivered, meaning a value, design or behavior that a REQ or QG of the task fixes, and their message invokes no skill, the coordinator does not choose the kind of work itself.
+  It asks one point of "Needs confirmation" ([CONTEXT.md](../../CONTEXT.md#5-closing-block-needs-confirmation)) that names one layer and the command that runs it: a new Implement run of the same task (`/pirl-implement`), in which the change is verified and recorded and the Plan is edited as the bullets above say, with a standalone task (`/pirl-standalone`) as the other answer.
   It makes no edit until the user answers, and the record of the run that follows quotes the answer in its `summary`.
 - **Does not apply:** deviations the agent chose itself that the user has not confirmed.
   Do not edit the Plan to match the code: ask the user in the session, and record the affected QGs as `BLOCKED` with the decision to be made until they answer.
