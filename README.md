@@ -54,9 +54,9 @@ Then open your host at the repository root and invoke a skill by its command, fo
 | Work outside a Plan | `/pirl-standalone Update the AGENTS.md of this repository` |
 | Change the framework | `/pirl-maintain Fix the cleanup rule in the router` |
 
-A skill runs only when you invoke its command; a request without a command is answered as ordinary work, and a Plan, a Review report or a framework change is not started without its command.
+A skill runs only when you invoke its command; a request without a command is answered as ordinary work, and a Plan, a Review or a framework change is not started without its command.
 Codex CLI invokes a skill with `$` in place of `/` (`$pirl-implement …`).
-A direct `/pirl-implement` makes no Plan and writes no file of its own: your request is the requirements, and the run is kept in its execution record; a direct `/pirl-review` needs no Plan or record, writes no file of its own, gives its result in the reply and keeps the history in its execution record, reviewing against your request, or against the requirements the change itself shows.
+A direct `/pirl-implement` makes no Plan and writes no file of its own: your request is the requirements, and the run is kept in its execution record; a direct `/pirl-review` needs no Plan or record, writes no file of its own, gives its result in the reply and keeps the history in its execution record, reviewing against your request, or against the behaviors the change itself shows.
 
 ---
 
@@ -71,7 +71,6 @@ A direct `/pirl-implement` makes no Plan and writes no file of its own: your req
 | Gemini CLI | `gemini` | A marked block in `GEMINI.md` | `.gemini/skills/pirl-*/` |
 | Antigravity | `antigravity` | `.agents/rules/pirl.md` | `.agents/skills/pirl-*/` |
 
-Each skill runs only on your command.
 Claude Code, GitHub Copilot and Cursor read `disable-model-invocation: true` in each skill entry, and Codex CLI reads `allow_implicit_invocation: false` in each skill's `agents/openai.yaml`.
 Gemini CLI and Antigravity have no such setting, so each skill entry tells the agent not to follow a skill you did not invoke; Gemini CLI also gets the `/pirl-*` commands in `.gemini/commands/`.
 

@@ -5,7 +5,7 @@ metadata:
   id: .skills/pirl-implement
   kind: skill
   layer: implement
-  version: 1.6.0
+  version: 1.6.1
 ---
 
 # Implement
@@ -75,7 +75,7 @@ Run the commands from the Hub root.
    python -B .agents/evals/validate_layer_artifact.py --kind plan --path <Plan file>
    ```
 
-8. **Write the execution record.** The coordinator appends exactly one `pirl-record/v4` execution record (`audit: null`, full `events`, `anomalies` — including any verifier prompt flags, layout retries/fallbacks or repair loops — and `metrics` per [`record-format.md`](../pirl-learn/references/record-format.md); in a direct run also the request verbatim in `task.request` and `outcome.changed_paths`), which `append` also checks ([Self-evaluation and improvement](../../.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)); do not spawn `process-auditor` during Implement:
+8. **Write the execution record.** The coordinator appends exactly one `pirl-record/v4` execution record (`audit: null`, full `events`, `anomalies` — including any verifier prompt flags, layout retries/fallbacks or repair loops — and `metrics` per [`record-format.md`](../pirl-learn/references/record-format.md); in a direct run also the request as the brief quotes it in `task.request` and `outcome.changed_paths`), which `append` also checks ([Self-evaluation and improvement](../../.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)); do not spawn `process-auditor` during Implement:
 
    ```powershell
    python -B .agents/evals/layer_record.py append --input <JSON file>

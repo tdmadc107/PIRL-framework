@@ -270,6 +270,9 @@ class SkillScriptTests(unittest.TestCase):
         self.assertNotIn("REQ-", text)
         self.assertNotEqual(self.run_script(brief, "--request-text", ".tmp/notes/implement-x/coordinator/request.md",
                                             "--target-repo", ".", "--out", ".tmp/notes/b.md")[0], 0)
+        # A role the catalog does not register for verification is refused, as the Plan validator refuses it.
+        self.assertNotEqual(self.run_script(brief, "--request-text", ".tmp/notes/implement-x/coordinator/request.md", "--target-repo", ".",
+                                            "--verification-roles", "backend-developer", "--out", ".tmp/notes/b.md")[0], 0)
         code, run = self.run_script(SKILLS / "pirl-implement/scripts/new_layout_run.py", "--direct", "copy-link")
         self.assertEqual(code, 0, run)
         self.assertRegex(run["path"], r"^\.tmp/layout-snapshots/direct/copy-link/\d{8}-\d{6}$")

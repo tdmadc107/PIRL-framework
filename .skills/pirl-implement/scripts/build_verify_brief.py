@@ -23,6 +23,7 @@ from validate_layer_artifact import (  # noqa: E402
     PLAN_SCHEMA,
     RECORD_FIELD,
     LayerArtifactError,
+    load_roles,
     read_frontmatter,
     resolve_path,
 )
@@ -240,6 +241,10 @@ def direct_brief(
         raise LayerArtifactError(f"{request_text} is empty")
     if not verification_roles:
         raise LayerArtifactError("--verification-roles names no role")
+    catalog = load_roles(root)
+    unknown = [role for role in verification_roles if "verify" not in catalog.get(role, set())]
+    if unknown:
+        raise LayerArtifactError(f"not registered for verification in the role catalog: {', '.join(unknown)}")
     layout_files = _collect_layout_files(root, layout_dir)
     _, role_lines = _verification_roles({"verification_roles": verification_roles})
 

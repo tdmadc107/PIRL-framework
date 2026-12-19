@@ -111,7 +111,7 @@ This authorization covers only improvements that touch no safety rule; improveme
 3. If the user only asks for an explanation or an investigation, return a conclusion within that scope; do not turn the question into a handoff package.
    Once a skill runs, keep to it; do not switch layers just because the current part is done.
 4. A skill runs only when the user's message invokes it by its command, `/<skill-name>` (for example `/pirl-implement`), or the host's own explicit form where its skills have no slash command (for example `$pirl-implement` in Codex CLI); the words after the command are the request of that run.
-   Without it no skill runs, even when the host selects one on its own or the message describes its work: the work only a layer produces (a Plan, a Plan task's run, a Review report, a Learn audit) and framework maintenance are not started, and the reply names their command; other work is done directly under the core rules.
+   Without it no skill runs, even when the host selects one on its own or the message describes its work: the work only a layer produces (a Plan, a Plan task's run, a Review, a Learn audit) and framework maintenance are not started, and the reply names their command; other work is done directly under the core rules.
    When the invoked skill is done, stop; the reply neither asks about nor proposes the next layer, since a finished layer is no problem to decide.
 
 | Layer | Result and owning contract |

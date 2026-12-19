@@ -577,6 +577,7 @@ class LayerRecordTests(unittest.TestCase):
         code, res = self.append(implement)
         self.assertEqual(code, 0, res)
         self.assertIn("-DIRECT", res["record_id"])
+        implement_id = res["record_id"]
         self.assertEqual(self.stored()[-1]["task"]["request"], "Thêm nút Copy link vào trang đơn hàng")
         for broken in ({"request": ""}, {"request": None}):
             bad = copy.deepcopy(implement)
@@ -589,7 +590,8 @@ class LayerRecordTests(unittest.TestCase):
         review = {**common, "layer": "review",
                   "task": {"plan_set": None, "task_ids": [], "request": "PR #42", "source": "PR #42 at 0123abc; volume small"},
                   "outcome": {"status": "completed", "verdict": "PASS", "coding_checklist": "N/A", "summary": "Reviewed PR 42"},
-                  "roles": [{"role": "code-reviewer", "mode": "self", "assignment": "Conclude the behaviors checked", "result": "PASS"}]}
+                  "roles": [{"role": "code-reviewer", "mode": "self", "assignment": "Conclude the behaviors checked", "result": "PASS"}],
+                  "evaluates": implement_id}
         code, res = self.append(review)
         self.assertEqual(code, 0, res)
         self.assertIn("review-", res["record_id"])
