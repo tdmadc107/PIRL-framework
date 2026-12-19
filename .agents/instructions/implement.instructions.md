@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/implement.instructions.md"
 metadata:
   id: ".agents/instructions/implement"
   kind: "instruction"
-  version: "2.11.4"
+  version: "2.12.2"
   status: "active"
 ---
 
@@ -13,7 +13,7 @@ metadata:
 
 Apply the Implement process only when the request and the [router](layered-task-execution.instructions.md) have selected this layer.
 Reading or updating a Plan/report file does not activate another layer.
-Work assigned directly outside a Plan follows the [standalone tasks](standalone-and-maintenance.instructions.md#standalone-tasks); do not borrow this layer's wait-for-Review rules for that work.
+A request the user gives to this layer without naming a Plan task is a direct run, per the [Direct request](#direct-request) section; work given to `/pirl-standalone` follows the [standalone tasks](standalone-and-maintenance.instructions.md#standalone-tasks) and does not borrow this layer's wait-for-Review rules.
 
 This contract owns the decisions of the Implement layer and the content of its results ledger.
 The goal is to carry out the settled product decisions exactly, keep enough evidence for handoff and recognize when those decisions no longer fit.
@@ -22,7 +22,7 @@ The run is carried out through the [`pirl-implement` skill](../../.skills/pirl-i
 ## AI Agent roles at the Implement layer
 
 The role catalog lives in the [standalone and maintenance instructions](standalone-and-maintenance.instructions.md#role-catalog) and the assignment principles in the [router](layered-task-execution.instructions.md#assignment-principles); each role's expertise lives in the role file linked in the table.
-The Plan picks roles from the table below; a repair run uses the `repair_roles` of the Review report.
+The Plan picks roles from the table below; a repair run uses the `repair_roles` of the Review report, and a direct run picks them per the [Direct request](#direct-request) section.
 Each role works from its role file, its row in the table together with the row of the role that the "Done when" column refers to with "As `<role>`" (also when that row refers on again), the work, the sources and the related REQs/QGs: the coordinator reads them for a role it performs and passes them to the verification agent for each verification role, per the [assignment principles](layered-task-execution.instructions.md#assignment-principles); the coordinator then merges the results by evidence.
 
 | Role | Type | Responsibility at Implement | Done when |
@@ -48,7 +48,7 @@ Each role works from its role file, its row in the table together with the row o
 ## Reading inputs and determining scope
 
 1. The user has asked for this layer per the [conditions for opening a layer](../../AGENTS.md#choosing-a-layer).
-   Identify exactly the Plan file that their words or the settled context name.
+   Identify exactly the Plan file that their words or the settled context name; when they name no Plan task, the run is a direct run and the [Direct request](#direct-request) section says what stands in place of the Plan.
    Read the `pirl-plan/v1` Plan, the related source and the Implementation Record if any.
    Check that the tasks in `depends_on` have done the part this task needs; stop only the dependent part that is not ready.
    Do not require future tasks to be complete and do not pick the next task yourself.
@@ -75,6 +75,24 @@ Each role works from its role file, its row in the table together with the row o
    Hand back only decisions that change behavior, permissions, data, scope or trade-offs the user has settled.
    State exactly what is missing and continue the independent parts; do not assume the whole task is blocked because one branch is unclear.
    A deviation from the Plan that the user confirms follows the [Changes to the Plan confirmed by the user](#changes-to-the-plan-confirmed-by-the-user) section.
+
+## Direct request
+
+A direct run carries out the request the user writes after the command, without a Plan task, for example a feature or a fix described in their own words.
+It plans nothing and writes no file of its own: the user's words are the requirements, and the run follows this contract as a first run does, with these differences:
+
+| In a Plan run | In a direct run |
+| --- | --- |
+| The Plan file, its REQs, QGs and `Required logic` | None: the verification roles conclude each part of the request that asks for a behavior `PASS\|FAIL\|BLOCKED`, quoting its words, with the path traced, a counterexample and sources, as [Verifying quality gates by reasoning](#verifying-quality-gates-by-reasoning) concludes a QG; a point the request leaves open that changes behavior, permissions, data or scope is asked per step 5 of [Reading inputs and determining scope](#reading-inputs-and-determining-scope), not filled in |
+| `implementation_roles` and `verification_roles` | The roles the user names, kept exactly; otherwise the coordinator picks the smallest team from the table above with the expertise the request needs, verification roles apart from implementation roles |
+| Allowed paths | The scope the request sets; the impact sweep of [Implementing and repairing per Review](#implementing-and-repairing-per-review) applies unchanged |
+| `depends_on`, task boundaries and confirmation checkpoints | None; `awaiting_confirmation` is not used |
+| [Changes to the Plan confirmed by the user](#changes-to-the-plan-confirmed-by-the-user) | A deviation from the request that the user confirms joins the request as their answer, quoted verbatim |
+| The verification brief | Built from the user's messages about the request, copied verbatim into the run's notes with any secret replaced by a placeholder, per [Safety](../../AGENTS.md#safety), never paraphrased |
+| The Implementation Record | None: the execution record holds the request as the brief quotes it in `task.request`, the changed paths in `outcome.changed_paths`, and each verification conclusion and layout capture in `events` |
+| A repair run per a Review report | When the request asks to fix what a [direct Review](review.instructions.md#direct-review) of the session found, its `repair` FINDs, CODE items and SEC items are the work and its `repair_roles` the implementation team |
+
+Everything else applies unchanged: the delegation rules, the [clean code](#clean-code) section, tests under FUT, [layout verification with mocks](#layout-verification-with-mocks) when the diff changes the UI, the verification agent, the two-repair limit, the execution record and the final report.
 
 ## Implementing and repairing per Review
 
@@ -137,8 +155,8 @@ The Plan is the standard that the verification roles and Review check against, s
   Recalculate every table of values or derived numbers that depends on the changed value (for example the contrast ratio of a color that just changed).
   Record each edit in the Implementation Record's `plan_amendments`, which lists every edit made in an Implement run that still carries a `Confirmed change` annotation in the Plan, the edits of earlier runs included: a later run adds its edits to the field and never rewrites it with its own edits only, because the annotation of an earlier run has no other trace for the verification brief and for the [Review](review.instructions.md#inputs-and-permissions) to find.
   The verification roles conclude the QGs against the edited Plan.
-- **A change the user asks for after the run:** when, in the session of an Implement run that has ended (its execution record is appended), the user asks for a change to what that run delivered, meaning a value, design or behavior that a REQ or QG of the task fixes, and their words name no layer, the coordinator does not choose the kind of work itself.
-  It asks one point of "Needs confirmation" ([CONTEXT.md](../../CONTEXT.md#5-closing-block-needs-confirmation)) that names one layer: a new Implement run of the same task, in which the change is verified and recorded and the Plan is edited as the bullets above say, with a standalone task as the other answer.
+- **A change the user asks for after the run:** when, in the session of an Implement run that has ended (its execution record is appended), the user asks for a change to what that run delivered, meaning a value, design or behavior that a REQ or QG of the task fixes, and their message invokes no skill, the coordinator does not choose the kind of work itself.
+  It asks one point of "Needs confirmation" ([CONTEXT.md](../../CONTEXT.md#5-closing-block-needs-confirmation)) that names one layer and the command that runs it: a new Implement run of the same task (`/pirl-implement`), in which the change is verified and recorded and the Plan is edited as the bullets above say, with a standalone task (`/pirl-standalone`) as the other answer.
   It makes no edit until the user answers, and the record of the run that follows quotes the answer in its `summary`.
 - **Does not apply:** deviations the agent chose itself that the user has not confirmed.
   Do not edit the Plan to match the code: ask the user in the session, and record the affected QGs as `BLOCKED` with the decision to be made until they answer.
@@ -188,8 +206,8 @@ Do not spawn `process-auditor` or edit framework files during Implement; framewo
 
 ## Layout verification with mocks
 
-In an Implement run of the Plan chain (first run and repair runs), when the diff creates or changes something the user sees, `frontend-developer`, performed by the coordinator, sets up mocks and captures the layout after implementing, before the verification roles conclude the QGs.
-Standalone tasks and direct work outside a Plan do this only when the user asks.
+In every Implement run (first, repair and direct runs), when the diff creates or changes something the user sees, `frontend-developer`, performed by the coordinator, sets up mocks and captures the layout after implementing, before the verification roles conclude the QGs.
+Standalone tasks and work done without a skill do this only when the user asks.
 
 - **When:** the diff changes displayed markup/templates/components, styles (CSS/SCSS, tokens used for layout), adds screens, dialogs or popups, or changes display states (error, empty, loading, locked) or UI strings that can change the layout.
   Does not apply when the diff is only in the backend, pure domain code with no display change, tests or documentation.

@@ -2,7 +2,8 @@
 """Layer A of the Security Gate: scan the reviewed change of a target repository with the Python standard library.
 
 The change is the working tree against HEAD, the untracked files Git does not ignore and, with --base, the commits
-since that revision; `.pirl/` and each --exclude path are left out. Reports the touchpoints, secrets (never their
+since that revision; with --paths, for existing code with no change, it is every line of the files under those paths.
+`.pirl/` and each --exclude path are left out. Reports the touchpoints, secrets (never their
 values), `.env` files Git tracks or would track, the dependencies added and whether the Plan names them, and the
 ecosystem's audit when a dependency file changed. Prints one JSON object; exits 0 for `clean` or `n/a`, 1 for
 `findings` or `blocked`, 2 when the repository cannot be scanned.
@@ -123,9 +124,19 @@ def excluded(path: str, prefixes: tuple[str, ...]) -> bool:
     return any(path == prefix or path.startswith(prefix + "/") for prefix in prefixes)
 
 
-def collect_scope(repo: Path, base: str | None, exclude: tuple[str, ...]) -> dict[str, Any]:
+def collect_scope(repo: Path, base: str | None, exclude: tuple[str, ...], paths: tuple[str, ...] = ()) -> dict[str, Any]:
     has_head = git(repo, "rev-parse", "--verify", "-q", "HEAD", check=False) is not None
     untracked = [p for p in (git(repo, "ls-files", "--others", "--exclude-standard") or "").splitlines() if p and not excluded(p, exclude)]
+    if paths:
+        # Existing code with no change: every line of each file Git tracks or would track under the named paths.
+        listing = git(repo, "ls-files", "--cached", "--others", "--exclude-standard", "--", *paths) or ""
+        whole = {}
+        for path in sorted(set(listing.splitlines())):
+            if path and not excluded(path, exclude) and (repo / path).is_file():
+                text = read_text(repo / path)
+                whole[path] = list(enumerate(text.splitlines(), 1)) if text is not None else []
+        return {"has_head": has_head, "base": base, "exclude": exclude, "changed": sorted(whole),
+                "untracked": sorted(p for p in untracked if p in whole), "lines": whole}
     if has_head:
         diffs = [git(repo, "diff", "-U0", "--no-color", "--no-ext-diff", "HEAD")]
         if base:
@@ -330,8 +341,9 @@ def audit(repo: Path, scope: dict[str, Any]) -> list[dict]:
     return results
 
 
-def scan(repo: Path, base: str | None, plan: Path | None, run_audit: bool, exclude: tuple[str, ...] = EXCLUDED) -> dict[str, Any]:
-    scope = collect_scope(repo, base, exclude)
+def scan(repo: Path, base: str | None, plan: Path | None, run_audit: bool, exclude: tuple[str, ...] = EXCLUDED,
+         paths: tuple[str, ...] = ()) -> dict[str, Any]:
+    scope = collect_scope(repo, base, exclude, paths)
     points = touchpoints(scope)
     secrets, candidates = scan_secrets(scope)
     env_files = scan_env_files(repo, scope)
@@ -351,7 +363,7 @@ def scan(repo: Path, base: str | None, plan: Path | None, run_audit: bool, exclu
     findings = secrets or env_in_scope or [p for p in added if p["in_plan"] is False] or [a for a in audits if a["status"] == "vulnerable"]
     blocked = errors or [p for p in added if p["in_plan"] is None] or [a for a in audits if a["status"] not in ("clean", "vulnerable")]
     result = "findings" if findings else "blocked" if blocked else "clean" if triggered else "n/a"
-    return {"repo": repo.as_posix(), "scope": {"base": base, "has_head": scope["has_head"], "exclude": list(exclude), "changed": scope["changed"],
+    return {"repo": repo.as_posix(), "scope": {"base": base, "paths": list(paths), "has_head": scope["has_head"], "exclude": list(exclude), "changed": scope["changed"],
             "untracked": scope["untracked"]}, "touchpoints": points, "triggered": triggered, "secrets": secrets,
             "secret_candidates": candidates, "env_files": env_files,
             "dependencies": {"plan": plan.as_posix() if plan else None, "added": added}, "audit": audits,
@@ -363,6 +375,7 @@ def main() -> int:
     parser.add_argument("--repo", type=Path, required=True, help="the target repository")
     parser.add_argument("--base", help="base revision of the reviewed commits")
     parser.add_argument("--plan", type=Path, help="the reviewed Plan file")
+    parser.add_argument("--paths", nargs="+", default=[], help="existing code with no change to scan whole (a direct Review)")
     parser.add_argument("--exclude", action="append", default=[], help="a path that is not the product (.pirl is always left out)")
     parser.add_argument("--no-audit", action="store_true", help="skip the audit tool")
     args = parser.parse_args()
@@ -371,7 +384,10 @@ def main() -> int:
         if not repo.is_dir() or git(repo, "rev-parse", "--show-toplevel", check=False) is None:
             raise RuntimeError(f"{args.repo} is not a Git working tree")
         exclude = EXCLUDED + tuple(path.replace("\\", "/").strip("/") for path in args.exclude)
-        report = scan(repo, args.base, args.plan.resolve() if args.plan else None, not args.no_audit, exclude)
+        if args.paths and args.base:
+            raise RuntimeError("--paths scans existing code with no change and cannot be combined with --base")
+        report = scan(repo, args.base, args.plan.resolve() if args.plan else None, not args.no_audit, exclude,
+                      tuple(path.replace("\\", "/").strip("/") for path in args.paths))
     except (RuntimeError, OSError) as exc:
         print(json.dumps({"repo": args.repo.as_posix(), "result": "error", "errors": [str(exc)]}, indent=2))
         return 2

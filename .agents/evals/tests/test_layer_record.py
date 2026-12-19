@@ -176,9 +176,10 @@ class LayerRecordTests(unittest.TestCase):
                 variant(PLAN_BLOCKED, lambda d: d["outcome"].update(status="draft")),
                 variant(PLAN_BLOCKED, lambda d: d["outcome"].update(status="ready")),
                 variant(PLAN_BLOCKED, lambda d: d["task"].update(task_ids=["T01"])),
-                variant(IMPLEMENT, lambda d: d["task"].update(plan_set=None, task_ids=[])),
                 variant(PLAN_BLOCKED, lambda d: d.update(task={})),
             ],
+            # An Implement record without a package is a direct run, which must hold the user's request.
+            "task.request": [variant(IMPLEMENT, lambda d: d["task"].update(plan_set=None, task_ids=[]))],
             "task.task_ids": [variant(PLAN_BLOCKED, lambda d: d["task"].update(plan_set="sign-in_20261014-090000"))],
         }
         for message, payloads in cases.items():
@@ -561,6 +562,43 @@ class LayerRecordTests(unittest.TestCase):
         code, res = self.append(bad_anom)
         self.assertNotEqual(code, 0)
         self.assertIn("anomalies[0].kind", " ".join(res["errors"]))
+
+    def test_direct_runs_record_without_a_plan_task(self):
+        common = {
+            "framework_ref": REF, "target_repo": ".", "audit": None,
+            "events": [{"step": "verify", "kind": "normal", "actor": "coordinator", "detail": "Done", "result": "PASS"}],
+            "anomalies": [], "issues": [], "fixes": [], "evaluates": None, "supersedes": None,
+        }
+        # A direct Implement run writes no file: the record holds the user's request verbatim and the changed paths.
+        implement = {**common, "layer": "implement",
+                     "task": {"plan_set": None, "task_ids": [], "request": "Thêm nút Copy link vào trang đơn hàng"},
+                     "outcome": {"status": "implemented", "summary": "Carried out the request directly", "changed_paths": ["src/order.ts"]},
+                     "roles": [{"role": "backend-developer", "mode": "self", "assignment": "Carry out the request", "result": "PASS"}]}
+        code, res = self.append(implement)
+        self.assertEqual(code, 0, res)
+        self.assertIn("-DIRECT", res["record_id"])
+        implement_id = res["record_id"]
+        self.assertEqual(self.stored()[-1]["task"]["request"], "Thêm nút Copy link vào trang đơn hàng")
+        for broken in ({"request": ""}, {"request": None}):
+            bad = copy.deepcopy(implement)
+            bad["task"].update(broken)
+            self.assertNotEqual(self.append(bad)[0], 0)
+        no_paths = copy.deepcopy(implement)
+        del no_paths["outcome"]["changed_paths"]
+        self.assertNotEqual(self.append(no_paths)[0], 0)
+        # A direct Review writes no report: its record holds the request and the source reviewed, with no report_file.
+        review = {**common, "layer": "review",
+                  "task": {"plan_set": None, "task_ids": [], "request": "PR #42", "source": "PR #42 at 0123abc; volume small"},
+                  "outcome": {"status": "completed", "verdict": "PASS", "coding_checklist": "N/A", "summary": "Reviewed PR 42"},
+                  "roles": [{"role": "code-reviewer", "mode": "self", "assignment": "Conclude the behaviors checked", "result": "PASS"}],
+                  "evaluates": implement_id}
+        code, res = self.append(review)
+        self.assertEqual(code, 0, res)
+        self.assertIn("review-", res["record_id"])
+        self.assertIn("-DIRECT", res["record_id"])
+        no_source = copy.deepcopy(review)
+        del no_source["task"]["source"]
+        self.assertNotEqual(self.append(no_source)[0], 0)
 
     def test_learn_record_audits_multiple_execution_records_and_enforces_mode_self(self):
         plan_rec = {

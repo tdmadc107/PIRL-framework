@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/security-review.instructions.md"
 metadata:
   id: ".agents/instructions/security-review"
   kind: "instruction"
-  version: "1.0.1"
+  version: "1.1.0"
   status: "active"
 ---
 
@@ -17,7 +17,7 @@ The three-phase analysis, the confidence filter, the hard exclusions and the pre
 
 ## Scope of the Gate
 
-- The Gate examines the change under review: the snapshot the coordinator identified for the round ([router](layered-task-execution.instructions.md#assignment-principles)), which covers the working tree changes against `HEAD` (staged and unstaged), the untracked files that Git does not ignore and, when the reviewed run committed its work, the commits from the base revision.
+- The Gate examines the change under review: the snapshot the coordinator identified for the round ([router](layered-task-execution.instructions.md#assignment-principles)), which covers the working tree changes against `HEAD` (staged and unstaged), the untracked files that Git does not ignore and, when the reviewed run committed its work, the commits from the base revision; a [direct Review](review.instructions.md#direct-review) of existing code with no change examines the paths the user named, every line of them.
 - Only a vulnerability that the change creates or exposes is a SEC item.
   A weakness found outside the change, which the change neither adds nor makes reachable, is old debt: it is written once in the `Residual risk` row of the `Security` section, with its location, and it does not change `security_verdict`.
 - The Gate concludes no QG and does not change `business_verdict` or `coding_checklist`; how a vulnerability that also breaks a QG is written is settled in [Writing SEC items](#writing-sec-items).
@@ -46,7 +46,7 @@ It is a contractual procedure of the Review like the validator ([router](layered
 | `secrets` | One SEC item per entry, Layer A, `repair`: remove the value from the change, read it from the environment or the secret store the repository uses, and have the user rotate it when it has left the machine. An entry that reading the line shows is not a credential (for example a sample value the provider documents as public) is dropped, with the reason, on the `Scan` line |
 | `secret_candidates` | Passed to `security-scanner` as candidates; never an item by themselves |
 | `env_files` | An entry with `in_scope: true` (a new file Git would track, or a tracked file the change touches) is one SEC item, Layer A, `repair`: keep the file out of Git through `.gitignore`, keep an example file without values, and have the user rotate what it held when it was committed. A tracked file outside the change is old debt |
-| `dependencies.added` | An entry with `in_plan: false` is one SEC item, Layer A, `repair`: remove the package, or name it in the Plan through a Plan run, because a package that no Plan settled may be a misspelled or invented name. `in_plan: null` means the Plan could not be read: one `escalate` item |
+| `dependencies.added` | An entry with `in_plan: false` is one SEC item, Layer A, `repair`: remove the package, or name it in the Plan through a Plan run, because a package that no Plan settled may be a misspelled or invented name. `in_plan: null` means the Plan could not be read: one `escalate` item. In a [direct Review](review.instructions.md#direct-review) the scan gets no `--plan`, so each added package is `in_plan: null`: it is one `escalate` item for the user to confirm it, unless the user's quoted request names it |
 | `audit` | `vulnerable`: one SEC item per package, Layer A, `repair`, naming the advisory the tool reports. `tool_missing`, `tool_error`, `no_lockfile`, `unsupported` or `skipped`: one `escalate` item for the user, naming the dependency file and the audit to run; a dependency file that changed is never concluded clean without its audit |
 | `errors`, or the scan could not run | One `escalate` item for the user, naming the error |
 
@@ -58,7 +58,7 @@ Both roles reason on the source as the [router](layered-task-execution.instructi
 
 ### `security-scanner`: three-phase analysis
 
-Its inputs are the snapshot, the changed paths, the touchpoints and `secret_candidates` of the scan, and the REQs of the Plan that state a protection the change must give (for example a limit on a costly endpoint).
+Its inputs are the snapshot, the changed paths, the touchpoints and `secret_candidates` of the scan, and the REQs of the Plan, or the behaviors a direct Review checks, that state a protection the change must give (for example a limit on a costly endpoint).
 
 1. **Repository context:** read the security mechanisms the repository already uses for the touched areas: authentication middleware, validators, sanitizers, query builders, secret handling, and any threat model its context documentation states.
 2. **Comparison:** compare the changed code with those mechanisms and find where it departs from them or opens a new attack surface.
@@ -94,7 +94,7 @@ Hard exclusions, dropped whatever their score:
 Kept despite the rules above:
 
 - a secret committed to Git or placed in client code;
-- a missing rate or size limit on a new endpoint that costs money or quota (for example a call to a paid API, sending email, signing in) when a REQ of the Plan asks for that protection.
+- a missing rate or size limit on a new endpoint that costs money or quota (for example a call to a paid API, sending email, signing in) when a REQ of the Plan, or a behavior a direct Review checks, asks for that protection.
 
 Precedents:
 

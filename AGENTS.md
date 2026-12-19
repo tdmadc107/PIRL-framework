@@ -4,10 +4,10 @@ PIRL (Plan – Implement – Review Layer) is a Hub that coordinates software de
 The Hub is the folder that holds this file: the root of the PIRL repository itself, or the `.pirl/` folder when PIRL is installed into a workspace, the folder where the user works.
 Every path in the framework that starts at the Hub root resolves from that folder.
 Four layers — Plan, Implement, Review and Learn — define what the Agent does, how it does it and what it produces.
-Each layer is run through its skill in `.skills/`, and so are the other kinds of work that change files, per [Choosing a layer](#choosing-a-layer).
+Each layer is run through its skill in `.skills/`, and so are standalone tasks and framework maintenance; a skill runs only when the user invokes it by its command, per [Choosing a layer](#choosing-a-layer).
 The product repositories the Agent works on are not part of the Hub, even when an installed Hub sits inside one of them; the user names the target repository of each request, as described in [Target repository](#target-repository).
 
-When PIRL is installed into a workspace, the installer ([`bin/pirl.mjs`](bin/pirl.mjs)) also writes adapter files next to `.pirl/`: for each host the user chose, the instruction file that host loads in every session and an entry for each skill in that host's skill folder.
+When PIRL is installed into a workspace, the installer ([`bin/pirl.mjs`](bin/pirl.mjs)) also writes adapter files next to `.pirl/`: for each host the user chose, the instruction file that host loads in every session and an entry for each skill in that host's skill folder, set where the host allows so that only the user's command runs it.
 Unless the user opts out, it also registers the browser MCP server that layout verification needs in the project-level MCP file of each chosen host that has one, and never overwrites such a file that the user owns or edited.
 The instruction file holds this file and `CONTEXT.md`, or only this file / a pointer on size-capped hosts; the rule to read `CONTEXT.md` always applies.
 The adapter files are generated from the Hub's files; the [Framework checks](.agents/instructions/standalone-and-maintenance.instructions.md#framework-checks) say when they are regenerated.
@@ -83,7 +83,7 @@ When recording evidence:
 # Workflow
 
 Plan → Implement → Review → Learn.
-Each layer runs only when the user's own words ask for that layer, per the [conditions for opening a layer](#choosing-a-layer); no layer opens the next one on its own.
+Each layer runs only when the user invokes its skill command, per the [conditions for opening a layer](#choosing-a-layer); no layer opens the next one on its own.
 
 | Layer | Skill | Result | Contract |
 | --- | --- | --- | --- |
@@ -92,7 +92,7 @@ Each layer runs only when the user's own words ask for that layer, per the [cond
 | Review | [`pirl-review`](.skills/pirl-review/SKILL.md) | Report (`Business`, `Coding checklist`, `Security`, `Evaluations`) | [review.instructions.md](.agents/instructions/review.instructions.md) |
 | Learn | [`pirl-learn`](.skills/pirl-learn/SKILL.md) | Package audit (`process-auditor`), kaizen fixes and Learn record | [learn.instructions.md](.agents/instructions/learn.instructions.md) |
 
-Plan files and Review reports are written where the user says; when the user names no location, a Plan package goes in `.works/` at the Hub root and a Review report goes in the package of the Plan it reviews, per the output format of the matching skill.
+Plan files and Review reports are written where the user says; when the user names no location, a Plan package goes in `.works/` at the Hub root and a Review report in the package of the Plan it reviews, per the output format of the matching skill.
 
 Plan, Implement and Review append a JSONL record (`audit: null`, `events`, `anomalies`) without `process-auditor`. Audit and kaizen run in **Learn** ([`pirl-learn`](.skills/pirl-learn/SKILL.md)), where `process-auditor` fixes issues meeting the [improvement threshold](.agents/instructions/self-evaluation.instructions.md#improvement-threshold) and writes one Learn record ([router](.agents/instructions/layered-task-execution.instructions.md#self-evaluation-and-improvement)).
 
@@ -109,20 +109,16 @@ This authorization covers only improvements that touch no safety rule; improveme
    Each such question is one point of ["Needs confirmation"](CONTEXT.md#5-closing-block-needs-confirmation), with its problem and proposed solution.
    A run that acts on the user's answer quotes that answer in its own output (the record's `summary`, the Implementation Record) so later runs can find it without the session history.
 3. If the user only asks for an explanation or an investigation, return a conclusion within that scope; do not turn the question into a handoff package.
-   When the request is product delivery, choose the right layer below; do not switch layers just because the current part is done.
-4. A layer opens only when the user's own words ask for the work that layer produces (creating a Plan, implementing a Plan, a review, or a Learn package audit).
-   Agreeing to, choosing or confirming an answer to a question the Agent wrote opens only the layer named in the user's words, or the layer the question asked about on its own (one confirmation point asks one decision, and a point about opening a layer names one layer).
-   An approved proposal covering several layers settles the direction: a layer that appears only in the Agent's text is not opened, and if the user's words name no layer, ask one question about the first layer.
-   When the requested layer is done, stop; the reply neither asks about nor proposes the next layer, since a finished layer is no problem to decide.
-
-No slash command, activation token or exact keyword is needed.
-"Create a Plan" opens Plan; "Implement Plan T01" opens Implement; "Review Plan T01" opens Review; "Run Learn on <plan-set>" opens Learn.
+   Once a skill runs, keep to it; do not switch layers just because the current part is done.
+4. A skill runs only when the user's message invokes it by its command, `/<skill-name>` (for example `/pirl-implement`), or the host's own explicit form where its skills have no slash command (for example `$pirl-implement` in Codex CLI); the words after the command are the request of that run.
+   Without it no skill runs, even when the host selects one on its own or the message describes its work: the work only a layer produces (a Plan, a Plan task's run, a Review, a Learn audit) and framework maintenance are not started, and the reply names their command; other work is done directly under the core rules.
+   When the invoked skill is done, stop; the reply neither asks about nor proposes the next layer, since a finished layer is no problem to decide.
 
 | Layer | Result and owning contract |
 | --- | --- |
 | Plan | Write/adjust a Plan; [Plan contract](.agents/instructions/plan.instructions.md), [`pirl-plan`](.skills/pirl-plan/SKILL.md). |
-| Implement | Carry out or repair one Plan task; [Implement contract](.agents/instructions/implement.instructions.md), [`pirl-implement`](.skills/pirl-implement/SKILL.md). |
-| Review | Check an implementation against the Plan; [Review contract](.agents/instructions/review.instructions.md), [`pirl-review`](.skills/pirl-review/SKILL.md). |
+| Implement | Carry out or repair one Plan task, or carry out a request the user gives directly; [Implement contract](.agents/instructions/implement.instructions.md), [`pirl-implement`](.skills/pirl-implement/SKILL.md). |
+| Review | Check an implementation against the Plan, or check source the user names directly; [Review contract](.agents/instructions/review.instructions.md), [`pirl-review`](.skills/pirl-review/SKILL.md). |
 | Learn | Audit a completed package from JSONL records and apply kaizen; [Learn contract](.agents/instructions/learn.instructions.md), [`pirl-learn`](.skills/pirl-learn/SKILL.md). |
 | Standalone task | Direct work outside a Plan; [Standalone tasks](.agents/instructions/standalone-and-maintenance.instructions.md#standalone-tasks), [`pirl-standalone`](.skills/pirl-standalone/SKILL.md). |
 | Framework maintenance | Edit framework files directly; [Framework maintenance](.agents/instructions/standalone-and-maintenance.instructions.md#framework-maintenance), [`pirl-maintain`](.skills/pirl-maintain/SKILL.md). |
@@ -135,14 +131,14 @@ Loading order:
 1. Identify the kind of work per [Choosing a layer](#choosing-a-layer).
 2. Depending on the kind of work:
    - Plan, Implement, Review or Learn: read the [router](.agents/instructions/layered-task-execution.instructions.md), which holds the boundaries between kinds of work and the shared contracts, then run that layer's skill (`.skills/pirl-<layer>/SKILL.md`); the skill loads exactly the layer contract and the resources each step needs.
-     A host that loads skills on its own reaches the same file; a host that does not reads it like any other file.
+     A host that offers the skill as a command reaches the same file; a host that does not reads it like any other file once the user invokes it.
    - Standalone task: run [`pirl-standalone`](.skills/pirl-standalone/SKILL.md) ([Standalone tasks](.agents/instructions/standalone-and-maintenance.instructions.md#standalone-tasks)); no layer opens.
    - Framework maintenance: run [`pirl-maintain`](.skills/pirl-maintain/SKILL.md) ([standalone and maintenance instructions](.agents/instructions/standalone-and-maintenance.instructions.md)); no layer opens.
    - A question that only needs an explanation and creates no durable output: answer within its scope, create no files.
      The router is not needed, unless the answer draws a conclusion about a Plan, an Implementation Record, a report or a record (then apply the router's [Shared snapshots and older records](.agents/instructions/layered-task-execution.instructions.md#shared-snapshots-and-older-records) section), or it is unclear whether the request is only such a question (then read the router before answering).
 3. For work that touches a product repository, identify the [target repository](#target-repository), then read its context documentation.
 
-Without a layer request, do the work directly as asked under the core rules, without creating a Plan or report.
+Without a skill command, do the work directly as asked under the core rules (step 4 of [Choosing a layer](#choosing-a-layer)), without creating a Plan or report.
 When asked to create a Plan, the Agent picks the smallest team of roles with sufficient expertise and records it in the Plan; when the user names roles, keep exactly that list.
 
 Every layer and every Agent follows the [temporary-resource cleanup duty](.agents/instructions/layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff) before handoff, including standalone work and framework maintenance.
@@ -159,7 +155,8 @@ These points override a host's defaults, so they stay in this file, which every 
   The coordinator performs every other role itself: the planning roles at Plan, the implementation and repair roles at Implement, and `code-reviewer` and `ux-designer` at Review; how a role is loaded follows the [assignment principles](.agents/instructions/layered-task-execution.instructions.md#assignment-principles).
   A request to run a layer is an explicit request to delegate those checking roles to agents; a host's default instruction that the user must ask before agents are created is satisfied by this rule, without the user repeating it in each run.
 - A role does not verify its own output, and neither does the coordinator that performed it: no QG is concluded in the agent that produced the output it concludes on, except as the assignment principles allow when no agent can be created.
-  A Review therefore runs in a session that did not run the Implement run it reviews; asked for it in that same session, the coordinator does not start it and asks the user to request it in a new session.
+  A Review of a Plan task therefore runs in a session that did not produce the change it reviews; asked for it in that same session, the coordinator does not start it and asks the user to request it in a new session.
+  A direct Review may run in that session, and says so.
 - A reviewer outside the role team that the host offers (another tool or agent that is not in the role catalog, for example an advisor tool) is consulted only by the coordinator during an Implement run (when the host provides such a tool), at most once per task (default `0`), and only on a genuine technical blocker (such as a repeated repair failure or a non-obvious architectural trade-off) — never routinely after orientation, before concluding, or after implementation is complete.
   No subagent in any layer (including Implement verification agents and `process-auditor`) and no Plan, Review or Learn run consults one, and every delegated assignment states that the role must not consult one.
   This overrides a host's default instruction to consult such a reviewer.

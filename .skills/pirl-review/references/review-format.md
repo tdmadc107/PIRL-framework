@@ -48,6 +48,9 @@ Number each kind consecutively, keeping the order findings, risks, then blockers
 SEC items are numbered on their own too, `SEC-01`, `SEC-02`, … under `### SEC-NN` headings in the `Security` section, `repair` items first, after the table of the `Scan` and `Residual risk` rows; with `security_verdict: N/A` the section holds only the sentence that says no touchpoint was reached.
 EVALs cover the settled Implement team in the Implementation Record's order; do not add an inventory or a fourth level-two section that repeats the handoff.
 
+A [direct Review](../../../.agents/instructions/review.instructions.md#direct-review) writes no report: its reply follows these presentation rules without frontmatter, and states in a `Field | Content` table at the top the source reviewed with its `volume`, `review_roles`, `repair_roles`, `business_verdict`, `coding_checklist`, `security_verdict` and `verdict`.
+It presents the behaviors it checks in place of the Quality gates table, as one `Behavior | Source | Expected | Result | Evidence` table numbered `B-01`, `B-02`, …, the `Source` quoting the user's request or naming the `path:start-end` an inferred behavior comes from; each FIND, RISK, BLOCK and CODE item names a behavior where a Review of a Plan task names a QG or a REQ.
+
 ### Table cells
 
 These rules apply to every table of a report, and to the tables of a Plan and of an Implementation Record.

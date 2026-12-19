@@ -110,6 +110,17 @@ class SecurityScanTests(unittest.TestCase):
         self.assertTrue(report["dependencies"]["added"][0]["in_plan"])
         self.assertEqual([(a["tool"], a["status"]) for a in report["audit"]], [("pip-audit", "tool_missing")])
 
+    def test_named_paths_of_existing_code_are_scanned_whole_without_a_change(self):
+        self.write("src/client.js", f'export const key = "{FAKE_KEY}";\n')
+        self.write("lib/other.js", "export const x = 1;\n")
+        self.git("add", "-A")
+        self.git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "code")
+        self.assertEqual(self.scan()[1]["result"], "n/a")
+        code, report, raw = self.scan("--paths", "src")
+        self.assertEqual((code, report["result"], report["scope"]["changed"]), (1, "findings", ["src/client.js"]))
+        self.assertEqual([(s["path"], s["line"]) for s in report["secrets"]], [("src/client.js", 1)])
+        self.assertNotIn(FAKE_KEY, raw)
+
     def test_a_component_that_renders_a_query_value_is_a_touchpoint_and_clean(self):
         self.write("src/Page.tsx", 'import { useSearchParams } from "react-router-dom";\n'
                                    'export function Page() { const [params] = useSearchParams(); return <h1>{params.get("q")}</h1>; }\n')
