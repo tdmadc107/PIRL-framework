@@ -32,10 +32,11 @@ ROLES = """### Role catalog
 # Records are stored as UTF-8 without escaping; this sample checks that non-ASCII text survives.
 NON_ASCII = "Không quét tài liệu ngoài đường dẫn Plan"
 REF = {"commit": "none", "files": {"AGENTS.md": "0123456789ab"}}
+PACKAGE = "sign-in_20261014-090000"
 IMPLEMENT = {
     "layer": "implement",
     "framework_ref": REF,
-    "task": {"plan_set": "sign-in_20261014-090000", "task_ids": ["T01"]},
+    "task": {"plan_set": PACKAGE, "task_ids": ["T01"]},
     "target_repo": ".",
     "outcome": {"status": "implemented", "summary": "Added a check for expired OTP codes"},
     "roles": [
@@ -81,8 +82,8 @@ class LayerRecordTests(unittest.TestCase):
         (self.root / "AGENTS.md").write_text("# Start here\n", encoding="utf-8")
         (self.root / CATALOG).parent.mkdir(parents=True)
         (self.root / CATALOG).write_text(ROLES, encoding="utf-8")
-        # Reports live wherever the user puts them; by default under the Hub root.
-        self.report = self.root / "sign-in_20261014-090000/t01-otp/round-01.md"
+        # Reports live wherever the user puts them; by default in the package of the reviewed Plan.
+        self.report = self.root / ".works/sign-in_20261014-090000/review-round-01/01-review-otp.md"
         self.report.parent.mkdir(parents=True)
         self.report.write_text("---\n---\n", encoding="utf-8")
         # Every record names the version manifest that `start` stored for its run.
@@ -162,7 +163,7 @@ class LayerRecordTests(unittest.TestCase):
         code, result = self.append(PLAN_BLOCKED)
         self.assertEqual(code, 0, result)
         self.assertTrue(result["record_id"].startswith("plan-") and result["record_id"].endswith("-T00"))
-        self.assertEqual(self.run_tool("check")[0], 0)
+        self.assertEqual(self.run_tool("check", "--record", result["record_id"])[0], 0)
         self.assertEqual(self.run_tool("query", "--layer", "plan")[1][0]["task"], {"plan_set": None, "task_ids": []})
 
         def variant(base, change):
@@ -175,9 +176,10 @@ class LayerRecordTests(unittest.TestCase):
                 variant(PLAN_BLOCKED, lambda d: d["outcome"].update(status="draft")),
                 variant(PLAN_BLOCKED, lambda d: d["outcome"].update(status="ready")),
                 variant(PLAN_BLOCKED, lambda d: d["task"].update(task_ids=["T01"])),
-                variant(IMPLEMENT, lambda d: d["task"].update(plan_set=None, task_ids=[])),
                 variant(PLAN_BLOCKED, lambda d: d.update(task={})),
             ],
+            # An Implement record without a package is a direct run, which must hold the user's request.
+            "task.request": [variant(IMPLEMENT, lambda d: d["task"].update(plan_set=None, task_ids=[]))],
             "task.task_ids": [variant(PLAN_BLOCKED, lambda d: d["task"].update(plan_set="sign-in_20261014-090000"))],
         }
         for message, payloads in cases.items():
@@ -277,13 +279,40 @@ class LayerRecordTests(unittest.TestCase):
         target = self.root / ".agents/evals/records/review/2026-10-15.jsonl"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(older, ensure_ascii=False) + "\n", encoding="utf-8")
-        code, result = self.run_tool("check")
+        code, result = self.run_tool("check", "--plan-set", PACKAGE)
         self.assertEqual(code, 0, result)
 
-    def test_append_checks_every_stored_record(self):
+    def test_append_checks_the_records_of_its_package(self):
         code, result = self.append(IMPLEMENT)
         self.assertEqual(code, 0, result)
-        self.assertEqual(result["check"], {"passed": True, "errors": []})
+        self.assertEqual(result["check"], {"passed": True, "records": 1, "errors": [], "unreadable": []})
+
+    def test_check_stays_inside_one_package(self):
+        # Another package holds a record that is wrong today in every way the store can drift: a role whose usage
+        # changed, a report that was deleted with its package and a version manifest that is gone.
+        other = {**copy.deepcopy(IMPLEMENT), "schema": "pirl-record/v4", "record_id": "review-20261013-090000-T01",
+                 "recorded_at": "2026-10-13T09:00:00+07:00", "layer": "review",
+                 "framework_ref": {**REF, "manifest": "0" * 12},
+                 "task": {"plan_set": "other_20261013-090000", "task_ids": ["T01"],
+                          "report_file": ".works/other_20261013-090000/review-round-01/01-review-x.md"},
+                 "outcome": {"status": "completed", "verdict": "PASS", "coding_checklist": "N/A", "summary": "Done"},
+                 "roles": [{"role": "backend-developer", "mode": "agent", "assignment": "Review", "result": "PASS"}],
+                 "issues": [], "fixes": [], "audit": {"role": "process-auditor", "mode": "agent", "result": "clean"}}
+        target = self.root / ".agents/evals/records/review/2026-10-13.jsonl"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(other, ensure_ascii=False) + "\n{broken\n", encoding="utf-8")
+        code, result = self.append(IMPLEMENT)
+        self.assertEqual(code, 0, result)
+        self.assertEqual((result["check"]["records"], result["check"]["errors"]), (1, []))
+        self.assertTrue(any("invalid JSON" in line for line in result["check"]["unreadable"]), result)
+        code, result = self.run_tool("check", "--plan-set", PACKAGE)
+        self.assertEqual(code, 0, result)
+        # Checked as its own package, the other record still fails on each point.
+        code, result = self.run_tool("check", "--plan-set", "other_20261013-090000")
+        self.assertNotEqual(code, 0)
+        for message in ("is not registered for this layer", "task.report_file", "framework_ref.manifest"):
+            self.assertIn(message, " ".join(result["errors"]))
+        self.assertNotEqual(self.run_tool("check", "--record", "missing-record")[0], 0)
 
     def test_check_resolves_references_by_time_not_by_layer_folder(self):
         _, first = self.append(IMPLEMENT)
@@ -303,14 +332,14 @@ class LayerRecordTests(unittest.TestCase):
         repeat["issues"][0].update(cause="ineffective_fix", prior_fix=f"{judged['record_id']}#FIX-01")
         code, second = self.append(repeat)
         self.assertEqual(code, 0, second)
-        self.assertEqual(self.run_tool("check")[0], 0)
+        self.assertEqual(self.run_tool("check", "--plan-set", PACKAGE)[0], 0)
         # A reference to a record written later than the referrer is still an error.
         path = self.root / judged["path"]
         text = path.read_text(encoding="utf-8")
         later = text.replace('"recorded_at":"20', '"recorded_at":"29', 1)
         self.assertNotEqual(later, text)
         path.write_text(later, encoding="utf-8")
-        code, result = self.run_tool("check")
+        code, result = self.run_tool("check", "--plan-set", PACKAGE)
         self.assertNotEqual(code, 0)
         self.assertTrue(any("prior_fix" in error for error in result["errors"]), result)
 
@@ -327,23 +356,59 @@ class LayerRecordTests(unittest.TestCase):
         for record, stamp in zip(records, stamps):
             record["recorded_at"] = stamp
         path.write_text("".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in records), encoding="utf-8")
-        self.assertEqual(self.run_tool("check")[0], 0)
+        self.assertEqual(self.run_tool("check", "--plan-set", PACKAGE)[0], 0)
         records[0]["recorded_at"], records[1]["recorded_at"] = "2026-10-14T05:00:00+00:00", "2026-10-14T10:00:00+07:00"
         path.write_text("".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in records), encoding="utf-8")
-        code, result = self.run_tool("check")
+        code, result = self.run_tool("check", "--plan-set", PACKAGE)
         self.assertNotEqual(code, 0)
         self.assertTrue(any("prior_fix" in error for error in result["errors"]), result)
 
     def test_check_reads_stored_v1_lines_and_reports_corruption(self):
         self.assertEqual(self.append(IMPLEMENT)[0], 0)
-        self.assertEqual(self.run_tool("check")[0], 0)
+        self.assertEqual(self.run_tool("check", "--plan-set", PACKAGE)[0], 0)
         [path] = (self.root / ".agents/evals/records").glob("*/*.jsonl")
         with path.open("a", encoding="utf-8") as handle:
             handle.write("{broken\n")
-        code, result = self.run_tool("check")
+        # A line that cannot be parsed and names no package is reported, and it blocks no package.
+        code, result = self.run_tool("check", "--plan-set", PACKAGE)
+        self.assertEqual(code, 0, result)
+        self.assertTrue(any("invalid JSON" in line for line in result["unreadable"]))
+        self.assertEqual(self.append(IMPLEMENT)[0], 0)
+        # A broken line whose text names the package fails that package's check.
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write('{"task": {"plan_set": "%s", "task_ids": ["T01"]}\n' % PACKAGE)
+        code, result = self.run_tool("check", "--plan-set", PACKAGE)
         self.assertNotEqual(code, 0)
-        self.assertTrue(any("invalid JSON" in error for error in result["errors"]))
-        self.assertNotEqual(self.append(IMPLEMENT)[0], 0)
+        self.assertTrue(any("names this package" in error for error in result["errors"]), result)
+
+    def test_a_line_in_another_encoding_blocks_no_package(self):
+        other = self.root / ".agents/evals/records/plan/2026-10-01.jsonl"
+        other.parent.mkdir(parents=True, exist_ok=True)
+        other.write_bytes('{"task": {"plan_set": "other_20261001-100000"}, "summary": "Kh\xf4ng"}\n'.encode("cp1252"))
+        code, result = self.append(IMPLEMENT)
+        self.assertEqual(code, 0, result)
+        self.assertTrue(any("not UTF-8" in line for line in result["check"]["unreadable"]), result)
+        # Checked as its own package, the line still fails that package.
+        code, result = self.run_tool("check", "--plan-set", "other_20261001-100000")
+        self.assertNotEqual(code, 0)
+        self.assertTrue(any("not UTF-8" in error for error in result["errors"]), result)
+
+    def test_check_of_a_package_with_no_record_fails(self):
+        self.assertEqual(self.append(IMPLEMENT)[0], 0)
+        code, result = self.run_tool("check", "--plan-set", PACKAGE[:-1])
+        self.assertNotEqual(code, 0)
+        self.assertIn("no stored record names the package", " ".join(result["errors"]))
+
+    def test_append_starts_a_new_line_after_a_cut_off_line(self):
+        _, first = self.append(IMPLEMENT)
+        path = self.root / first["path"]
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write('{"schema":"pirl-record/v4","record_id":"cut')
+        code, result = self.append(IMPLEMENT)
+        self.assertEqual(code, 0, result)
+        found = [r["record_id"] for r in self.run_tool("query", "--plan-set", PACKAGE)[1]]
+        self.assertIn(result["record_id"], found)
+        self.assertEqual(len(result["check"]["unreadable"]), 1, result)
 
     @unittest.skipUnless(shutil.which("git"), "git is required")
     def test_start_pins_commit_and_changed_framework_files(self):
@@ -411,7 +476,7 @@ class LayerRecordTests(unittest.TestCase):
         target = self.root / ".agents/evals/records/implement/2026-10-14.jsonl"
         target.parent.mkdir(parents=True)
         target.write_text(json.dumps(line, ensure_ascii=False) + "\n", encoding="utf-8")
-        code, result = self.run_tool("check")
+        code, result = self.run_tool("check", "--plan-set", PACKAGE)
         self.assertEqual(code, 0, result)
         # A v1 record names no manifest, so the rules changed since it cannot be listed.
         code, result = self.run_tool("changed", "--since", line["record_id"], "--now", self.ref["manifest"])
@@ -498,6 +563,43 @@ class LayerRecordTests(unittest.TestCase):
         self.assertNotEqual(code, 0)
         self.assertIn("anomalies[0].kind", " ".join(res["errors"]))
 
+    def test_direct_runs_record_without_a_plan_task(self):
+        common = {
+            "framework_ref": REF, "target_repo": ".", "audit": None,
+            "events": [{"step": "verify", "kind": "normal", "actor": "coordinator", "detail": "Done", "result": "PASS"}],
+            "anomalies": [], "issues": [], "fixes": [], "evaluates": None, "supersedes": None,
+        }
+        # A direct Implement run writes no file: the record holds the user's request verbatim and the changed paths.
+        implement = {**common, "layer": "implement",
+                     "task": {"plan_set": None, "task_ids": [], "request": "Thêm nút Copy link vào trang đơn hàng"},
+                     "outcome": {"status": "implemented", "summary": "Carried out the request directly", "changed_paths": ["src/order.ts"]},
+                     "roles": [{"role": "backend-developer", "mode": "self", "assignment": "Carry out the request", "result": "PASS"}]}
+        code, res = self.append(implement)
+        self.assertEqual(code, 0, res)
+        self.assertIn("-DIRECT", res["record_id"])
+        implement_id = res["record_id"]
+        self.assertEqual(self.stored()[-1]["task"]["request"], "Thêm nút Copy link vào trang đơn hàng")
+        for broken in ({"request": ""}, {"request": None}):
+            bad = copy.deepcopy(implement)
+            bad["task"].update(broken)
+            self.assertNotEqual(self.append(bad)[0], 0)
+        no_paths = copy.deepcopy(implement)
+        del no_paths["outcome"]["changed_paths"]
+        self.assertNotEqual(self.append(no_paths)[0], 0)
+        # A direct Review writes no report: its record holds the request and the source reviewed, with no report_file.
+        review = {**common, "layer": "review",
+                  "task": {"plan_set": None, "task_ids": [], "request": "PR #42", "source": "PR #42 at 0123abc; volume small"},
+                  "outcome": {"status": "completed", "verdict": "PASS", "coding_checklist": "N/A", "summary": "Reviewed PR 42"},
+                  "roles": [{"role": "code-reviewer", "mode": "self", "assignment": "Conclude the behaviors checked", "result": "PASS"}],
+                  "evaluates": implement_id}
+        code, res = self.append(review)
+        self.assertEqual(code, 0, res)
+        self.assertIn("review-", res["record_id"])
+        self.assertIn("-DIRECT", res["record_id"])
+        no_source = copy.deepcopy(review)
+        del no_source["task"]["source"]
+        self.assertNotEqual(self.append(no_source)[0], 0)
+
     def test_learn_record_audits_multiple_execution_records_and_enforces_mode_self(self):
         plan_rec = {
             "layer": "plan",
@@ -560,7 +662,7 @@ class LayerRecordTests(unittest.TestCase):
         code3, r3 = self.append(learn_rec)
         self.assertEqual(code3, 0, r3)
         self.assertTrue(r3["record_id"].startswith("learn-") and r3["record_id"].endswith("-PKG"))
-        self.assertEqual(self.run_tool("check")[0], 0)
+        self.assertEqual(self.run_tool("check", "--plan-set", "pkg_20261213-100000")[0], 0)
 
         # Learn record cannot apply fixes in mode: self
         bad_self = copy.deepcopy(learn_rec)

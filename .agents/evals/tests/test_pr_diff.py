@@ -169,6 +169,42 @@ class PrDiffTests(unittest.TestCase):
             self.assertEqual(res["volume"], "medium")
             self.assertEqual(res["total_lines"], 312)
 
+    def test_uncommitted_changes_count_the_working_tree_and_untracked_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            repo.mkdir()
+            _init_sample_repo(repo)
+            (repo / "src" / "app.py").write_text("line1\nchanged2\nline3\n", encoding="utf-8")
+            (repo / "src" / "new.py").write_text("a\nb\n", encoding="utf-8")
+            (repo / ".pirl" / "notes.md").write_text("x\n", encoding="utf-8")
+            diff_file = Path(tmp) / "out" / "uncommitted.diff"
+
+            res = pr_diff.fetch_uncommitted(repo, diff_out=diff_file)
+
+            self.assertEqual(res["source"], "uncommitted")
+            # 310 lines deleted from app.py, 2 lines added in the untracked new.py.
+            self.assertEqual((res["lines_added"], res["lines_deleted"], res["volume"]), (2, 310, "medium"))
+            self.assertEqual(sorted(f["path"] for f in res["files"]), ["src/app.py", "src/new.py"])
+            self.assertEqual(res["untracked_files"], ["src/new.py"])
+            self.assertIn(".pirl/notes.md", res["excluded_files"])
+            diff_text = diff_file.read_text(encoding="utf-8")
+            self.assertIn("-added_0", diff_text)
+            self.assertIn("+++ b/src/new.py\n@@ -0,0 +1,2 @@\n+a\n+b\n", diff_text)
+
+    def test_paths_count_every_line_of_existing_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            repo.mkdir()
+            _init_sample_repo(repo)
+
+            res = pr_diff.fetch_paths(repo, ["src"])
+
+            self.assertEqual(res["source"], "paths")
+            self.assertEqual((res["total_lines"], res["volume"]), (313, "medium"))
+            self.assertEqual(sorted(f["path"] for f in res["files"]), ["src/app.py", "src/logo.bin"])
+            with self.assertRaises(pr_diff.PrDiffError):
+                pr_diff.fetch_paths(repo, ["missing"])
+
 
 if __name__ == "__main__":
     unittest.main()

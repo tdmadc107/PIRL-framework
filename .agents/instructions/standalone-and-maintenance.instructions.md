@@ -5,7 +5,7 @@ applyTo: ".agents/**/*,.skills/**/*,AGENTS.md,CONTEXT.md"
 metadata:
   id: ".agents/instructions/standalone-and-maintenance"
   kind: "instruction"
-  version: "1.5.1"
+  version: "1.8.2"
   status: "active"
 ---
 
@@ -22,8 +22,8 @@ Plan, Implement and Review runs do not read it; a question that only needs an ex
 ## Standalone tasks
 
 A standalone task is work the user assigns directly that closes within that same run, outside the Plan → Implement → Review chain: writing or updating documentation on request, an investigation with durable output, a small fix the user specifies.
-It is run through the [`pirl-standalone` skill](../../.skills/pirl-standalone/SKILL.md), which follows this section.
-Carrying out a Plan task is still Implement, even with a single role.
+It is run through the [`pirl-standalone` skill](../../.skills/pirl-standalone/SKILL.md) when the user invokes `/pirl-standalone`, and follows this section.
+Carrying out a Plan task is still Implement, even with a single role, and a request the user gives to `/pirl-implement` or `/pirl-review` is a direct run of that layer, not a standalone task.
 A question that only needs an explanation and creates no durable output is answered directly (step 3 of [Choosing a layer](../../AGENTS.md#choosing-a-layer)).
 
 No Review is scheduled, so the person doing the work closes the loop within the session:
@@ -128,7 +128,9 @@ bin/
   pirl-standalone/ standalone task skill: SKILL.md only
   pirl-maintain/  framework maintenance skill: SKILL.md only
 .tmp/             temporary output, ignored by Git (layout snapshots, the notes of a layer run's agents, tool logs, an update waiting for its conflicts to be resolved)
-<plan-set>/       Plan package and its Review reports, created at the Hub root unless the user names another directory (ignored by Git)
+.works/           Plan packages, created here unless the user names another directory (ignored by Git)
+  <plan-set>/     one Plan package: the task files at its root
+    review-round-<RR>/   the Review reports of one round, one per task reviewed in it
 ```
 
 Installed into a workspace, the Hub is the `.pirl/` folder with the tree above, minus `package.json` and plus `manifest.json`; the adapter files sit in the workspace, where each host looks for them:
@@ -153,7 +155,7 @@ Installed into a workspace, the Hub is the `.pirl/` folder with the tree above, 
 | Skill | How one layer run, standalone task or framework maintenance task is carried out: when the skill applies, the ordered procedure linking each step to the section that owns it; for a layer also the output format and template and helper scripts |
 | Role file | Shared expertise of one role, identical in every layer |
 | Evals | Checking handoff artifacts, writing and checking records, the tests of the framework tools, the installer and the skills |
-| Installer | Installing the Hub into a workspace, the adapter files each host loads, keeping them in sync with the Hub, the browser MCP server entry in each host's project-level MCP file (created only when absent, never overwritten once the user owns or edited it) and the command that starts that server with its pinned version and without its code-running tool, updating the Hub with a three-way merge of local improvements |
+| Installer | Installing the Hub into a workspace, the adapter files each host loads (including the setting or command that lets only the user's command run a skill), keeping them in sync with the Hub, the browser MCP server entry in each host's project-level MCP file (created only when absent, never overwritten once the user owns or edited it) and the command that starts that server with its pinned version and without its code-running tool, updating the Hub with a three-way merge of local improvements |
 | Record | History of self-evaluation and improvement for each layer run, and the version manifest each run applied; appended only through the tool and kept on the local machine |
 
 Each rule lives in exactly one owner; other files point to it instead of copying it.
@@ -195,6 +197,11 @@ Constraints that keep roles separate from skills:
 
 ### Framework checks
 
+Every check of a Plan, a report or a record stays inside the Plan package it works on: the content, state or deletion of another package never makes it fail or blocks it.
+It validates the files of that package and the records whose `task.plan_set` names that package, or the one record that belongs to no package; besides them it reads only what a checked file or record itself names, such as the target repository, the role catalog, the reviewed Plan, an earlier report or a record whose ID it names (`evaluates`, `supersedes`, `evaluates_records`, `prior_fix`).
+A record line that cannot be parsed or decoded fails the check of the package its text names; a line that names no package is reported, and it neither fails nor blocks a check.
+A check of a package that has no stored record fails, so that a mistyped package name is not taken for a clean package.
+
 Pick the checks that match the change.
 They only validate handoff inputs and outputs and do not grade the wording; instruction content is re-read against the scenario that caused the problem.
 
@@ -207,7 +214,7 @@ node bin/pirl.mjs check
 ```
 
 The first command checks Plan/Review files (schema, required fields, roles, dependencies, time zone) and runs when they are handed off.
-The second stores the version manifest, writes and checks self-evaluation records and lists the rules changed since a run, as the router describes; `append` runs the same check as `check` after each write, and `check` runs on its own when the tool itself is edited.
+The second stores the version manifest, writes and checks self-evaluation records and lists the rules changed since a run, as the router describes; `append` runs the same check as `check` on the package of the new record after each write, and `check --plan-set <plan-set>` (or `--record <record_id>` for a record that belongs to no package) runs on its own when the tool itself is edited.
 The third command runs the tests of the two tools above, of the installer, of the role catalog, of the skills (structure, helper scripts), of the links between framework files and that private outputs stay out of Git; run it when editing the tools, the installer, the role catalog, a layer's role table, a role file, a skill, `.gitignore` or the headings that other framework files link to.
 The installer tests need Node and Git and are skipped without them.
 The last two commands apply only to a Hub installed in a workspace and run from the Hub root: `sync` regenerates the adapter files after `AGENTS.md`, `CONTEXT.md` or the name or description of a skill changed, or after a skill was added or removed, and `check` fails while an adapter file is out of date; in the source repository nothing is installed, and `check` says so.

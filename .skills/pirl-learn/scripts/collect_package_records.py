@@ -16,7 +16,7 @@ from typing import Any
 
 HUB_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(HUB_ROOT / ".agents" / "evals"))
-from layer_record import RecordError, _instant, changed, read_records  # noqa: E402
+from layer_record import RecordError, _instant, _scan_records, changed, names_package  # noqa: E402
 
 
 def collect(
@@ -25,9 +25,11 @@ def collect(
     only_unaudited: bool = False,
     now_manifest: str | None = None,
 ) -> dict[str, Any]:
-    stored, errors = read_records(root)
-    if errors:
-        raise RecordError("existing records are unreadable; run `layer_record.py check` first: " + "; ".join(errors))
+    # A line that cannot be parsed is reported, never a reason to stop collecting: under the package its text names,
+    # or apart when its package is unknown, so that another package's broken line is not taken for this one's.
+    stored, broken = _scan_records(root)
+    unreadable = [error for error, raw in broken if plan_set is None or names_package(raw, plan_set)]
+    unreadable_unknown = [error for error, raw in broken if plan_set is not None and not names_package(raw, plan_set)]
 
     # Track every record ID already covered by a prior `learn` record.
     audited_ids: set[str] = set()
@@ -133,6 +135,8 @@ def collect(
         "anomaly_count": len(anomalies_flat),
         "anomalies": anomalies_flat,
         "records": compact_records,
+        "unreadable_lines": unreadable,
+        "unreadable_lines_of_unknown_package": unreadable_unknown,
     }
 
 

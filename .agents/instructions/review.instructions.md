@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/review.instructions.md"
 metadata:
   id: ".agents/instructions/review"
   kind: "instruction"
-  version: "2.8.1"
+  version: "2.11.1"
   status: "active"
 ---
 
@@ -14,7 +14,7 @@ metadata:
 Apply the Review process only when the request and the [router](layered-task-execution.instructions.md) have selected this layer.
 Reading or updating a Plan/report file does not activate another layer.
 
-This contract owns the decisions and the exit conditions of a Review against a Plan; the run is carried out through the [`pirl-review` skill](../../.skills/pirl-review/SKILL.md), which owns the run procedure, the report template, its presentation rules, its location and the helper script.
+This contract owns the decisions and the exit conditions of a Review against a Plan, and of a [direct Review](#direct-review) of source the user names outside any Plan; the run is carried out through the [`pirl-review` skill](../../.skills/pirl-review/SKILL.md), which owns the run procedure, the report template, its presentation rules, its location and the helper script.
 Review must distinguish a wrong product, insufficient evidence and instructions that led an agent to a wrong decision.
 Use exactly the four sections `Business`, `Coding checklist`, `Security` and `Evaluations`; keep IDs, symbols, role names and paths verbatim, and explain in plain English.
 
@@ -52,12 +52,16 @@ Who performs each role, including the review agent that performs the roles joini
 
 ## Inputs and permissions
 
+A direct Review takes its inputs per the [Direct Review](#direct-review) section; the permissions below apply to it, except that it writes no report.
+
 - Require the Pull Request (number or URL) — or a base Git ref (`--base <ref>`) when `gh` CLI is unavailable — together with the `pirl-plan/v1` Plan, the Implementation Record and any earlier report for the same task; if neither a readable PR nor a base ref is provided, ask the user (or record `BLOCKED`).
   Fetch the diff metadata, exact `volume` and unified diff with `.skills/pirl-review/scripts/pr_diff.py` (`--pr` via `gh`, falling back to `--base <ref> [--head <ref>]` via local `git diff`), identify the snapshot before concluding and read it per the [Shared snapshots and older records section](layered-task-execution.instructions.md#shared-snapshots-and-older-records) of the router.
 - Conclude each QG on the final source; when several tasks share a snapshot, record the shared snapshot in `implementation_target`.
   A mismatch with an earlier task's QG that belongs to a later task, in the order rebuilt per the router, is not a FAIL of the earlier task and is not counted against the earlier task's Implement roles; if it lies outside the later task's REQs, it is a FIND of the later task.
+  When a later task's Plan records that it replaces an earlier task's outcome by the user's decision, the earlier task's QGs that describe the replaced outcome are not concluded, neither on the final source, which holds the later task's outcome, nor at an earlier snapshot; the Review of the later task covers the removal.
+  A Review of the earlier task concludes only its other QGs and is not run when none remains; the output names the replaced task with this reason.
   An unowned change is not a FIND of any task: if it breaks a QG of the task under review, record that QG `BLOCKED` with an `escalate` BLOCK because there is no owner to assign a `repair` to; otherwise state it in `implementation_target` and `Next`.
-- A Plan with `Confirmed change` annotations is the current Plan: conclude the QGs against it, after finding the trace of each annotation per the [Implement rule](implement.instructions.md#changes-to-the-plan-confirmed-by-the-user): the `plan_amendments` field of the Implementation Record, or the record of the Plan run for the same task whose `record_id` the annotation states.
+- A Plan with `Confirmed change` annotations is the current Plan: conclude the QGs against it, after finding the trace of each annotation per the [Implement rule](implement.instructions.md#changes-to-the-plan-confirmed-by-the-user): the `plan_amendments` field of the Implementation Record, or, for an annotation marked `Plan run`, a record of a Plan run for the same task (`python -B .agents/evals/layer_record.py query --layer plan --plan-set <plan_set> --task <task_id>`) whose `outcome.summary` quotes the user's confirmation of that change.
   An annotation without any trace, or whose trace does not state the user's confirmation of that change, is not a baseline: conclude the QGs against the value before the change and record an `escalate` BLOCK for the user to confirm.
 - Product source, tests, config, the Plan and the Implementation Record are read-only inputs.
   Review writes this run's report and execution record (`audit: null`); it does not spawn `process-auditor` or edit framework files (framework kaizen runs later in `pirl-learn`).
@@ -136,14 +140,35 @@ This section answers factually: did each role of the reviewed Implement run deli
 2. Create one EVAL for each role in `effective_implementation_roles`, then each verification role of the Plan, in the Implementation Record's order.
    Evaluate against the work and instructions actually assigned; do not fail the whole team over one bug.
    Compare each verification role's QG conclusions against this report's `Business` section, note any FIND, CODE or `repair` SEC item missed by Implement/Verify, and attribute mismatches to the owning task per the [Shared snapshots and older records section](layered-task-execution.instructions.md#shared-snapshots-and-older-records) of the router.
-3. For a clean role, set `Result: PASS`, `Issue: none`, `Cause: none`, `Fix: none`.
-   For a role with a missed defect or grounded discrepancy, set `Result: FAIL` (or `BLOCKED`), state the factual `Issue` and `Evidence`, set `Cause: deferred to pirl-learn` and `Fix: deferred to pirl-learn`, and log a corresponding `missed-defect` (or `mismatch`) entry in the Review execution record's `anomalies` array so `pirl-learn` picks it up automatically.
+3. For a clean role, set `Result: PASS`, `Issue: none`, `Cause: none`, `Improvement: not needed`.
+   For a role with a missed defect or grounded discrepancy, set `Result: FAIL` (or `BLOCKED`), state the factual `Issue` and `Evidence`, set `Cause: deferred to pirl-learn` and `Improvement: deferred to pirl-learn`, and log a corresponding `missed-defect` (or `mismatch`) entry in the Review execution record's `anomalies` array so `pirl-learn` picks it up automatically.
 4. Do not invent issues.
    Role or instruction issues do not lower the Business verdict and do not block handing off a delivery that already qualifies.
 
+## Direct Review
+
+A direct Review checks the source the user names after the command, outside any Plan task: a Pull Request, the uncommitted changes of a repository, or existing code with no change.
+The change may come from any author: an Implement run, a standalone task, manual work or any Pull Request.
+It needs no Plan, Implementation Record, REQ or execution record as input and writes no file of its own: its result stays in the session's reply and its execution record keeps the history; it follows this contract with these differences:
+
+| In a Review of a Plan task | In a direct Review |
+| --- | --- |
+| The PR or base ref, the Plan, its Implementation Record and earlier reports | The source the user names, read with `pr_diff.py`: a Pull Request (or its base ref when `gh` is unavailable), the uncommitted changes, or the paths of existing code; and the target repository's context documentation. For existing code with no change, every line of the named paths counts as the change, for `volume` and for every section |
+| QGs and `Required logic` from the Plan | The behaviors the reply checks: each behavior the user's request states, with its words quoted; when the request states none, each behavior that the diff and the code it affects (callers, consumers, documentation it touches) show the change intends, with the `path:start-end` it is inferred from and labeled `inferred`; for existing code with no change, the behavior that code and its documentation state. A behavior that two readings of the source support differently is not a criterion: it is a BLOCK for the user |
+| Business concludes each QG | Business concludes each behavior `PASS\|FAIL\|BLOCKED` as [Business](#business-prove-or-refute-each-suspicion) concludes a QG, and each FIND, RISK and BLOCK names the behavior it concerns |
+| `replan` FINDs and CODE items | None: an item whose fix needs a decision that neither the request nor the source settles names the user as owner with the disposition `escalate` |
+| Coding checklist and Security Gate | Unchanged, on the reviewed source; the [Security Gate](security-review.instructions.md#stage-2-layer-a-local-scan) says how an added dependency is judged without a Plan |
+| Evaluations | The team of a direct Implement run that made the change, in the same session or named by the user with its `record_id`; otherwise one sentence that no Implement run is evaluated |
+| The report, its rounds and its validator | None: the reply holds the four sections in the order and form of the [report format](../../.skills/pirl-review/references/review-format.md#presentation-rules), without frontmatter, and the verdicts that frontmatter would hold |
+| The execution record | Written as for a Plan task, with the user's request verbatim in `task.request` (a secret in it replaced by a placeholder, per [Safety](../../AGENTS.md#safety)), the reviewed source and its snapshot in `task.source`, and no `task.report_file` |
+| The session | The same session as the work that made the change is allowed; the reply states the actual level of independence: `code-reviewer`, performed by the coordinator, then checks work of its own session, while the review agent and the security agents stay separate agents that do not read that session's drafts |
+| `Next` | Names the `/pirl-implement` request that fixes the `repair` items when `repair_roles` is not empty, and the user's decision that each `escalate` item waits for |
+
+Everything else applies unchanged: the roles and their selection by `volume`, reasoning on the source without builds or tests, the CODE and SEC items, the execution record and the cleanup.
+
 ## Report and rounds
 
-Each Review round writes one `pirl-review/v1` report, built from the `review` skill's [template](../../.skills/pirl-review/assets/review-template.md) and saved where the user says, or by default under the Hub root, per the [report format](../../.skills/pirl-review/references/review-format.md).
+Each Review round writes one `pirl-review/v1` report, built from the `review` skill's [template](../../.skills/pirl-review/assets/review-template.md) and saved where the user says, or by default in the package of the reviewed Plan, per the [report format](../../.skills/pirl-review/references/review-format.md).
 The first round has `prior_review: null`; later rounds reference the report immediately before.
 A request for additional phases or evidence for the same implementation run belongs to the current Review round: update that report and keep `review_round` and `prior_review`.
 Do not increment the round just because of a message, the time of verification or an extra investigation scope.

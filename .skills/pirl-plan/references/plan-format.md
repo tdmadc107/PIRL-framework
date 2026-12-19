@@ -5,16 +5,17 @@ What each section must settle belongs to the [Plan contract](../../../.agents/in
 
 ## Location and naming
 
-- Output directory: the directory the user names for the Plan; when the user names none, the Hub root.
+- Output directory: the directory the user names for the Plan; when the user names none, `.works/` at the Hub root.
 - Package: `<output directory>/<request-slug>_<YYYYMMDD-HHmmss>/`.
   The package directory name is the `plan_set`.
-- Task file: `<NN>-plan-<todo-slug>-<YYYYMMDD-HHmmss>.md`, where `NN` is the task number (`T01` → `01`) and the timestamp is the package timestamp, shared by every file of the package.
+  A package created before packages moved to `.works/` stays at the Hub root; a task added to it without a named directory joins it there.
+- Task file: `<NN>-plan-<todo-slug>-<YYYYMMDD-HHmmss>.md`, at the root of the package, where `NN` is the task number (`T01` → `01`) and the timestamp is the package timestamp, shared by every file of the package.
 - Slugs are ASCII kebab-case: lowercase letters, digits and single hyphens.
 - Timestamps use the machine's local time zone and carry its UTC offset, for example `+07:00`.
 - Task IDs start at `T01` and are consecutive within the package.
 - Creating a Plan never overwrites an existing file (the helper script refuses); adjusting an existing Plan follows [Saving and handoff](../../../.agents/instructions/plan.instructions.md#saving-and-handoff).
   Review reports of the package are placed per the [report format](../../pirl-review/references/review-format.md#location-and-naming).
-- Git ignores package directories anywhere in the Hub, by their name pattern ([AGENTS.md](../../../AGENTS.md#git)); a package the user places outside the Hub follows the Git rules of that location.
+- Git ignores the `.works/` folder and package directories anywhere in the Hub, by their name pattern ([AGENTS.md](../../../AGENTS.md#git)); a package the user places outside the Hub follows the Git rules of that location.
 
 ## Frontmatter
 

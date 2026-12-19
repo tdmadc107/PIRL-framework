@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/**/*,.skills/**/*"
 metadata:
   id: ".agents/instructions/layered-task-execution"
   kind: "instruction"
-  version: "2.11.0"
+  version: "2.12.3"
   status: "active"
 ---
 
@@ -51,8 +51,8 @@ For all four layers, together with the delegation rules in AGENTS.md:
   2. The questions the role owns, each with the check to perform and the condition at which that check is done, then the questions that other roles own (bullet above).
      A request to confirm or check a conclusion asks whether the sources that conclusion cites support it; it does not ask for the conclusion to be produced again.
      The exception is a check that a layer contract assigns as a question of its own (bullet above): the role carries it out to the extent its row in that contract states, including a path that the row has it trace again.
-  3. The inputs: for Implement verification, generate a verbatim brief file from the Plan with `.skills/pirl-implement/scripts/build_verify_brief.py` (which extracts REQs, QGs, verification role contracts, confirmed `plan_amendments`, layout files and the [working rules](#working-rules) byte-for-byte) and send the verification agent only a minimal pointer (brief file path, agent notes path, `target_repo` + diff/snapshot range, and on repair only the prior FAIL ID/location) with no free-form coordinator narrative.
-     For other delegated roles, pass the Plan file path and the exact REQ/QG IDs so the role reads them verbatim from the Plan instead of from a coordinator paraphrase, together with the snapshot and any already-located symbol paths/ranges.
+  3. The inputs: for Implement verification, generate a verbatim brief file from the Plan, or from the user's request copied verbatim in a direct run, with `.skills/pirl-implement/scripts/build_verify_brief.py` (which extracts REQs, the `How to do it` steps, QGs, verification role contracts, confirmed `plan_amendments`, layout files and the [working rules](#working-rules) byte-for-byte) and send the verification agent only a minimal pointer (brief file path, agent notes path, `target_repo` + diff/snapshot range, and on repair only the prior FAIL ID/location) with no free-form coordinator narrative.
+     For other delegated roles, pass the Plan file path and the exact REQ/QG IDs so the role reads them verbatim from the Plan instead of from a coordinator paraphrase (in a direct Review, the behaviors it checks, each quoted from the request or with the `path:start-end` it is inferred from), together with the snapshot and any already-located symbol paths/ranges.
      For `process-auditor` in the Learn layer, the inputs are the package digest from `collect_package_records.py` and the `framework_ref` per [Scope and inputs](learn.instructions.md#scope-and-inputs).
      The coordinator identifies the snapshot once (the revision under review or the base revision, the command that shows the diff, and the changed paths) and copies it into every assignment; a role does not derive the snapshot again unless its part is the snapshot itself.
   4. The [working rules](#working-rules), copied verbatim, because a delegated agent does not read this router, and the path of the agent's notes file.
@@ -103,7 +103,7 @@ A host without a mechanism to create agents does not block the work: the coordin
 
 ## Verification by reasoning
 
-This rule applies to the Plan → Implement → Review chain of development work.
+This rule applies to the Plan → Implement → Review chain of development work, including direct Implement and Review runs.
 Work in the chain covers implementing product source code (with accompanying documentation in the target repository), creating/updating the repository's context documentation, and writing, updating and running functional tests under the [FUT rule](#functional-tests-fut-rule) when a REQ/specification needs them.
 Building, running the application/database/browser for acceptance, measuring performance or load, running tests outside FUT, building new harnesses or verification scripts, deploying and releasing belong to the user's build/test/release stage, outside the task lifecycle: that stage produces no evidence for the framework and hands no results back to the task.
 Making a file that only running the application or a browser, or a tool that records, renders or encodes media, can produce (for example a screen recording, a screenshot or a rendered image that the product ships) is work of that stage too, even when the request asks for the file as part of the product: no task produces it, the Plan requests it from the user as content per the [Plan contract](plan.instructions.md#investigating-and-settling-decisions), which the user supplies or assigns as a standalone task, and the task only references it at the path a REQ settles, with QGs that conclude on the source that references it, never on properties measured from the file.
@@ -186,7 +186,7 @@ Review applies these rules to conclude QGs and attribute issues to Implement rol
 
 Execution logging and process auditing are separated into two stages so Plan, Implement and Review stay fast and low-token while `process-auditor` has full package context for kaizen:
 
-1. **Execution telemetry (Plan, Implement, Review):** each Plan, Implement or Review run (including repair runs and every Review round) appends one structured `pirl-record/v4` JSONL record before handoff, whether the result is PASS, FAIL or blocked, with `audit: null`, `issues: []`, `fixes: []`, and complete `events`, `anomalies` and `metrics` per the [record format](../../.skills/pirl-learn/references/record-format.md).
+1. **Execution telemetry (Plan, Implement, Review):** each Plan, Implement or Review run (including repair runs, direct runs and every Review round) appends one structured `pirl-record/v4` JSONL record before handoff, whether the result is PASS, FAIL or blocked, with `audit: null`, `issues: []`, `fixes: []`, and complete `events`, `anomalies` and `metrics` per the [record format](../../.skills/pirl-learn/references/record-format.md).
    Plan, Implement and Review runs do **not** spawn `process-auditor` and do **not** edit framework files.
    Asking the user for a decision or for content is not a handoff: the run pauses and appends its record once the output is settled, never at a pause.
 2. **Package-level audit and kaizen (Learn):** [`process-auditor`](../roles/process-auditor.role.md) runs independently in the **Learn** layer ([`pirl-learn`](../../.skills/pirl-learn/SKILL.md), [Learn contract](learn.instructions.md)) once a Plan package finishes (or on demand), auditing the accumulated JSONL records, classifying root causes, applying framework improvements that meet the [improvement threshold](self-evaluation.instructions.md#improvement-threshold) and writing one `learn` record.

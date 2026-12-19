@@ -10,6 +10,73 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The framework no longer names files outside it: `.agents/evals/layer_record.py` drops the list of tracked files that are not framework content (the landing page files, the publish workflow, the README and the other repository files), the test that required every tracked file to sit in that list or in the framework is gone, the link test reads only framework files, and the framework structure in `.agents/instructions/standalone-and-maintenance.instructions.md` no longer lists `.github/` and `landing/`.
   Changing a file outside the framework no longer requires a change to the framework.
 
+## [1.8.0] - 2026-12-19
+
+### Added
+
+- Direct runs of `pirl-implement`: `/pirl-implement <request>` without a Plan task carries out the user's request as its requirements, with no Plan and no file of its own; the team is the one the user names or the smallest one the coordinator picks, the verification agent concludes each part of the request quoted verbatim, layout verification still runs when the diff changes the UI, and the execution record keeps the request (`task.request`) and the changed paths (`outcome.changed_paths`).
+- Direct runs of `pirl-review`: `/pirl-review` on a Pull Request, the uncommitted changes or existing code reviews without any Plan, Implementation Record or record, against the user's request or the behaviors inferred from the diff and the code it affects, with the coding checklist and the Security Gate unchanged; it writes no report, gives its whole result in the reply, keeps the history in its execution record (`task.request`, `task.source`), and may run in the session that made the change.
+- `pr_diff.py --uncommitted` and `--paths`, and `security_scan.py --paths`, to read the uncommitted changes or existing code with no change.
+- `build_verify_brief.py --request-text` and `new_layout_run.py --direct` for direct runs, the brief naming only verification roles the role catalog registers; `layer_record.py` accepts direct Implement and Review records, which belong to no package and are collected by `pirl-learn` with `--all`.
+
+### Changed
+
+- A skill runs only when the user invokes it by its command (`/pirl-<name>`, or `$pirl-<name>` in Codex CLI); without the command no skill runs, and work only a layer produces is not started.
+  The installer marks each skill entry `disable-model-invocation: true` for Claude Code, GitHub Copilot and Cursor, writes `agents/openai.yaml` with `allow_implicit_invocation: false` for Codex CLI, writes `/pirl-*` commands into `.gemini/commands/` for Gemini CLI, and every entry carries the rule for hosts without such a setting.
+  A Hub already installed picks this up with `node .pirl/bin/pirl.mjs sync`.
+- A point of "Needs confirmation" about a layer names the command that runs it, and the Plan template, the skills' handoff and the README name `/pirl-implement` and `/pirl-review` where they said "the user asks".
+- A Review of a Plan task still runs in a session that did not produce the change; a direct Review may run in the same session and states its level of independence.
+
+## [1.7.0] - 2026-12-19
+
+### Added
+
+- `capture_layout.mjs` takes `styleProps` in `capture-spec.json`: camelCase computed-style names (for example `color`) added to the default properties, so a Plan that asks for other properties needs no second measurement tool; a name that is not camelCase fails the spec, a name the browser does not compute is written as `null`, and `--dry-run` lists the properties under `style_props`.
+- `build_verify_brief.py` copies the Plan's `How to do it` section verbatim into the verification brief, so a QG that cites a step is read from the Plan.
+- When the working tree already holds uncommitted changes of other work in a path the run edits, Implement copies each file before its first edit into `.tmp/implement-base/...` and uses the copies as the base of the snapshot; before each repair within the run it copies the files the repair edits, so the verification that follows reads only the repair's diff (`implement.instructions.md`, "Reading inputs and determining scope").
+  Changes of the task made before the run by work outside Implement count in the run's diff when the Plan records them.
+- The Plan records the changes of a task that work outside Implement made before its run, and a task that replaces an earlier task's outcome by the user's decision names that task and its QGs; Review leaves the replaced QGs out (`plan.instructions.md`, "Saving and handoff"; `review.instructions.md`, "Inputs and permissions").
+- Implement asks one point of "Needs confirmation" when the user asks, after a run, for a change to what the run delivered without naming a layer: a new Implement run of the task, or a standalone task.
+- The layout verification instructions define the state with the diff for a capture taken after other tasks changed the same displayed source, and Implement captures again whenever the displayed source changes after a capture run, in a new run directory.
+
+### Changed
+
+- Coding checklist: CC-09 counts a function without a name of its own written inside the body (callback, handler, closure) as a level of nesting, and CC-18 also rejects a condition or operand that cannot change the outcome; a size or count is concluded from the measured value, not from the look of the code.
+- Implement roles: the done conditions of `backend-developer` require every path, range, symbol and "none" written in the Implementation Record to hold against the source after the role's last edit, each QG result to state its deciding source and counterexample, and every general or negative claim to be checked; `frontend-developer` indexes each UI QG by measurement file and line range; `code-reviewer` runs no script to compute a value and returns every checklist item that fails in code the diff touches as a violation.
+- `plan_amendments` lists every Plan edit of an Implement run that still carries a `Confirmed change` annotation, the edits of earlier runs included; an annotation written by a Plan run after the Implement session reads `Confirmed change (user, <date>, Plan run)` and its trace is the Plan run record whose summary quotes the user's confirmation.
+- The Review EVAL field is `Improvement`, as in the report template; the template's `Cause` and `Improvement` rows offer the values the Review contract sets (`deferred to pirl-learn`).
+- The self-evaluation counts a slip named in the `summary` of an earlier record as already recorded, and that summary names the rule the slip broke.
+- `implementation-record-format.md` sets `updated_at` again at every write from the machine's clock; the `pirl-implement` skill states that `--run-type` labels the archived prior run.
+- The Implement handoff names the layout capture directories and the record, which stay in the Hub folder, and states that Review needs a session in that same folder.
+
+### Fixed
+
+- A UI QG whose capture is missing because no usable browser tools are available is `BLOCKED` with its owner, not a FAIL of the verification role or a `repair` FIND of Review.
+- `test_capture_layout.py` runs the Playwright fallback test without `NODE_PATH`, so it no longer fails on a machine where Playwright is installed globally.
+
+## [1.6.0] - 2026-12-18
+
+### Changed
+
+- Plan packages are created in `.works/` at the Hub root when the user names no directory (`.skills/pirl-plan/scripts/new_plan.py`, `references/plan-format.md`), and `.gitignore` ignores the whole `.works/` folder.
+- Review reports are grouped by round inside the package of the reviewed Plan: `<package>/review-round-<RR>/<NN>-review-<todo-slug>-<YYYYMMDD-HHmmss>.md`, while the task files stay at the root of the package (`.skills/pirl-review/scripts/new_review.py`, `references/review-format.md`).
+  When the user names no directory for a report, it now goes in the package of the reviewed Plan instead of the Hub root.
+
+### Fixed
+
+- Every record check stays inside one Plan package (`.agents/evals/layer_record.py`, `.skills/pirl-learn/scripts/collect_package_records.py`, "Framework checks" in `standalone-and-maintenance.instructions.md`).
+  `append` checks only the records of the new record's package, and `check` now needs `--plan-set <plan-set>` or `--record <record_id>`.
+  Another package's records no longer fail the check when a role's usage changed, its report was deleted with its package or its version manifest is gone.
+  A record line that cannot be parsed fails the check of the package its text names; a line that names no package is listed under `unreadable` (`unreadable_lines` in the Learn digest) instead of blocking `append` and `collect_package_records.py`.
+- `append` starts a new line when the record file ends with a line cut off by an interrupted write, and fails when the new record is not stored as a line of its own, so a record is never glued to a broken line and lost.
+- `layer_record.py` reads each record line on its own: a line that is not UTF-8 is an unreadable line of the package its text names, instead of a crash of `append`, `check` and `collect_package_records.py` for every package; a U+2028 inside a record no longer splits it.
+- `check --plan-set` fails for a package with no stored record, so a mistyped package name is not taken for a clean package.
+- When `append` finds that the record was not stored as a line of its own, its output keeps the written `record_id` and `path`, so that a retry does not store the record twice; `self-evaluation.instructions.md` says how a run handles that case and an unparsable line, which no record can supersede.
+- The Learn digest lists under `unreadable_lines` only the broken lines that name the audited package, and the others under `unreadable_lines_of_unknown_package`.
+- `new_review.py` finds the earlier rounds of a task in the Plan's package, in the directory named for the call, at the Hub root and through the package's Review records, so a round written to a directory the user named no longer restarts the numbering.
+- `new_plan.py --plan-set` still finds a package created at the Hub root before packages moved to `.works/`, so a task can be added to it.
+- `new_review.py` counts the reports written before rounds had folders of their own (`<task-id-lower>-<todo-slug>/round-<RR>-review-*.md`) as earlier rounds, so the next round of such a package keeps its number and `prior_review`.
+
 ## [1.5.0] - 2026-12-14
 
 ### Added
@@ -251,6 +318,9 @@ First release on npm.
 - Line endings are compared as LF, so a CRLF checkout on Windows is not reported as a change.
 - The README is a short landing page; the details live in `AGENTS.md`, the router and the skills.
 
+[1.8.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.8.0
+[1.7.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.7.0
+[1.6.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.6.0
 [1.5.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.5.0
 [1.4.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.4.0
 [1.3.0]: https://github.com/tdmadc107/PIRL-framework/releases/tag/v1.3.0
