@@ -5,7 +5,7 @@ applyTo: ".agents/instructions/learn.instructions.md"
 metadata:
   id: ".agents/instructions/learn"
   kind: "instruction"
-  version: "1.0.0"
+  version: "1.1.0"
   status: "active"
 ---
 
@@ -31,7 +31,7 @@ The role catalog lives in the [standalone and maintenance instructions](standalo
 
 ## Scope and inputs
 
-Learn runs independently after a Plan package finishes (typically once all tasks in the package have passed Review) or on demand for a named `plan_set` or across all unaudited records (`--all --only-unaudited`).
+Learn runs independently after a Plan package finishes (typically once all tasks in the package have passed Review) or on demand for a named `plan_set` (a Plan package or a direct Review's package; a direct Implement record has none and is collected with `--all`) or across all unaudited records (`--all --only-unaudited`).
 
 1. Collect the package's execution records in one command with `.skills/pirl-learn/scripts/collect_package_records.py --plan-set <plan-set> --now <manifest ID>` (or `--all --only-unaudited --now <manifest ID>`).
 2. If no unaudited execution record exists for the requested scope, report that the scope is already audited (or has no records) and end the run without writing a redundant Learn record, unless the user explicitly asks to re-audit already-audited records.

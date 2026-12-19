@@ -285,7 +285,10 @@ def _basic(path: Path, root: Path, kind: str) -> tuple[list[str], dict[str, Any]
     if metadata.get("schema") != expected:
         errors.append(f"schema must be {expected}")
     task = metadata.get("task_id")
-    if not isinstance(task, str) or not TASK_PATTERN.fullmatch(task):
+    direct_review = kind == "review" and "plan_file" in metadata and metadata["plan_file"] is None
+    if direct_review and task is not None:
+        errors.append("task_id must be null in a direct Review, which reviews no Plan task")
+    elif not direct_review and (not isinstance(task, str) or not TASK_PATTERN.fullmatch(task)):
         errors.append("task_id must identify a task, for example T01")
     if metadata.get("content_language") != "en":
         errors.append("content_language must be en")
@@ -433,6 +436,25 @@ def _security(metadata: dict[str, Any], body: str, errors: list[str]) -> None:
         errors.append("verdict must be the stronger of business_verdict and security_verdict")
 
 
+def _plan_rounds(metadata: dict[str, Any], root: Path, round_number: Any, errors: list[str]) -> None:
+    """A Review of a Plan task names that task's Plan, and each later round the round just before it."""
+
+    plan = _reference_path(metadata.get("plan_file"), root, "plan_file")
+    plan_metadata, _ = _frontmatter_and_body(plan)
+    if plan_metadata.get("schema") != PLAN_SCHEMA or plan_metadata.get("task_id") != metadata.get("task_id"):
+        errors.append("plan_file does not identify the reviewed Plan/task")
+    prior = metadata.get("prior_review")
+    if prior is not None:
+        previous, _ = _frontmatter_and_body(_reference_path(prior, root, "prior_review"))
+        same_plan = resolve_path(previous.get("plan_file"), root) == plan if previous.get("plan_file") else False
+        if not same_plan or previous.get("task_id") != metadata.get("task_id"):
+            errors.append("prior_review belongs to another Plan/task")
+        if type(round_number) is int and previous.get("review_round") != round_number - 1:
+            errors.append("prior_review must identify the preceding round")
+    elif type(round_number) is int and round_number > 1:
+        errors.append("prior_review is required after round 1")
+
+
 def validate_review_file(path: Path, root: Path) -> list[str]:
     root, path = root.resolve(), path.resolve()
     errors, metadata, body = _basic(path, root, "review")
@@ -448,20 +470,12 @@ def validate_review_file(path: Path, root: Path) -> list[str]:
     if type(round_number) is not int or round_number < 1:
         errors.append("review_round must be a positive integer")
     try:
-        plan = _reference_path(metadata.get("plan_file"), root, "plan_file")
-        plan_metadata, _ = _frontmatter_and_body(plan)
-        if plan_metadata.get("schema") != PLAN_SCHEMA or plan_metadata.get("task_id") != metadata.get("task_id"):
-            errors.append("plan_file does not identify the reviewed Plan/task")
-        prior = metadata.get("prior_review")
-        if prior is not None:
-            previous, _ = _frontmatter_and_body(_reference_path(prior, root, "prior_review"))
-            same_plan = resolve_path(previous.get("plan_file"), root) == plan if previous.get("plan_file") else False
-            if not same_plan or previous.get("task_id") != metadata.get("task_id"):
-                errors.append("prior_review belongs to another Plan/task")
-            if type(round_number) is int and previous.get("review_round") != round_number - 1:
-                errors.append("prior_review must identify the preceding round")
-        elif type(round_number) is int and round_number > 1:
-            errors.append("prior_review is required after round 1")
+        if "plan_file" in metadata and metadata["plan_file"] is None:
+            # A direct Review checks the source the user named, outside any Plan: it is one round with no prior report.
+            if round_number != 1 or metadata.get("prior_review") is not None:
+                errors.append("a direct Review is round 1 with prior_review: null")
+        else:
+            _plan_rounds(metadata, root, round_number, errors)
         catalog = load_roles(root)
         _roles(metadata.get("review_roles"), "review_roles", "review", catalog, errors, True)
         _roles(metadata.get("repair_roles"), "repair_roles", "implement", catalog, errors, False)

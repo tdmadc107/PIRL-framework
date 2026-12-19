@@ -1,11 +1,11 @@
 ---
 name: pirl-plan
-description: Runs the Plan layer of the PIRL framework. Turns a product request into a Plan package for one target repository, one file per task, with REQs, the approach, implementation and verification roles, and quality gates that can be proven by reasoning on the source. Use only when the user's own words ask to create, write, split or adjust a Plan. Do not use to implement or review a Plan, to answer a question, for a standalone task or to edit the framework itself.
+description: Runs the Plan layer of the PIRL framework. Turns a product request into a Plan package for one target repository, one file per task, with REQs, the approach, implementation and verification roles, and quality gates that can be proven by reasoning on the source. Use only when the user invokes /pirl-plan to create, write, split or adjust a Plan; never selected on its own. Do not use to implement or review a Plan, to answer a question, for a standalone task or to edit the framework itself.
 metadata:
   id: .skills/pirl-plan
   kind: skill
   layer: plan
-  version: 1.5.0
+  version: 1.6.0
 ---
 
 # Plan
@@ -17,7 +17,7 @@ Where a step names a section, that section decides.
 
 ## When to use
 
-- The user's own words ask for a Plan, per the [conditions for opening a layer](../../AGENTS.md#choosing-a-layer).
+- The user invokes `/pirl-plan` to ask for a Plan, per the [conditions for opening a layer](../../AGENTS.md#choosing-a-layer); without that command this skill is not followed, even when the host selected it.
 - Not for carrying out a Plan ([`pirl-implement`](../pirl-implement/SKILL.md)), checking an implementation ([`pirl-review`](../pirl-review/SKILL.md)), auditing a completed package ([`pirl-learn`](../pirl-learn/SKILL.md)), a question that only needs an explanation, a [standalone task](../../.agents/instructions/standalone-and-maintenance.instructions.md#standalone-tasks) or [framework maintenance](../../.agents/instructions/standalone-and-maintenance.instructions.md#framework-maintenance).
 
 ## Resources
@@ -71,4 +71,4 @@ Run the commands from the Hub root.
 
 9. **Clean up** temporary resources ([router](../../.agents/instructions/layered-task-execution.instructions.md#cleaning-up-temporary-resources-before-handoff)).
 10. **Hand off and report** ([Saving and handoff](../../.agents/instructions/plan.instructions.md#saving-and-handoff), [Reporting](../../.agents/instructions/layered-task-execution.instructions.md#reporting)).
-    Stop there: Implement opens only when the user asks for it.
+    Stop there: Implement opens only when the user invokes `/pirl-implement`.

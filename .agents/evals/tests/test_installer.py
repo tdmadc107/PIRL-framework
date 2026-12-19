@@ -106,6 +106,28 @@ class InstallerTests(unittest.TestCase):
             with self.subTest(private=private):
                 self.assertEqual(subprocess.run(["git", "-C", str(self.ws), "check-ignore", "-q", "--no-index", private]).returncode, 0)
 
+    def test_each_host_runs_a_skill_only_when_the_user_invokes_it(self):
+        self.assertEqual(self.run_cli("init", "--host", ",".join(HOST_FILES))[0], 0)
+        skills = sorted(p.name for p in (self.ws / ".pirl/.skills").iterdir())
+        for host, (_, skill_dir) in HOST_FILES.items():
+            for skill in skills:
+                with self.subTest(host=host, skill=skill):
+                    text = (self.ws / skill_dir / skill / "SKILL.md").read_text(encoding="utf-8")
+                    self.assertIn("when the host selected it on its own, do not follow it", text)
+                    frontmatter = text.split("---")[1]
+                    self.assertEqual("disable-model-invocation: true" in frontmatter, host in ("claude", "copilot", "cursor"))
+        for skill in skills:
+            with self.subTest(skill=skill):
+                policy = (self.ws / ".agents/skills" / skill / "agents/openai.yaml").read_text(encoding="utf-8")
+                self.assertIn("allow_implicit_invocation: false", policy)
+                command = (self.ws / ".gemini/commands" / f"{skill}.toml").read_text(encoding="utf-8")
+                self.assertIn(f".pirl/.skills/{skill}/SKILL.md", command)
+                self.assertIn("{{args}}", command)
+        self.assertEqual(self.run_cli("remove", "--host", "gemini,codex")[0], 0)
+        self.assertFalse((self.ws / ".gemini/commands").exists())
+        self.assertFalse((self.ws / ".agents/skills/pirl-plan/agents").exists())
+        self.assertTrue((self.ws / ".agents/skills/pirl-plan/SKILL.md").is_file())
+
     def test_size_capped_host_gets_the_rules_alone_until_the_file_holds_the_users_content(self):
         (self.ws / "AGENTS.md").unlink()
         self.assertEqual(self.run_cli("init", "--host", "codex")[0], 0)

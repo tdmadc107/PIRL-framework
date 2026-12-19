@@ -3,6 +3,20 @@
 Every notable change to PIRL is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Direct runs of `pirl-implement`: `/pirl-implement <request>` without a Plan task carries out the user's request as its requirements, with no Plan and no file of its own; the team is the one the user names or the smallest one the coordinator picks, the verification agent concludes each part of the request quoted verbatim, layout verification still runs when the diff changes the UI, and the execution record keeps the request (`task.request`) and the changed paths (`outcome.changed_paths`).
+- Direct runs of `pirl-review`: `/pirl-review` on a Pull Request, the uncommitted changes or existing code reviews without any Plan, Implementation Record or record, against the user's request or the requirements inferred from the diff and the code it affects, with the coding checklist and the Security Gate unchanged (`assets/direct-review-template.md`, `new_review.py --direct`).
+- `pr_diff.py --uncommitted` and `--paths`, and `security_scan.py --paths`, to read the uncommitted changes or existing code with no change.
+- `build_verify_brief.py --request-text` and `new_layout_run.py --direct` for direct runs; a Review report with `plan_file: null` validates as a direct Review; `layer_record.py` accepts direct Implement and Review records.
+
+### Changed
+
+- A skill runs only when the user invokes it by its command (`/pirl-<name>`, or `$pirl-<name>` in Codex CLI); without the command no skill runs, and work only a layer produces is not started.
+  The installer marks each skill entry `disable-model-invocation: true` for Claude Code, GitHub Copilot and Cursor, writes `agents/openai.yaml` with `allow_implicit_invocation: false` for Codex CLI, writes `/pirl-*` commands into `.gemini/commands/` for Gemini CLI, and every entry carries the rule for hosts without such a setting.
+
 ## [1.5.0] - 2026-12-14
 
 ### Added

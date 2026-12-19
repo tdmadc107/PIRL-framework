@@ -25,7 +25,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from validate_layer_artifact import (  # noqa: E402
-    CODING_CHECKLIST_RESULTS, IMPLEMENT_STATUSES, REVIEW_STATUSES, VERDICTS, LayerArtifactError, load_roles, resolve_path,
+    CODING_CHECKLIST_RESULTS, IMPLEMENT_STATUSES, REVIEW_STATUSES, VERDICTS, LayerArtifactError, load_roles, read_frontmatter,
+    resolve_path,
 )
 
 # Every schema ever written stays readable; bump CURRENT when the record shape changes.
@@ -203,6 +204,13 @@ def _validate_metrics(metrics: Any, errors: list[str]) -> None:
             errors.append(f"metrics.{key}: expected a number or string")
 
 
+def _frontmatter_of(path: str, root: Path) -> dict[str, Any]:
+    try:
+        return read_frontmatter(resolve_path(path, root))[0]
+    except LayerArtifactError:
+        return {}
+
+
 def validate_record(record: dict[str, Any], others: list[dict[str, Any]], root: Path, catalog: dict[str, set[str]]) -> list[str]:
     """Check one record against the record contract; `others` are the records written at or before it."""
 
@@ -239,15 +247,25 @@ def validate_record(record: dict[str, Any], others: list[dict[str, Any]], root: 
     unwritten_plan = (layer == "plan" and outcome.get("status") == "blocked"
                       and task.get("plan_set") is None and task.get("task_ids") == [])
     cross_package_learn = (layer == "learn" and task.get("plan_set") is None and task.get("task_ids") == [])
-    if not (unwritten_plan or cross_package_learn):
+    # A direct Implement run has no Plan and writes no file: the record itself holds the user's request and what changed.
+    # A direct Review has no Plan task: its report's package stands in `plan_set`.
+    direct_implement = layer == "implement" and task.get("plan_set") is None and task.get("task_ids") == []
+    direct_review = layer == "review" and task.get("task_ids") == []
+    if direct_implement:
+        _text(task.get("request"), "task.request", errors)
+        if not isinstance(outcome.get("changed_paths"), list) or not all(isinstance(p, str) and p.strip() for p in outcome["changed_paths"]):
+            errors.append("outcome.changed_paths: a direct Implement record lists the changed paths (an array, [] when none)")
+    elif not (unwritten_plan or cross_package_learn):
         _text(task.get("plan_set"), "task.plan_set", errors)
-        ids = _list(task.get("task_ids"), "task.task_ids", errors)
+        ids = _list(task.get("task_ids"), "task.task_ids", errors, required=not direct_review)
         if any(not isinstance(t, str) or not TASK.fullmatch(t) for t in ids):
             errors.append("task.task_ids: each entry must be a task ID such as T01")
     if layer == "review":
         report = _text(task.get("report_file"), "task.report_file", errors)
         if report and not resolve_path(report, root).is_file():
             errors.append(f"task.report_file: {report} does not exist (relative to the Hub root or absolute)")
+        elif report and direct_review and _frontmatter_of(report, root).get("plan_file", "") is not None:
+            errors.append("task.task_ids: empty only for a direct Review, whose report has plan_file: null")
     _text(record.get("target_repo"), "target_repo", errors)
 
     if layer and outcome.get("status") not in OUTCOMES[layer]:
@@ -600,7 +618,7 @@ def append(root: Path, data: dict[str, Any]) -> dict[str, Any]:
     record = {"schema": CURRENT_SCHEMA, "record_id": "", "recorded_at": now.isoformat(timespec="seconds"), **data}
     tasks = data.get("task", {}).get("task_ids") if isinstance(data.get("task"), dict) else None
     suffix = "PKG" if data.get("layer") == "learn" and isinstance(tasks, list) and len(tasks) > 1 else (
-        tasks[0] if isinstance(tasks, list) and tasks else "T00"
+        tasks[0] if isinstance(tasks, list) and tasks else "DIRECT" if data.get("layer") in ("implement", "review") else "T00"
     )
     base = f"{data.get('layer')}-{now:%Y%m%d-%H%M%S}-{suffix}"
     existing = {r.get("record_id") for r in stored}

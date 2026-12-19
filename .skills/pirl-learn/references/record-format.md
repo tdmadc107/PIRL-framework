@@ -16,9 +16,9 @@ Records are appended exclusively through `python -B .agents/evals/layer_record.p
 | --- | --- | --- |
 | `layer` | `"plan"`, `"implement"`, `"review"`, `"learn"` | Determines allowed `outcome.status` and `roles` |
 | `framework_ref` | Object from `layer_record.py start` | Includes `commit`, `files`, and `manifest` (12-hex ID) |
-| `task` | `{ "plan_set", "task_ids" }` | Review adds `"report_file"`; blocked Plan without files or cross-package Learn may use `plan_set: null, task_ids: []` |
-| `target_repo` | Non-empty string | As in the Plan (or `"."` for cross-package Learn) |
-| `outcome` | `{ "status", "summary", ... }` | Plan: `ready\|draft\|blocked`; Implement: `implemented\|awaiting_confirmation\|blocked\|failed`; Review: `completed\|blocked` + `verdict` (`PASS\|FAIL\|BLOCKED`) + `coding_checklist` (`PASS\|FAIL\|N/A`); Learn: `clean\|improved\|pending_user\|blocked` |
+| `task` | `{ "plan_set", "task_ids" }` | Review adds `"report_file"`; blocked Plan without files or cross-package Learn may use `plan_set: null, task_ids: []`; a direct Implement run uses `plan_set: null, task_ids: []` and adds `"request"`, the user's request verbatim (a secret in it replaced by a placeholder); a direct Review sets `plan_set` to its report's package and `task_ids: []` |
+| `target_repo` | Non-empty string | As in the Plan, or the repository a direct run worked on (or `"."` for cross-package Learn) |
+| `outcome` | `{ "status", "summary", ... }` | Plan: `ready\|draft\|blocked`; Implement: `implemented\|awaiting_confirmation\|blocked\|failed`, and in a direct run `changed_paths` (array of paths); Review: `completed\|blocked` + `verdict` (`PASS\|FAIL\|BLOCKED`) + `coding_checklist` (`PASS\|FAIL\|N/A`); Learn: `clean\|improved\|pending_user\|blocked` |
 | `roles` | Array of `{ role, mode, assignment, result }` | Each participating role of the run (`mode`: `agent\|self`, `result`: `PASS\|FAIL\|BLOCKED`) |
 | `audit` | `null` (deferred) or `{ role: "process-auditor", mode, result }` | `null` on Plan/Implement/Review; required object on Learn |
 | `events` | Array of event objects | Required (non-empty) when `audit: null`; optional on Learn |

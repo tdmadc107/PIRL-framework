@@ -220,6 +220,41 @@ class SkillScriptTests(unittest.TestCase):
         code, result = self.validate("plan", plan)
         self.assertEqual(code, 0, result)
 
+    def test_direct_runs_need_no_plan(self):
+        # A direct Implement run writes no file of its own: the brief carries the user's request verbatim.
+        notes = self.root / ".tmp/notes/implement-x/coordinator"
+        notes.mkdir(parents=True)
+        (notes / "request.md").write_text("Thêm nút \"Copy link\" vào trang đơn hàng.\n", encoding="utf-8")
+        brief = SKILLS / "pirl-implement/scripts/build_verify_brief.py"
+        code, result = self.run_script(brief, "--request-text", ".tmp/notes/implement-x/coordinator/request.md", "--target-repo", ".",
+                                       "--verification-roles", "code-reviewer", "--out", ".tmp/notes/implement-x/verify/verify-brief.md")
+        self.assertEqual(code, 0, result)
+        text = (self.root / result["brief_path"]).read_text(encoding="utf-8")
+        self.assertIn('Thêm nút "Copy link" vào trang đơn hàng.', text)
+        self.assertNotIn("REQ-", text)
+        self.assertNotEqual(self.run_script(brief, "--request-text", ".tmp/notes/implement-x/coordinator/request.md",
+                                            "--target-repo", ".", "--out", ".tmp/notes/b.md")[0], 0)
+        code, run = self.run_script(SKILLS / "pirl-implement/scripts/new_layout_run.py", "--direct", "copy-link")
+        self.assertEqual(code, 0, run)
+        self.assertRegex(run["path"], r"^\.tmp/layout-snapshots/direct/copy-link/\d{8}-\d{6}$")
+
+        code, review = self.run_script(SKILLS / "pirl-review/scripts/new_review.py", "--direct", "pr-42")
+        self.assertEqual(code, 0, review)
+        self.assertRegex(review["path"], r"^pr-42_\d{8}-\d{6}/review-pr-42-\d{8}-\d{6}\.md$")
+        report = self.root / review["path"]
+        code, result = self.validate("review", report)
+        self.assertEqual(code, 0, result)
+        # A direct Review is one round with no task; a second round or a task ID is refused.
+        report.write_text(report.read_text(encoding="utf-8").replace("review_round: 1", "review_round: 2"), encoding="utf-8")
+        self.assertNotEqual(self.validate("review", report)[0], 0)
+        report.write_text(report.read_text(encoding="utf-8").replace("review_round: 2", "review_round: 1")
+                          .replace("task_id: null", "task_id: T01"), encoding="utf-8")
+        self.assertNotEqual(self.validate("review", report)[0], 0)
+        # Only an explicit `plan_file: null` makes a direct Review; a missing field is an error.
+        report.write_text(report.read_text(encoding="utf-8").replace("task_id: T01", "task_id: null")
+                          .replace("plan_file: null\n", ""), encoding="utf-8")
+        self.assertNotEqual(self.validate("review", report)[0], 0)
+
     def test_plan_and_layout_run_outside_the_default_location(self):
         outside = tempfile.TemporaryDirectory()
         self.addCleanup(outside.cleanup)
